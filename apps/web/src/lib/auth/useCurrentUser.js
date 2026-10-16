@@ -9,6 +9,9 @@ import { getProfile, getProfileStats } from "@/lib/api/profile";
 // Profile DTO (or null when unauthenticated / failed).
 let cached = null;
 let inflight = null;
+// Mounted hooks subscribe here so a refresh pushes new data to the
+// navbar/sidebar without a full page reload.
+const listeners = new Set();
 
 function load() {
   if (cached) return Promise.resolve(cached);
@@ -20,7 +23,8 @@ function load() {
       .then(([profile, stats]) => {
         cached = {
           profile,
-          streak: stats?.currentStreak ?? null,
+          // 0 when the user has never completed a session (never null).
+          streak: stats?.currentStreak ?? 0,
         };
         return cached;
       })
@@ -31,12 +35,29 @@ function load() {
   return inflight;
 }
 
+// Drop the cache, refetch, and push the result to all mounted hooks
+// (navbar/sidebar update live — no reload needed after a test).
+export function refreshCurrentUser() {
+  cached = null;
+  return load().then((data) => {
+    for (const fn of listeners) {
+      try {
+        fn(data);
+      } catch {
+        // ignore unmounted listeners
+      }
+    }
+    return data;
+  });
+}
+
 export function useCurrentUser() {
-  const [state, setState] = useState(cached || { profile: null, streak: null });
+  const [state, setState] = useState(cached || { profile: null, streak: 0 });
   const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     let cancelled = false;
+    listeners.add(setState);
     load().then((data) => {
       if (!cancelled) {
         setState(data);
@@ -45,6 +66,7 @@ export function useCurrentUser() {
     });
     return () => {
       cancelled = true;
+      listeners.delete(setState);
     };
   }, []);
 

@@ -8,9 +8,19 @@
  */
 const CELL = 11;
 const GAP = 3;
-const OPACITY = [0.25, 0.45, 0.7, 1];
+// Activity intensity — level 1 must read clearly against empty cells,
+// so the scale starts at 0.45 instead of a near-invisible 0.25.
+const OPACITY = [0.45, 0.65, 0.85, 1];
+
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+};
 
 export default function Heatmap({ weeks, stats, className = "" }) {
+  const today = todayKey();
   // Month labels — show the month of the first week of each month.
   const months = [];
   let lastMonth = -1;
@@ -94,19 +104,36 @@ export default function Heatmap({ weeks, stats, className = "" }) {
               }}
             >
               {weeks.map((week, wi) =>
-                week.days.map((level, di) => (
-                  <div
-                    key={`${wi}-${di}`}
-                    title={level ? `${level} sessions` : "No sessions"}
-                    className="rounded-[3px]"
-                    style={{
-                      backgroundColor: level
-                        ? "var(--color-graphite)"
-                        : "var(--color-fog)",
-                      opacity: level ? OPACITY[level - 1] : 1,
-                    }}
-                  />
-                )),
+                week.days.map((level, di) => {
+                  // Today's cell always gets an ember ring so the current
+                  // day is identifiable even with zero activity.
+                  const isToday = week.keys && week.keys[di] === today;
+                  return (
+                    <div
+                      key={`${wi}-${di}`}
+                      title={
+                        week.keys && week.keys[di] === today
+                          ? "Today"
+                          : level
+                            ? `${level} sessions`
+                            : "No sessions"
+                      }
+                      className="rounded-[3px]"
+                      style={{
+                        backgroundColor: level
+                          ? "var(--color-graphite)"
+                          : isToday
+                            ? "var(--color-ember)"
+                            : "var(--color-fog)",
+                        opacity: level ? OPACITY[level - 1] : isToday ? 0.55 : 1,
+                        outline: isToday
+                          ? "1.5px solid var(--color-ember)"
+                          : "none",
+                        outlineOffset: isToday ? -1.5 : 0,
+                      }}
+                    />
+                  );
+                }),
               )}
             </div>
           </div>

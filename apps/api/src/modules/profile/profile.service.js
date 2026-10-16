@@ -27,6 +27,29 @@ export const buildInitials = (displayName, name) => {
     .toUpperCase();
 };
 
+// Consecutive-day run ending today (or yesterday — still alive until
+// end of today). Returns 0 when the user has never completed a session.
+// Same rule as badges/currentStreakFromDates: active today counts.
+export const currentStreakFromDates = (dateStrings) => {
+  const days = [...new Set(dateStrings)].sort();
+  if (days.length === 0) return 0;
+  const today = new Date().toISOString().split("T")[0];
+  const yesterday = new Date(Date.now() - 86_400_000)
+    .toISOString()
+    .split("T")[0];
+  if (days[days.length - 1] !== today && days[days.length - 1] !== yesterday) {
+    return 0;
+  }
+  let streak = 1;
+  for (let i = days.length - 1; i > 0; i--) {
+    const curr = new Date(`${days[i]}T00:00:00Z`).getTime();
+    const prev = new Date(`${days[i - 1]}T00:00:00Z`).getTime();
+    if (curr - prev === 86_400_000) streak++;
+    else break;
+  }
+  return streak;
+};
+
 // Max run of consecutive UTC calendar days in ["2026-10-01", ...].
 export const maxConsecutiveDayStreak = (dateStrings) => {
   if (dateStrings.length === 0) return 0;
@@ -213,6 +236,7 @@ export const getProfileStatsService = async (userId) => {
     testCount,
     difficultyTotals,
     difficultyAttempts,
+    activityRows,
   ] = await Promise.all([
     ProfileRepository.findUserStats(userId),
     ProfileRepository.countUniqueQuestionsSolved(userId),
@@ -222,11 +246,24 @@ export const getProfileStatsService = async (userId) => {
     ProfileRepository.countSessionsByMode(userId, "TEST"),
     ProfileRepository.countQuestionsByDifficulty(),
     ProfileRepository.findAttemptsWithDifficulty(userId),
+    ProfileRepository.getUserDailyActivityCounts(userId),
   ]);
 
   if (!userStats) {
     throw new AppError("User profile not found", 404);
   }
+
+  // Streaks are derived from completed-session dates, NOT the User columns
+  // (currentStreak/longestStreak are never written anywhere — always null).
+  // A completed session today marks today active, so the heatmap + navbar
+  // update immediately after finishing a test.
+  // Bucketed by completion day (what the user perceives as "I solved today"),
+  // falling back to start day when completedAt is missing.
+  const activityDates = activityRows.map((r) =>
+    (r.completedAt ?? r.startedAt).toISOString().split("T")[0],
+  );
+  const currentStreak = currentStreakFromDates(activityDates);
+  const longestStreak = maxConsecutiveDayStreak(activityDates);
 
   const accuracy =
     questionsSolved === 0
@@ -247,8 +284,8 @@ export const getProfileStatsService = async (userId) => {
     questionsSolved,
     practiceSessions,
     accuracy,
-    currentStreak: userStats.currentStreak,
-    longestStreak: userStats.longestStreak,
+    currentStreak,
+    longestStreak,
     byMode: { practice: practiceCount, test: testCount },
     byDifficulty: {
       easy: { attempted: byDifficulty.easy, correct: correctByDifficulty.easy, total: difficultyTotals.EASY },
@@ -300,7 +337,8 @@ export const getUserHeatmapData = async (userId) => {
   const dateMap = new Map();
 
   rawData.forEach((item) => {
-    const dateString = item.startedAt.toISOString().split("T")[0];
+    const ts = item.completedAt ?? item.startedAt;
+    const dateString = ts.toISOString().split("T")[0];
 
     const currentCount = dateMap.get(dateString) || 0;
     dateMap.set(dateString, currentCount + 1);
@@ -315,6 +353,7 @@ export const getUserHeatmapData = async (userId) => {
     days,
     totalActiveDays: days.length,
     maxStreak: maxConsecutiveDayStreak(days.map((d) => d.date)),
+    currentStreak: currentStreakFromDates(days.map((d) => d.date)),
   };
 };
 

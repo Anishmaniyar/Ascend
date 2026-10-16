@@ -33,10 +33,10 @@ function Wordmark() {
     <Link href="/" className="flex items-center gap-2 font-inter text-[13px] font-medium tracking-[-0.01em] text-graphite">
       <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-graphite">
         <span className="font-inter text-[11px] font-semibold leading-none text-canvas">
-          L
+          A
         </span>
       </span>
-      LeetAptitude
+      Ascend
     </Link>
   );
 }
@@ -109,7 +109,7 @@ export default function Sidebar() {
             </span>
             <div>
               <p className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                {streak != null ? `${streak} day streak` : "—"}
+                {`${streak ?? 0} day streak`}
               </p>
               <p className="text-13 text-slate">Keep it up!</p>
             </div>

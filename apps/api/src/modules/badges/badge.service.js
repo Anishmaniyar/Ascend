@@ -1,5 +1,6 @@
 import * as BadgeRepository from "./badge.repository.js";
 import { BADGE_DEFINITIONS } from "./badge.constants.js";
+import { logger } from "../../shared/logger/logger.js";
 
 // ---------------------------------------------------------------------------
 // Achievement evaluation (Phase 16).
@@ -92,9 +93,16 @@ export const evaluateAchievements = async (userId) => {
       const granted = await grantBadge(userId, code);
       if (granted) earned.push(granted);
     }
-  } catch {
+  } catch (error) {
     // Badge evaluation is best-effort by design; practice data is already
     // persisted at this point, so swallow and let the next event retry.
+    // Exception to "no service logs": this never reaches error.middleware,
+    // so without this the failure is invisible. Log only failures, never
+    // per-badge success (hot path — would spam).
+    logger.error(
+      { event: "badge.evaluate_failed", userId, errorMessage: error?.message },
+      "BADGE EVALUATE FAILED",
+    );
   }
   return earned;
 };

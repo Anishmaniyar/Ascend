@@ -66,11 +66,11 @@ export default function RegisterPage() {
         <div className="absolute left-8 top-8 flex items-center gap-2 lg:left-12 lg:top-10">
           <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-graphite">
             <span className="font-inter text-[11px] font-semibold leading-none text-canvas">
-              L
+              A
             </span>
           </span>
           <span className="font-inter text-[13px] font-medium tracking-[-0.01em] text-graphite">
-            LeetAptitude
+            Ascend
           </span>
         </div>
 
@@ -127,7 +127,7 @@ export default function RegisterPage() {
 
         {/* Copyright — bottom center */}
         <p className="absolute bottom-8 left-0 right-0 text-center font-inter text-[11px] text-slate lg:bottom-10">
-          &copy; 2026 LeetAptitude
+          &copy; 2026 Ascend
         </p>
       </div>
 

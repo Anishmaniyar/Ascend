@@ -167,6 +167,7 @@ export const getUserDailyActivityCounts = (userId) => {
     },
     select: {
       startedAt: true,
+      completedAt: true,
     },
     orderBy: {
       startedAt: "asc",

@@ -83,12 +83,14 @@ export function daysToWeeks(days, cols = 52) {
     const monday = new Date(start);
     monday.setDate(start.getDate() + w * 7);
     const levels = [];
+    const keys = [];
     for (let i = 0; i < 7; i++) {
       const day = new Date(monday);
       day.setDate(monday.getDate() + i);
+      keys.push(key(day));
       levels.push(day > today ? 0 : level(counts.get(key(day)) || 0));
     }
-    weeks.push({ date: monday, days: levels });
+    weeks.push({ date: monday, days: levels, keys });
   }
   return weeks;
 }

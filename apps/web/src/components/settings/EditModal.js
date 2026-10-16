@@ -14,6 +14,7 @@ export default function EditModal({
   inputType = "text",
   options = [],
   readOnly = false,
+  saveLabel = "Save",
 }) {
   const [draft, setDraft] = useState(value || "");
   const inputRef = useRef(null);
@@ -40,8 +41,9 @@ export default function EditModal({
 
   function handleSubmit(e) {
     e.preventDefault();
+    // Draft only — parent updates local values + closes the modal.
+    // No API call here, so nothing becomes permanent yet.
     onSave(draft);
-    onClose();
   }
 
   return (
@@ -125,12 +127,12 @@ export default function EditModal({
 
           {/* Actions */}
           <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={onClose}>
+            <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             {!readOnly && (
               <Button type="submit" variant="primary">
-                Save
+                {saveLabel}
               </Button>
             )}
           </div>

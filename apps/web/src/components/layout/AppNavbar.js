@@ -61,11 +61,11 @@ export default function AppNavbar() {
           <div className="flex shrink-0 items-center gap-2 select-none">
             <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-graphite">
               <span className="font-inter text-[11px] font-semibold leading-none text-canvas">
-                L
+                A
               </span>
             </span>
             <span className="font-inter text-[13px] font-medium tracking-[-0.01em] text-graphite">
-              LeetAptitude
+              Ascend
             </span>
           </div>
 
@@ -110,7 +110,7 @@ export default function AppNavbar() {
           <div className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-slate transition-colors hover:bg-ash">
             <Flame className="h-4 w-4 text-ember" />
             <span className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-              {streak != null ? streak : "—"}
+              {streak ?? 0}
             </span>
           </div>
 

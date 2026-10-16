@@ -20,7 +20,7 @@ const signifierFallback = Newsreader({
 });
 
 export const metadata = {
-  title: "LeetAptitude — Practice with purpose",
+  title: "Ascend — Practice with purpose",
   description:
     "A focused aptitude practice platform for mastering topics, company tests, and the skills that matter.",
 };

@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import SettingsRow from "@/components/settings/SettingsRow";
 import EditModal from "@/components/settings/EditModal";
 import GoBack from "@/components/ui/GoBack";
+import Button from "@/components/ui/Button";
 import { getProfile, updateProfile, getProfileStats } from "@/lib/api/profile";
 import { Settings } from "lucide-react";
 
@@ -73,16 +74,21 @@ function toPayload(def, value) {
 }
 
 export default function SettingsPage() {
-  // ── Remote state ──────────────────────────────────────────────────
+  // ── Remote state (last saved on server) ───────────────────────────
   const [profile, setProfile] = useState(null);
-  const [streak, setStreak] = useState(null);
+  const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // ── Form state (mirrors the API once loaded) ──────────────────────
+  // ── Draft state (local only — nothing is permanent until Save) ────
   const [values, setValues] = useState(() =>
+    Object.fromEntries(FIELD_DEFS.map((f) => [f.key, ""])),
+  );
+  // Last-saved snapshot to diff against for dirty tracking.
+  const [savedValues, setSavedValues] = useState(() =>
     Object.fromEntries(FIELD_DEFS.map((f) => [f.key, ""])),
   );
   const [activeField, setActiveField] = useState(null);
@@ -97,8 +103,10 @@ export default function SettingsPage() {
         ]);
         if (cancelled) return;
         setProfile(dto);
-        setStreak(stats?.currentStreak ?? null);
-        setValues(dtoToValues(dto));
+        setStreak(stats?.currentStreak ?? 0);
+        const initial = dtoToValues(dto);
+        setValues(initial);
+        setSavedValues(initial);
       } catch (err) {
         if (!cancelled) setLoadError(err.message);
       } finally {
@@ -113,6 +121,7 @@ export default function SettingsPage() {
   // ── Handlers ──────────────────────────────────────────────────────
   const handleOpen = useCallback((field) => {
     setSaveError("");
+    setSaveSuccess("");
     setActiveField(field);
   }, []);
 
@@ -120,23 +129,61 @@ export default function SettingsPage() {
     setActiveField(null);
   }, []);
 
-  const handleSave = useCallback(
-    async (newValue) => {
-      if (!activeField || saving) return;
-      setSaving(true);
-      setSaveError("");
-      try {
-        const dto = await updateProfile(toPayload(activeField, newValue));
-        setProfile(dto);
-        setValues(dtoToValues(dto));
-      } catch (err) {
-        setSaveError(err.message);
-      } finally {
-        setSaving(false);
-      }
+  // Modal Done → update DRAFT only. No API call, nothing permanent yet.
+  const handleFieldSave = useCallback(
+    (newValue) => {
+      if (!activeField) return;
+      setValues((prev) => ({ ...prev, [activeField.key]: newValue }));
+      setSaveSuccess("");
+      setActiveField(null);
     },
-    [activeField, saving],
+    [activeField],
   );
+
+  const defByKey = useMemo(
+    () => Object.fromEntries(FIELD_DEFS.map((f) => [f.key, f])),
+    [],
+  );
+
+  // Which rows differ from the last saved snapshot.
+  const dirtyKeys = useMemo(
+    () =>
+      FIELD_DEFS.filter((f) => values[f.key] !== savedValues[f.key]).map(
+        (f) => f.key,
+      ),
+    [values, savedValues],
+  );
+  const isDirty = dirtyKeys.length > 0;
+
+  const handleDiscard = useCallback(() => {
+    setValues(savedValues);
+    setSaveError("");
+    setSaveSuccess("");
+  }, [savedValues]);
+
+  // Single Save → one batched PATCH. Only dirty fields are sent.
+  const handleSaveAll = useCallback(async () => {
+    if (!isDirty || saving) return;
+    setSaving(true);
+    setSaveError("");
+    setSaveSuccess("");
+    try {
+      const payload = {};
+      for (const key of dirtyKeys) {
+        Object.assign(payload, toPayload(defByKey[key], values[key]));
+      }
+      const dto = await updateProfile(payload);
+      setProfile(dto);
+      const next = dtoToValues(dto);
+      setValues(next);
+      setSavedValues(next);
+      setSaveSuccess("All changes saved.");
+    } catch (err) {
+      setSaveError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }, [isDirty, saving, dirtyKeys, defByKey, values]);
 
   const defs = useMemo(() => FIELD_DEFS, []);
 
@@ -163,6 +210,38 @@ export default function SettingsPage() {
           {saveError && (
             <div className="mt-6 rounded-xl border border-ember/40 bg-ash px-5 py-3 text-13 text-ember">
               {saveError}
+            </div>
+          )}
+          {saveSuccess && (
+            <div className="mt-6 rounded-xl border border-mist bg-ash px-5 py-3 text-13 text-graphite">
+              {saveSuccess}
+            </div>
+          )}
+          {isDirty && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mist bg-ash px-5 py-3">
+              <p className="text-13 text-steel">
+                You have {dirtyKeys.length} unsaved change
+                {dirtyKeys.length > 1 ? "s" : ""}. Nothing is permanent until
+                you click Save.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleDiscard}
+                  disabled={saving}
+                >
+                  Discard
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleSaveAll}
+                  disabled={saving}
+                >
+                  {saving ? "Saving…" : `Save (${dirtyKeys.length})`}
+                </Button>
+              </div>
             </div>
           )}
 
@@ -199,7 +278,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-slate">Streak</span>
                     <span className="font-polysans text-graphite">
-                      {streak != null ? `${streak} days` : "—"}
+                      {`${streak} days`}
                     </span>
                   </div>
                 </div>
@@ -240,19 +319,18 @@ export default function SettingsPage() {
         </>
       )}
 
-      {/* ── Edit Modal ─────────────────────────────────────────── */}
+      {/* ── Edit Modal (draft only — Save happens via Save bar) ───── */}
       <EditModal
         open={activeField !== null}
         onClose={handleClose}
-        onSave={handleSave}
+        onSave={handleFieldSave}
         label={activeField?.label || ""}
-        description={
-          saving ? "Saving…" : activeField?.description || ""
-        }
+        description={activeField?.description || ""}
         value={activeField ? values[activeField.key] || "" : ""}
         inputType={activeField?.inputType || "text"}
         options={activeField?.options || []}
         readOnly={false}
+        saveLabel="Done"
       />
     </div>
   );

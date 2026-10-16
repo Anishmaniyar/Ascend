@@ -21,6 +21,7 @@ import {
   submitAttempt,
   completeSession,
 } from "@/lib/api/practice";
+import { refreshCurrentUser } from "@/lib/auth/useCurrentUser";
 import Button from "@/components/ui/Button";
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -589,6 +590,8 @@ export default function PracticeSessionPage({ params, searchParams }) {
 
   const handleSubmit = useCallback(async () => {
     await completeSession(sessionId);
+    // Streak/heatmap changed — drop the cached navbar value so it refetches.
+    refreshCurrentUser().catch(() => {});
     router.push(`/practice/session/result?sessionId=${sessionId}`);
   }, [sessionId, router]);
 

@@ -1,4 +1,4 @@
-/* Large realistic LeetAptitude practice-session window + miniature thumbnails.
+/* Large realistic Ascend practice-session window + miniature thumbnails.
    Pure CSS/Tailwind — no images. Monochrome, hairline borders. */
 
 const SIDEBAR_ITEMS = [

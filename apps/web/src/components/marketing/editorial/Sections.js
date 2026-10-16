@@ -503,7 +503,7 @@ export function Showcase() {
               {/* app sidebar */}
               <aside className="hidden w-[196px] shrink-0 flex-col gap-0.5 border-r border-mist bg-canvas p-3 md:flex">
                 <p className="px-2 pb-2 pt-1 font-inter text-[10px] uppercase tracking-[0.08em] text-faint">
-                  LeetAptitude
+                  Ascend
                 </p>
                 {SIDEBAR.map((item) => {
                   const on = active === item.tab;

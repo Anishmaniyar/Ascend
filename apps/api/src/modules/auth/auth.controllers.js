@@ -6,13 +6,14 @@ import {
 } from "./google.service.js";
 import { getRefreshLifetimeMs } from "./token.service.js";
 import { env } from "../../config/env.js";
+import { logger } from "../../shared/logger/logger.js";
 
 const STATE_COOKIE_NAME = "oauth_state";
 const REFRESH_COOKIE_NAME = "refresh_token";
 
 const baseCookieOptions = () => ({
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: env.nodeEnv === "production",
   sameSite: "lax",
   path: "/",
 });
@@ -59,18 +60,50 @@ export const googleCallback = asyncHandler(async (req, res) => {
 
   // State must match what we issued — mitigates CSRF.
   if (!state || !stateCookie || state !== stateCookie) {
+    logger.warn(
+      {
+        event: "auth.google.state_mismatch",
+        requestId: res.locals?.requestId,
+        hasCode: Boolean(code),
+        hasState: Boolean(state),
+      },
+      "OAUTH STATE MISMATCH",
+    );
     return res.redirect(`${env.frontendUrl}/register?error=oauth_state`);
   }
 
   try {
-    const { refreshToken } = await authService.handleGoogleAuthentication(code);
+    const { refreshToken, user, isNewUser } =
+      await authService.handleGoogleAuthentication(code);
 
     setRefreshCookie(res, refreshToken);
+
+    // Business state-change: login vs signup matters for funnel + audit.
+    logger.info(
+      {
+        event: isNewUser ? "auth.signup.success" : "auth.login.success",
+        requestId: res.locals?.requestId,
+        userId: user.id,
+        isNewUser,
+        provider: "GOOGLE",
+      },
+      isNewUser ? "SIGNUP SUCCESS" : "LOGIN SUCCESS",
+    );
 
     return res.redirect(`${env.frontendUrl}/dashboard`);
   } catch (error) {
     // Logged server-side only; the browser gets a generic code.
-    console.error("Google callback failed:", error?.message);
+    // NOTE: log error.message + statusCode explicitly — pino does not
+    // serialize Error.message/stack from `error` object itself.
+    logger.error(
+      {
+        event: "auth.google.callback.failed",
+        requestId: res.locals?.requestId,
+        statusCode: error?.statusCode,
+        errorMessage: error?.message,
+      },
+      "GOOGLE CALLBACK FAILED",
+    );
     return res.redirect(`${env.frontendUrl}/register?error=oauth_failed`);
   }
 });
@@ -99,6 +132,17 @@ export const logout = asyncHandler(async (req, res) => {
   await authService.logoutSession(refreshToken);
 
   clearRefreshCookie(res);
+
+  // Session revocation is a state-change — audit it. Idempotent, always 200.
+  logger.info(
+    {
+      event: "auth.session.revoked",
+      requestId: res.locals.requestId,
+      userId: req.user?.id,
+      sessionFound: Boolean(refreshToken),
+    },
+    "SESSION REVOKED",
+  );
 
   return res.status(200).json({
     success: true,

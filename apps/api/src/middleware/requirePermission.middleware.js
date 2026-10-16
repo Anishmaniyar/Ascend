@@ -1,5 +1,6 @@
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { logger } from "../shared/logger/logger.js";
 import { hasPermission } from "../modules/authorization/authorization.service.js";
 
 // Capability gate: requirePermission("questions:create").
@@ -15,16 +16,18 @@ export const requirePermission = (permissionName) => {
     const allowed = await hasPermission(req.user.roleId, permissionName);
 
     if (!allowed) {
-      // Structured denial log. Never log tokens.
-      console.error(
-        JSON.stringify({
-          event: "AUTHORIZATION_DENIED",
+      // Security audit. Never log tokens.
+      logger.warn(
+        {
+          event: "authz.denied",
+          requestId: res.locals?.requestId,
           userId: req.user.id,
           role: req.user.role,
           permission: permissionName,
           method: req.method,
           route: req.originalUrl,
-        }),
+        },
+        "AUTHORIZATION DENIED",
       );
       throw new AppError("Insufficient permissions", 403);
     }

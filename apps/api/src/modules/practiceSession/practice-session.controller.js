@@ -1,5 +1,6 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as practiceService from "./practice-session.service.js";
+import { logger } from "../../shared/logger/logger.js";
 
 export const startPracticeSession = asyncHandler(async (req, res, next) => {
   const userId = req.user.id;
@@ -11,6 +12,20 @@ export const startPracticeSession = asyncHandler(async (req, res, next) => {
     subtopicId,
     mode,
     sheetId,
+  );
+
+  // Business state-change: session row created (or active one resumed).
+  logger.info(
+    {
+      event: "practice.session.started",
+      requestId: res.locals?.requestId,
+      userId,
+      sessionId: response?.id,
+      subtopicId,
+      sheetId: sheetId ?? undefined,
+      mode,
+    },
+    "PRACTICE SESSION STARTED",
   );
 
   return res.status(201).json({
@@ -48,6 +63,19 @@ export const submitAnswer = asyncHandler(async (req, res, next) => {
     userId,
   );
 
+  // State-change + badge trigger. Failures (403/404/409) go via error.middleware.
+  logger.info(
+    {
+      event: "practice.attempt.submitted",
+      requestId: res.locals?.requestId,
+      userId,
+      sessionId,
+      questionId,
+      isCorrect: response?.isCorrect,
+    },
+    "PRACTICE ATTEMPT SUBMITTED",
+  );
+
   return res.status(201).json({
     success: true,
     message: "Answer submitted successfully",
@@ -62,6 +90,17 @@ export const completePracticeSession = asyncHandler(async (req, res, next) => {
   const response = await practiceService.completePracticeSessionService(
     userId,
     sessionId,
+  );
+
+  // Terminal state — unlocks badges.
+  logger.info(
+    {
+      event: "practice.session.completed",
+      requestId: res.locals?.requestId,
+      userId,
+      sessionId,
+    },
+    "PRACTICE SESSION COMPLETED",
   );
 
   return res.status(200).json({

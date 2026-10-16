@@ -1,5 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as ProfileService from "./profile.service.js";
+import { logger } from "../../shared/logger/logger.js";
+import AppError from "../../utils/AppError.js";
 
 export const getProfile = asyncHandler(async (req, res, next) => {
   const userId = req.user.id;
@@ -52,7 +54,26 @@ export const getActivityHeatmap = asyncHandler(async (req, res, next) => {
 export const updateProfile = asyncHandler(async (req, res, next) => {
   const userId = req.user.id;
 
+  // Batch save: frontend sends all dirty fields in ONE PATCH.
+  // Nothing is permanent until this call — modal edits stay local.
+  // Reject empty payloads so a no-op Save can't hit the DB.
+  const updatedFields = Object.keys(req.body ?? {});
+  if (updatedFields.length === 0) {
+    throw new AppError("No profile fields to update", 400);
+  }
+
   const response = await ProfileService.updateProfileService(userId, req.body);
+
+  // Log field NAMES only, never values (bio/location are PII-adjacent).
+  logger.info(
+    {
+      event: "profile.updated",
+      requestId: res.locals?.requestId,
+      userId,
+      updatedFields,
+    },
+    "PROFILE UPDATED",
+  );
 
   return res.status(200).json({
     success: true,

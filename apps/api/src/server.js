@@ -3,27 +3,30 @@
 import "dotenv/config";
 import app from "./app.js";
 import prisma from "./db.js";
+import { logger } from "./shared/logger/logger.js";
+import { env } from "./config/env.js";
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.port;
 
 async function startServer() {
   try {
-    console.log("Connecting to Neon PostgreSQL database...");
+    logger.info({ event: "db.connecting" }, "DB CONNECTING");
     await prisma.$connect();
-    console.log("Successfully connected to Neon DB via Prisma Client.");
+    logger.info({ event: "db.connected" }, "DB CONNECTED");
 
     const server = app.listen(PORT, () => {
-      console.log(
-        `🚀 Server smoothly running on port ${PORT} in development mode`,
+      logger.info(
+        { event: "server.started", port: PORT, env: env.nodeEnv },
+        "SERVER STARTED",
       );
     });
 
     const gracefulShutdown = async (signal) => {
-      console.log(`\nReceived ${signal}. Shutting down backend gracefully...`);
+      logger.info({ event: "server.stopping", signal }, "SERVER STOPPING");
       server.close(async () => {
-        console.log("HTTP server closed.");
+        logger.info({ event: "server.stopped", signal }, "SERVER STOPPED");
         await prisma.$disconnect();
-        console.log("Database connections closed.");
+        logger.info({ event: "db.disconnected", signal }, "DB DISCONNECTED");
         process.exit(0);
       });
     };
@@ -31,7 +34,14 @@ async function startServer() {
     process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
     process.on("SIGINT", () => gracefulShutdown("SIGINT"));
   } catch (error) {
-    console.error("CRITICAL ERROR: Failed to start the backend system:", error);
+    logger.error(
+      {
+        event: "server.start_failed",
+        errorMessage: error?.message,
+        stack: error?.stack,
+      },
+      "SERVER START FAILED",
+    );
     await prisma.$disconnect();
     process.exit(1);
   }

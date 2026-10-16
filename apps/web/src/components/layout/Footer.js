@@ -23,11 +23,11 @@ export default function Footer() {
             <div className="flex items-center gap-2">
               <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-graphite">
                 <span className="font-inter text-[11px] font-semibold leading-none text-canvas">
-                  L
+                  A
                 </span>
               </span>
               <span className="font-inter text-[13px] font-medium text-graphite">
-                LeetAptitude
+                Ascend
               </span>
             </div>
             <p className="mt-3 max-w-[32ch] font-inter text-[12px] leading-relaxed text-slate">
@@ -62,7 +62,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-mist pt-6">
           <p className="font-inter text-[11px] text-slate">
-            © 2026 LeetAptitude
+            © 2026 Ascend
           </p>
           <p className="font-inter text-[11px] text-faint">
             Practice with purpose.
