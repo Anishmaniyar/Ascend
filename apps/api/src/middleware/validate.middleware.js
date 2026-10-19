@@ -11,7 +11,18 @@ const validate = (schema) => {
 
       if (validatedData.body !== undefined) req.body = validatedData.body;
       if (validatedData.params) req.params = validatedData.params;
-      if (validatedData.query) req.query = validatedData.query;
+      if (validatedData.query) {
+        // Express 5 exposes req.query as a getter with no setter; plain
+        // assignment throws in strict mode (ESM) and every request with a
+        // query schema would fail. Shadow the prototype getter on the
+        // instance so downstream handlers read the parsed/coerced values.
+        Object.defineProperty(req, "query", {
+          value: validatedData.query,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
+      }
 
       next();
     } catch (error) {

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# Ascend local stack orchestrator.
+#
+# Usage (from the repository root):
+#   docker compose -f docker/compose.yaml up -d --build
+#   docker compose -f docker/compose.yaml down
+#
+# Compose reads `docker/.env` (copy from `docker/.env.example`) for values.
+# Each service owns its configuration in the referenced file.
+name: ascend
+
+include:
+  - postgres/compose.yaml
+  - api/compose.yaml
+  - web/compose.yaml
+  - prometheus/compose.yaml
+  - grafana/compose.yaml

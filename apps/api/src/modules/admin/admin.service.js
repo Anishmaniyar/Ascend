@@ -180,10 +180,13 @@ export const updateQuestionService = async (questionId, updateData) => {
     throw new AppError("Question not found", 404);
   }
 
-  if (updateData.options) {
+  const { options, ...questionFields } = updateData;
+  let optionPlan = null;
+
+  if (options) {
     const existingOptionIds = existingQuestion.options.map((opt) => opt.id);
 
-    for (const incomingOption of updateData.options) {
+    for (const incomingOption of options) {
       if (incomingOption.id && !existingOptionIds.includes(incomingOption.id)) {
         throw new AppError(
           `Option ID ${incomingOption.id} does not belong to this question`,
@@ -192,9 +195,29 @@ export const updateQuestionService = async (questionId, updateData) => {
       }
     }
 
+    // Options present before but absent from the payload are candidates for
+    // removal. Refuse if any of them were already answered, because deleting
+    // them would cascade-delete the users' attempts.
+    const incomingIds = new Set(
+      options.filter((opt) => opt.id).map((opt) => opt.id),
+    );
+    const deleteIds = existingOptionIds.filter((id) => !incomingIds.has(id));
+
+    if (deleteIds.length) {
+      const referencedCount =
+        await AdminRepository.countAttemptsForOptions(deleteIds);
+
+      if (referencedCount > 0) {
+        throw new AppError(
+          "Cannot remove option(s) that have already been used in practice attempts",
+          409,
+        );
+      }
+    }
+
     const simulatedFinalOptions = [...existingQuestion.options];
 
-    updateData.options.forEach((incomingOpt) => {
+    options.forEach((incomingOpt) => {
       if (incomingOpt.id) {
         const targetIndex = simulatedFinalOptions.findIndex(
           (o) => o.id === incomingOpt.id,
@@ -223,11 +246,25 @@ export const updateQuestionService = async (questionId, updateData) => {
         400,
       );
     }
+
+    optionPlan = {
+      updates: options
+        .filter((opt) => opt.id)
+        .map((opt) => ({
+          where: { id: opt.id },
+          data: { text: opt.text, isCorrect: opt.isCorrect },
+        })),
+      creates: options
+        .filter((opt) => !opt.id)
+        .map((opt) => ({ text: opt.text, isCorrect: opt.isCorrect })),
+      deleteIds,
+    };
   }
 
   const updatedQuestion = await AdminRepository.updateQuestion(
     questionId,
-    updateData,
+    questionFields,
+    optionPlan,
   );
   return updatedQuestion;
 };

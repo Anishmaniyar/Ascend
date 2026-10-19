@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: ascend-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:5000"]
+    # If METRICS_TOKEN is set on the API, uncomment to authenticate scrapes:
+    # authorization:
+    #   type: Bearer
+    #   credentials: <METRICS_TOKEN>

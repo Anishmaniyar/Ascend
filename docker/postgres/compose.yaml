@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ascend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ascend}
+      POSTGRES_DB: ${POSTGRES_DB:-ascend}
+    # Bound to localhost only — never expose a database publicly by default.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ascend_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-ascend} -d ${POSTGRES_DB:-ascend}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ascend_postgres_data:

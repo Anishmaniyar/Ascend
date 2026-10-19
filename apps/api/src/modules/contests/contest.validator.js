@@ -55,7 +55,13 @@ export const createContestValidation = z.object({
 });
 
 export const updateContestValidation = z.object({
-  body: contestBody.partial(),
+  body: contestBody.partial().refine(
+    (b) =>
+      b.startsAt === undefined ||
+      b.endsAt === undefined ||
+      b.endsAt > b.startsAt,
+    { error: "End time must be after start time" },
+  ),
   params: idParam,
 });
 

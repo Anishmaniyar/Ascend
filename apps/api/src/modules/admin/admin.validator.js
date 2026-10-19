@@ -102,6 +102,16 @@ export const createQuestionValidation = z.object({
   }),
 });
 
+// Update options may carry the existing option id so edits preserve the ids
+// that stored attempts reference (see admin.service updateQuestionService).
+const updateOptionSchema = z.object({
+  id: z.uuid({ error: "Invalid option ID format" }).optional(),
+  text: z
+    .string({ error: "Option text is required" })
+    .min(1, { error: "Option text cannot be empty" }),
+  isCorrect: z.boolean({ error: "isCorrect must be a true/false boolean" }),
+});
+
 export const updateQuestionValidation = z.object({
   body: z.object({
     title: z
@@ -132,7 +142,7 @@ export const updateQuestionValidation = z.object({
     subtopicId: z.uuid({ error: "Invalid subtopic ID format" }).optional(),
 
     options: z
-      .array(optionSchema)
+      .array(updateOptionSchema)
       .min(2, { error: "An exam question must have at least 2 options" })
       .optional(),
   }),

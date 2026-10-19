@@ -142,33 +142,38 @@ export const findQuestionWithOptions = (id) => {
   });
 };
 
-export const updateQuestion = async (questionId, updateData) => {
-  const { options, ...questionFields } = updateData;
+// How many stored attempts reference any of these option ids. Used to guard
+// against removing an option that a user already answered (Attempt.selectedOption
+// is onDelete: Cascade, so a delete would silently destroy practice history).
+export const countAttemptsForOptions = (optionIds) => {
+  return prisma.attempt.count({
+    where: { selectedOptionId: { in: optionIds } },
+  });
+};
 
-  // Build the database transaction payload dynamically
-  const prismaPayload = {
-    where: { id: questionId },
-    data: {
-      ...questionFields, // Updates text, difficulty, subtopicId, etc.
-    },
-    include: { options: true },
-  };
+// Applies a question update atomically. `optionPlan` (optional) is a precomputed
+// diff: update existing options in place, create new ones, and delete only the
+// options the service has verified are unreferenced by any attempt. Keeping the
+// nested write in a single `question.update` keeps the whole edit atomic and,
+// crucially, preserves the ids of options that attempts point at.
+export const updateQuestion = (questionId, questionFields, optionPlan) => {
+  const data = { ...questionFields };
 
-  // If options were passed, leverage prisma upsert structures inside update
-  if (options) {
-    // Strategy: Clean slate approach (delete old options, write new ones) is safest for clean edits
-    prismaPayload.data.options = {
-      deleteMany: {}, // Deletes previous option assignments safely
-      createMany: {
-        data: options.map((opt) => ({
-          text: opt.text,
-          isCorrect: opt.isCorrect,
-        })),
-      },
-    };
+  if (optionPlan) {
+    const options = {};
+    if (optionPlan.updates.length) options.update = optionPlan.updates;
+    if (optionPlan.creates.length) options.create = optionPlan.creates;
+    if (optionPlan.deleteIds.length) {
+      options.deleteMany = { id: { in: optionPlan.deleteIds } };
+    }
+    if (Object.keys(options).length) data.options = options;
   }
 
-  return prisma.question.update(prismaPayload);
+  return prisma.question.update({
+    where: { id: questionId },
+    data,
+    include: { options: true },
+  });
 };
 
 // Deletion engine

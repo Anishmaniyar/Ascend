@@ -16,8 +16,15 @@ const envSchema = z.object({
     .enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"])
     .default("info"),
   PORT: z.coerce.number().default(5000),
+  HOST: z.string().optional().default("0.0.0.0"),
+  // Driver adapter selection: `neon` (serverless, production default) or
+  // `pg` (standard driver for local Docker / self-hosted Postgres).
+  DB_DRIVER: z.enum(["neon", "pg"]).default("neon"),
   DATABASE_URL: z.string().optional().default(""),
   DIRECT_URL: z.string().optional().default(""),
+  METRICS_ENABLED: z.enum(["true", "false"]).default("true"),
+  // When set, /metrics requires `Authorization: Bearer <token>`.
+  METRICS_TOKEN: z.string().optional().default(""),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
   GOOGLE_CALLBACK_URL: z
@@ -45,6 +52,7 @@ export const env = Object.freeze({
   nodeEnv: e.NODE_ENV,
   logLevel: e.LOG_LEVEL,
   port: e.PORT,
+  host: e.HOST,
   google: Object.freeze({
     // OAuth client credentials (NOT "API keys").
     // clientSecret must stay server-side, never expose to the frontend.
@@ -62,8 +70,11 @@ export const env = Object.freeze({
   // No tokens are ever placed in this URL.
   frontendUrl: e.FRONTEND_URL.replace(/\/$/, ""),
   corsOrigin: e.CORS_ORIGIN,
+  dbDriver: e.DB_DRIVER,
   databaseUrl: e.DATABASE_URL,
   directUrl: e.DIRECT_URL,
+  metricsEnabled: e.METRICS_ENABLED === "true",
+  metricsToken: e.METRICS_TOKEN,
 });
 
 export const isGoogleConfigured = () => {

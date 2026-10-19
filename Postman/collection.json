@@ -1,0 +1,895 @@
+{
+  "info": {
+    "_postman_id": "b7c1f3a2-4b8e-4d6a-9c2f-1a2b3c4d5e6f",
+    "name": "Ascend API",
+    "description": "Ascend backend API (Express). Base URL defaults to the local Docker stack. Auth is Google OAuth: obtain cookies + access token with the Auth folder, then everything else uses the Bearer token automatically via the collection-level auth.\n\nCollection variables hold captured IDs (topicId, subtopicId, questionId, sessionId, ...). Run requests top-to-bottom in a folder for the chained flows.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "apiUrl", "value": "{{baseUrl}}/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "topicId", "value": "" },
+    { "key": "subtopicId", "value": "" },
+    { "key": "questionId", "value": "" },
+    { "key": "questionOptionId", "value": "" },
+    { "key": "sheetId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "contestId", "value": "" },
+    { "key": "discussionId", "value": "" },
+    { "key": "newTopicId", "value": "" },
+    { "key": "newSubtopicId", "value": "" },
+    { "key": "newQuestionId", "value": "" },
+    { "key": "newSheetId", "value": "" },
+    { "key": "newContestId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health & Ops",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health/live",
+            "description": "Process liveness probe. 200 when the server is running."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health/ready",
+            "description": "Readiness probe. 200 when the DB ping (SELECT 1) succeeds, 503 otherwise."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 ready\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/metrics",
+            "description": "Prometheus exposition. If METRICS_TOKEN is set on the API, a Bearer token is required (see env metricsToken)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 or 401\", () => pm.expect([200, 401]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test(\"exposes http_requests_total\", () => pm.expect(pm.response.text()).to.include(\"http_requests_total\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Google OAuth start",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/auth/google",
+            "description": "Redirects (302) to Google's consent screen. Disable \"Automatically follow redirects\" in Postman to assert the 302."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"redirects to Google\", () => {",
+                  "  pm.expect([302, 200]).to.include(pm.response.code);",
+                  "  const location = pm.response.headers.get(\"Location\") || \"\";",
+                  "  if (pm.response.code === 302) pm.expect(location).to.include(\"accounts.google.com\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Google OAuth callback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/auth/google/callback",
+            "description": "Google redirects here after consent. Requires a live OAuth flow (state + code); cannot be exercised standalone. Kept for documentation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"defined response\", () => pm.expect(pm.response.code).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{apiUrl}}/auth/refresh",
+            "description": "Rotates the refresh cookie and returns a new access token. Run after a browser login has populated the cookie jar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"returns access token\", () => pm.expect(json.data.accessToken).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/auth/me",
+            "description": "Returns the authenticated user. Requires a valid access token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"has user id\", () => pm.expect(json.data.id).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{apiUrl}}/auth/logout",
+            "description": "Clears the refresh cookie."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Topics & Sheets",
+      "item": [
+        {
+          "name": "List topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"data is array\", () => pm.expect(json.data).to.be.an(\"array\"));",
+                  "if (!pm.collectionVariables.get(\"topicId\") && json.data.length) {",
+                  "  pm.collectionVariables.set(\"topicId\", json.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List subtopics of a topic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/{{topicId}}/subtopics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "const list = Array.isArray(json.data) ? json.data : json.data?.subtopics;",
+                  "if (!pm.collectionVariables.get(\"subtopicId\") && Array.isArray(list) && list.length) {",
+                  "  pm.collectionVariables.set(\"subtopicId\", list[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List company sheets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/sheets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"data present\", () => pm.expect(json.data).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List sheet questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/sheets/{{sheetId}}/questions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Questions",
+      "item": [
+        {
+          "name": "List questions by subtopic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/question/?subtopicId={{subtopicId}}",
+            "description": "Exercises the fixed query validation path (D1): subtopicId is read from req.query without clobbering the getter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (!pm.collectionVariables.get(\"questionId\") && Array.isArray(json.data) && json.data.length) {",
+                  "  pm.collectionVariables.set(\"questionId\", json.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Question details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/question/{{questionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "const q = json.data;",
+                  "if (q && Array.isArray(q.options) && q.options.length) {",
+                  "  pm.collectionVariables.set(\"questionOptionId\", q.options[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Practice Sessions",
+      "item": [
+        {
+          "name": "Start session (by subtopic)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subtopicId\": \"{{subtopicId}}\",\n  \"mode\": \"PRACTICE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/practice-session/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"sessionId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/practice-session/{{sessionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit attempt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": \"{{questionId}}\",\n  \"selectedOptionId\": \"{{questionOptionId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/practice-session/{{sessionId}}/attempts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 or 409 (already answered)\", () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete session",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{apiUrl}}/practice-session/{{sessionId}}/complete"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Session results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/practice-session/{{sessionId}}/results"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/profile/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stats",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/stats" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "History",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/history" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Activity heatmap",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/heatmap" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Skills",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/skills" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Continue session",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/continue" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Recommendations",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/recommendations" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Progress",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/progress" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Badges",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/profile/badges" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Ascend Tester\",\n  \"bio\": \"Just here to validate the API.\",\n  \"dailyQuestionGoal\": 20\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/profile/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete avatar",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/profile/avatar" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard",
+      "item": [
+        {
+          "name": "Get leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/leaderboard?period=weekly&sort=score",
+            "description": "Exercises the fixed query validation path (D1) with optional period/sort params."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Discussions",
+      "item": [
+        {
+          "name": "List discussions",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/discussions" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Create discussion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"How do you approach dynamic programming?\",\n  \"content\": \"Looking for a repeatable strategy to recognise DP patterns quickly.\",\n  \"tag\": \"interview-prep\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/discussions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"discussionId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contests",
+      "item": [
+        {
+          "name": "List contests",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/contests" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Contest details",
+          "request": { "method": "GET", "header": [], "url": "{{apiUrl}}/contests/{{contestId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 or 404\", () => pm.expect([200, 404]).to.include(pm.response.code));"] } }]
+        },
+        {
+          "name": "Register for contest",
+          "request": { "method": "POST", "header": [], "url": "{{apiUrl}}/contests/{{contestId}}/register" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"201 or 409\", () => pm.expect([201, 409]).to.include(pm.response.code));"] } }]
+        },
+        {
+          "name": "Unregister from contest",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/contests/{{contestId}}/register" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create topic",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Data Structures Fundamentals\",\n  \"description\": \"Core data structures and their complexity trade-offs.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/topics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"newTopicId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update topic",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Data Structures & Algorithms\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/topics/{{newTopicId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Create subtopic",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hash Tables\",\n  \"description\": \"Open addressing, chaining and amortised complexity.\",\n  \"topicId\": \"{{newTopicId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/subtopics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"newSubtopicId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create question",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"What is the average time complexity of a hash table lookup?\",\n  \"difficulty\": \"EASY\",\n  \"type\": \"MCQ\",\n  \"solution\": \"With a good hash function the average case is constant time.\",\n  \"subtopicId\": \"{{newSubtopicId}}\",\n  \"options\": [\n    { \"text\": \"O(1)\", \"isCorrect\": true },\n    { \"text\": \"O(log n)\", \"isCorrect\": false },\n    { \"text\": \"O(n)\", \"isCorrect\": false }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/questions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"newQuestionId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update question (safe option diffing)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"difficulty\": \"MEDIUM\",\n  \"options\": [\n    { \"text\": \"O(1) average\", \"isCorrect\": true },\n    { \"text\": \"O(n) worst\", \"isCorrect\": false }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/questions/{{newQuestionId}}",
+            "description": "Exercises the D2 fix: option edits are diffed and referential-integrity-safe."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Create sheet",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hash Tables Set 1\",\n  \"description\": \"Warm-up questions on hashing fundamentals.\",\n  \"companyName\": \"Ascend\",\n  \"difficulty\": \"EASY\",\n  \"estimatedTime\": \"0:30\",\n  \"questionIds\": [\"{{newQuestionId}}\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/sheets/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"newSheetId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create contest",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Weekly Hashing Challenge\",\n  \"description\": \"A short weekly contest focused on hashing.\",\n  \"type\": \"WEEKLY\",\n  \"difficulty\": \"MEDIUM\",\n  \"startsAt\": \"2030-01-01T10:00:00.000Z\",\n  \"endsAt\": \"2030-01-01T11:00:00.000Z\",\n  \"durationMin\": 60,\n  \"totalQuestions\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/contests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.id) pm.collectionVariables.set(\"newContestId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete contest",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/admin/contests/{{newContestId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete sheet",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/admin/sheets/{{newSheetId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete question",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/admin/questions/{{newQuestionId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete subtopic",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/admin/subtopics/{{newSubtopicId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete topic",
+          "request": { "method": "DELETE", "header": [], "url": "{{apiUrl}}/admin/topics/{{newTopicId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"200 OK\", () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "item": [
+        {
+          "name": "401 — missing token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/profile/",
+            "description": "No Authorization header: authenticate middleware rejects with 401."
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));"] } }
+          ]
+        },
+        {
+          "name": "400 — invalid UUID param",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/not-a-uuid/subtopics",
+            "description": "Zod param validation rejects a malformed UUID with 400."
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));"] } }
+          ]
+        },
+        {
+          "name": "400 — invalid body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"short\",\n  \"description\": \"too short\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{apiUrl}}/admin/topics",
+            "description": "Fails createTopic validation (title/description minimum lengths)."
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"400 or 403\", () => pm.expect([400, 403]).to.include(pm.response.code));"] } }
+          ]
+        },
+        {
+          "name": "404 — unknown resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/topic/00000000-0000-4000-8000-000000000000/subtopics",
+            "description": "Well-formed UUID for a topic that does not exist."
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"404 or 200 (empty)\", () => pm.expect([200, 404]).to.include(pm.response.code));"] } }
+          ]
+        }
+      ]
+    }
+  ]
+}
