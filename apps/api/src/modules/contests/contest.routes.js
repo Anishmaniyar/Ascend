@@ -4,6 +4,7 @@ import { requirePermission } from "../../middleware/requirePermission.middleware
 import validate from "../../middleware/validate.middleware.js";
 import * as ContestValidator from "./contest.validator.js";
 import * as ContestController from "./contest.controller.js";
+import analyticsRouter from "./contest-analytics.routes.js";
 
 // Public (authenticated) contest browsing + registration.
 export const contestRouter = Router();
@@ -39,6 +40,41 @@ contestRouter.delete(
   ContestController.unregister,
 );
 
+contestRouter.post(
+  "/:id/attempts",
+  authenticate,
+  requirePermission("contests:register"),
+  validate(ContestValidator.contestIdParamValidation),
+  ContestController.submitAttempt,
+);
+
+contestRouter.get(
+  "/:id/results",
+  authenticate,
+  requirePermission("contests:read"),
+  validate(ContestValidator.contestIdParamValidation),
+  ContestController.getContestResults,
+);
+
+contestRouter.post(
+  "/:id/complete",
+  authenticate,
+  requirePermission("contests:create"),
+  validate(ContestValidator.contestIdParamValidation),
+  ContestController.completeContest,
+);
+
+contestRouter.get(
+  "/:id/attempts",
+  authenticate,
+  requirePermission("contests:read"),
+  validate(ContestValidator.contestIdParamValidation),
+  ContestController.getUserContestAttempts,
+);
+
+// Analytics routes (mounted under /analytics)
+contestRouter.use("/analytics", analyticsRouter);
+
 // Admin contest management (content writes, ADMIN only).
 export const contestAdminRouter = Router();
 
@@ -65,3 +101,5 @@ contestAdminRouter.delete(
   validate(ContestValidator.contestIdParamValidation),
   ContestController.deleteContest,
 );
+
+export default router;

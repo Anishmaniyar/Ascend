@@ -1,18 +1,12 @@
 import * as BadgeRepository from "./badge.repository.js";
 import { BADGE_DEFINITIONS } from "./badge.constants.js";
 import { logger } from "../../shared/logger/logger.js";
+import { enqueueBadgeEvaluation } from "../../modules/queues/index.js";
 
 // ---------------------------------------------------------------------------
-// Achievement evaluation (Phase 16).
-//
-// Flow: attempt created (or session completed) → evaluateAchievements(userId)
-// → rule met? → UserBadge row. Runs synchronously inside the request for now;
-// promote to a background job only when it shows up in latency profiles
-// (no BullMQ for badges in V1 — deliberate, see design doc).
-//
-// Guarantees: idempotent (checks existing grant first), race-safe (P2002 on
-// UNIQUE(userId, badgeId) is swallowed), and never throws — badge failures
-// must not fail the practice request. Callers still wrap in catch.
+// Achievement evaluation promoted to background job via BullMQ.
+// Flow: attempt created (or session completed) → enqueueBadgeEvaluation(userId)
+// → worker processes asynchronously via badge-worker.
 // ---------------------------------------------------------------------------
 
 export const PERFECT_SESSION_MIN_QUESTIONS = 5;
@@ -57,54 +51,8 @@ const grantBadge = async (userId, code) => {
 };
 
 export const evaluateAchievements = async (userId) => {
-  const earned = [];
-  try {
-    const [
-      attemptCount,
-      uniqueSolved,
-      testSessions,
-      perfectSession,
-      activityDates,
-    ] = await Promise.all([
-      BadgeRepository.countAttempts(userId),
-      BadgeRepository.countUniqueSolved(userId),
-      BadgeRepository.countCompletedSessionsByMode(userId, "TEST"),
-      BadgeRepository.findPerfectCompletedSession(
-        userId,
-        PERFECT_SESSION_MIN_QUESTIONS,
-      ),
-      BadgeRepository.findActivityDates(userId),
-    ]);
-
-    const checks = [
-      [attemptCount >= 1, "FIRST_SOLVE"],
-      [uniqueSolved >= 10, "TEN_SOLVES"],
-      [uniqueSolved >= 100, "HUNDRED_SOLVES"],
-      [testSessions >= 1, "FIRST_TEST"],
-      [perfectSession !== null, "PERFECT_SESSION"],
-      [
-        currentStreakFromDates(activityDates) >= STREAK_BADGE_DAYS,
-        "SEVEN_DAY_STREAK",
-      ],
-    ];
-
-    for (const [met, code] of checks) {
-      if (!met) continue;
-      const granted = await grantBadge(userId, code);
-      if (granted) earned.push(granted);
-    }
-  } catch (error) {
-    // Badge evaluation is best-effort by design; practice data is already
-    // persisted at this point, so swallow and let the next event retry.
-    // Exception to "no service logs": this never reaches error.middleware,
-    // so without this the failure is invisible. Log only failures, never
-    // per-badge success (hot path — would spam).
-    logger.error(
-      { event: "badge.evaluate_failed", userId, errorMessage: error?.message },
-      "BADGE EVALUATE FAILED",
-    );
-  }
-  return earned;
+  await enqueueBadgeEvaluation(userId);
+  return [];
 };
 
 // GET /profile/badges shape (Phase 14). The frontend never learns how

@@ -1,8 +1,9 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as topicService from "./topic.service.js";
+import { invalidateTopicCache } from "../cache/redis.client.js";
 
 export const getAllTopics = asyncHandler(async (req, res, next) => {
-  const response = await topicService.getAllTopics();
+  const response = await topicService.getAllTopics(req.user?.id);
 
   return res.status(200).json({
     success: true,
@@ -37,7 +38,12 @@ export const getSheetQuestions = asyncHandler(async (req, res, next) => {
 export const getSubtopicById = asyncHandler(async (req, res, next) => {
   const topicId = req.params.id;
 
-  const response = await topicService.getSubTopicById(topicId);
+  // Invalidate topic cache when subtopics are fetched (topic data may have changed)
+  if (req.user.id) {
+    await invalidateTopicCache(req.user.id);
+  }
+
+  const response = await topicService.getSubTopicById(topicId, req.user.id);
 
   return res.status(200).json({
     success: true,

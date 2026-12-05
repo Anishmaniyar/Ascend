@@ -30,6 +30,16 @@ export const validateSubmitAttempt = z.object({
   }),
 });
 
+export const validateToggleReview = z.object({
+  body: z.object({
+    questionId: z.uuid({ error: "Must be a valid UUID format" }),
+  }),
+
+  params: z.object({
+    id: z.uuid({ error: "Must be a valid UUID format" }),
+  }),
+});
+
 export const validateSessionIdParam = z.object({
   params: z.object({
     id: z.uuid({ error: "Must be a valid UUID format" }),

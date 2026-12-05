@@ -34,6 +34,15 @@ router.post(
   PracticeController.submitAnswer,
 );
 
+router.post(
+  "/:id/toggle-review",
+  authenticate,
+  requirePermission("practice:update"),
+  requirePracticeSessionOwnership,
+  validate(PracticeValidator.validateSessionIdParam),
+  PracticeController.toggleReviewMark,
+);
+
 router.patch(
   "/:id/complete",
   authenticate,

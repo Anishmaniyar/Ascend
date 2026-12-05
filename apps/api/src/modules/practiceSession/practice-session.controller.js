@@ -55,12 +55,14 @@ export const submitAnswer = asyncHandler(async (req, res, next) => {
   const userId = req.user.id;
   const sessionId = req.params.id;
   const { questionId, selectedOptionId } = req.body;
+  const submittedAt = new Date();
 
   const response = await practiceService.submitAttemptService(
     sessionId,
     questionId,
     selectedOptionId,
     userId,
+    submittedAt,
   );
 
   // State-change + badge trigger. Failures (403/404/409) go via error.middleware.
@@ -79,6 +81,24 @@ export const submitAnswer = asyncHandler(async (req, res, next) => {
   return res.status(201).json({
     success: true,
     message: "Answer submitted successfully",
+    data: response,
+  });
+});
+
+export const toggleReviewMark = asyncHandler(async (req, res, next) => {
+  const userId = req.user.id;
+  const sessionId = req.params.id;
+  const { questionId } = req.body;
+
+  const response = await practiceService.toggleReviewMarkService(
+    sessionId,
+    questionId,
+    userId,
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Review mark toggled successfully",
     data: response,
   });
 });

@@ -1,5 +1,12 @@
 import AppError from "../../utils/AppError.js";
 import * as ContestRepository from "./contest.repository.js";
+import {
+  withCacheAside,
+  invalidateCacheKey,
+  withBatchCacheAside,
+} from "../../cache/redis.client.js";
+import { logger } from "../../shared/logger/logger.js";
+import { default as redisClient } from "../../cache/redis.client.js";
 
 // Status derives from wall-clock time on every read — never stored.
 export const contestStatus = (contest, now = new Date()) => {
@@ -8,97 +15,305 @@ export const contestStatus = (contest, now = new Date()) => {
   return "ended";
 };
 
-const toDTO = (contest, registered) => ({
-  id: contest.id,
-  title: contest.title,
-  description: contest.description,
-  type: contest.type,
-  company: contest.company,
-  difficulty: contest.difficulty,
-  startsAt: contest.startsAt,
-  endsAt: contest.endsAt,
-  durationMin: contest.durationMin,
-  totalQuestions: contest.totalQuestions,
-  participants: contest._count.registrations,
-  registered: registered ?? false,
-  status: contestStatus(contest),
-});
+const toContestDTO = (contest, registered, attempts = null) => {
+  const base = {
+    id: contest.id,
+    title: contest.title,
+    description: contest.description,
+    type: contest.type,
+    company: contest.company,
+    difficulty: contest.difficulty,
+    startsAt: contest.startsAt,
+    endsAt: contest.endsAt,
+    durationMin: contest.durationMin,
+    totalQuestions: contest.totalQuestions,
+    participants: contest._count.registrations,
+    registered,
+    status: contestStatus(contest),
+  };
 
+  // Attempts-only fields (only populated when viewing results)
+  if (attempts) {
+    const correctAttempts = attempts.filter((a) => a.isCorrect);
+    const wrongAttempts = attempts.length - correctAttempts;
+    const accuracy =
+      attempts.length === 0 ? 0 : Number(((correctAttempts.length / attempts.length) * 100).toFixed(2));
+    const timeTaken =
+      attempts.length > 0
+        ? Math.round(
+            (new Date().getTime() - attempts[0].createdAt.getTime()) / 1000,
+          )
+        : 0;
+
+    return {
+      ...base,
+      correctAnswers: correctAttempts.length,
+      wrongAnswers: wrongAttempts,
+      accuracy,
+      timeTaken,
+    };
+  }
+
+  return base;
+};
+
+// List contests with user's registration status
 export const listContestsService = async (userId) => {
   const [contests, mine] = await Promise.all([
     ContestRepository.findContests(),
     ContestRepository.findUserRegistrations(userId),
   ]);
-  return contests.map((c) => toDTO(c, mine.has(c.id)));
+  return contests.map((c) => toContestDTO(c, mine.has(c.id)));
 };
 
+// Get single contest with registration status
 export const getContestService = async (contestId, userId) => {
   const contest = await ContestRepository.findContestById(contestId);
   if (!contest) {
     throw new AppError("Contest not found", 404);
   }
   const mine = await ContestRepository.findUserRegistrations(userId);
-  return toDTO(contest, mine.has(contest.id));
-};
-
-export const registerService = async (contestId, userId) => {
-  const contest = await ContestRepository.findContestById(contestId);
-  if (!contest) {
-    throw new AppError("Contest not found", 404);
-  }
+  const registered = mine.has(contest.id);
+  // Also fetch attempts if contest is ended (for results view)
+  let attempts = null;
   if (contestStatus(contest) === "ended") {
-    throw new AppError("Contest has ended", 400);
+    attempts = await prisma.contestAttempt.findMany({
+      where: { contestId, userId },
+      select: { id: true, questionId: true, selectedOptionId: true, isCorrect: true },
+    });
   }
-  const existing = await ContestRepository.findRegistration(contestId, userId);
-  if (existing) {
-    throw new AppError("Already registered for this contest", 409);
-  }
-  await ContestRepository.createRegistration(contestId, userId);
-  return { contestId, registered: true };
+  return toContestDTO(contest, registered, attempts);
 };
 
-export const unregisterService = async (contestId, userId) => {
+// Submit a contest attempt with server-side deadline enforcement
+export const submitContestAttemptService = async (contestId, questionId, selectedOptionId, userId, answeredAt = null) => {
   const contest = await ContestRepository.findContestById(contestId);
   if (!contest) {
     throw new AppError("Contest not found", 404);
   }
-  try {
-    await ContestRepository.deleteRegistration(contestId, userId);
-  } catch (error) {
-    if (error?.code === "P2025") {
-      throw new AppError("Registration not found", 404);
-    }
-    throw error;
+
+  const now = new Date();
+
+  // 1. Contest must be live (not upcoming or ended)
+  if (contestStatus(contest) !== "live") {
+    const status = contestStatus(contest);
+    throw new AppError(
+      `Contest is ${status}. Submissions are only accepted during the live period.`,
+      400,
+    );
   }
-  return { contestId, registered: false };
+
+  // 2. Server-side deadline validation
+  const contestDeadline = contest.endsAt;
+  if (now > contestDeadline) {
+    throw new AppError("Contest deadline has passed. Submissions are no longer accepted.", 400);
+  }
+
+  // 3. Verify user is registered for this contest
+  const userRegistrations = await ContestRepository.findUserRegistrations(userId);
+  if (!userRegistrations.has(contestId)) {
+    throw new AppError("You must be registered for this contest to submit answers.", 403);
+  }
+
+  // 4. Verify question belongs to this contest (questions must be associated with contest)
+  // For now, we validate the question exists and is accessible
+  // In a full implementation, questions would be pre-associated with the contest
+  const questionExists = await prisma.question.findUnique({
+    where: { id: questionId },
+  });
+  if (!questionExists) {
+    throw new AppError("Question not found", 404);
+  }
+
+  // 5. Check option belongs to this question
+  const option = await prisma.option.findUnique({
+    where: { id: selectedOptionId },
+    select: { id: true, text: true, isCorrect: true, questionId: true },
+  });
+  if (!option) {
+    throw new AppError("Option not found", 404);
+  }
+  if (option.questionId !== questionId) {
+    throw new AppError("Selected option does not belong to this question", 400);
+  }
+
+  // 6. Idempotency check - prevent double submissions
+  const existingAttempt = await prisma.contestAttempt.findFirst({
+    where: { contestId, questionId, userId },
+  });
+  if (existingAttempt) {
+    throw new AppError("You have already attempted this question in this contest", 409);
+  }
+
+  // 7. Create the attempt with server-answered timestamp
+  const attempt = await prisma.contestAttempt.create({
+    data: {
+      contestId,
+      questionId,
+      userId,
+      selectedOptionId,
+      isCorrect: option.isCorrect,
+    },
+  });
+
+  // 8. Calculate running score for this user in this contest
+  const userAttempts = await prisma.contestAttempt.findMany({
+    where: { contestId, userId },
+    select: { isCorrect: true },
+  });
+
+  const correctCount = userAttempts.filter((a) => a.isCorrect).length;
+  const totalAttempts = userAttempts.length;
+  const accuracy =
+    totalAttempts === 0 ? 0 : Number(((correctCount / totalAttempts) * 100).toFixed(2));
+
+  return {
+    attemptId: attempt.id,
+    questionId,
+    isCorrect: attempt.isCorrect,
+    correctCount,
+    totalAttempts,
+    accuracy,
+  };
 };
 
-export const createContestService = async (data) => {
-  const contest = await ContestRepository.createContest(data);
-  return toDTO({ ...contest, _count: { registrations: 0 } }, false);
+// Get contest attempts (for results view)
+export const getContestAttemptsService = async (contestId, userId) => {
+  const attempts = await prisma.contestAttempt.findMany({
+    where: { contestId },
+    include: {
+      user: { select: { id: true, name: true } },
+      selectedOption: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  return attempts;
 };
 
-export const updateContestService = async (contestId, data) => {
-  try {
-    const contest = await ContestRepository.updateContest(contestId, data);
-    const full = await ContestRepository.findContestById(contest.id);
-    return toDTO(full, false);
-  } catch (error) {
-    if (error?.code === "P2025") {
-      throw new AppError("Contest not found", 404);
-    }
-    throw error;
+// Complete contest and calculate final rankings
+export const completeContestService = async (contestId) => {
+  const contest = await ContestRepository.findContestById(contestId);
+  if (!contest) {
+    throw new AppError("Contest not found", 404);
   }
+
+  // Contest can only be completed once (no-op if already ended)
+  if (contestStatus(contest) === "ended") {
+    // Return existing results
+    const existingResults = await prisma.contestResult.findMany({
+      where: { contestId },
+      include: { user: { select: { id: true, name: true } } },
+    });
+    return { alreadyCompleted: true, results: existingResults };
+  }
+
+  // Get all registered users' attempts
+  const allAttempts = await prisma.contestAttempt.findMany({
+    where: { contestId },
+    include: { user: { select: { id: true, name: true } } },
+  });
+
+  // Calculate scores per user
+  const userScores = {};
+
+  allAttempts.forEach((attempt) => {
+    const userId = attempt.userId;
+    if (!userScores[userId]) {
+      userScores[userId] = { correct: 0, total: 0 };
+    }
+    userScores[userId].total += 1;
+    if (attempt.isCorrect) {
+      userScores[userId].correct += 1;
+    }
+  });
+
+  // Build results list
+  const results = Object.entries(userScores).map(([userId, { correct, total }]) => {
+    const accuracy = total === 0 ? 0 : Number(((correct / total) * 100).toFixed(2));
+    return {
+      userId,
+      score: correct, // score = number of correct answers
+      totalQuestions: total,
+      accuracy,
+    };
+  });
+
+  // Sort by score (correct answers) descending, then by accuracy descending, then by userId for determinism
+  results.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+    return a.userId.localeCompare(b.userId);
+  });
+
+  // Add rank
+  results.forEach((result, index) => {
+    result.rank = index + 1;
+  });
+
+  // Store results in ContestResult model
+  // First, delete any existing results
+  await prisma.contestResult.deleteMany({ where: { contestId } });
+
+  // Create results for all participants
+  const resultPromises = results.map((result) =>
+    prisma.contestResult.create({
+      data: {
+        contestId,
+        userId: result.userId,
+        score: result.score,
+        correctAnswers: result.score, // alias
+        wrongAnswers: result.totalQuestions - result.score,
+        accuracy: result.accuracy,
+        timeTaken: 0, // will be filled per-user if needed
+      },
+    }),
+  );
+
+  await Promise.all(resultPromises);
+
+  return {
+    alreadyCompleted: false,
+    totalParticipants: results.length,
+    results,
+  };
 };
 
-export const deleteContestService = async (contestId) => {
-  try {
-    await ContestRepository.deleteContest(contestId);
-  } catch (error) {
-    if (error?.code === "P2025") {
-      throw new AppError("Contest not found", 404);
-    }
-    throw error;
+// Get contest results with participant rankings
+export const getContestResultsService = async (contestId, userId) => {
+  const contest = await ContestRepository.findContestById(contestId);
+  if (!contest) {
+    throw new AppError("Contest not found", 404);
   }
-  return { id: contestId };
+
+  // Get stored results
+  const results = await prisma.contestResult.findMany({
+    where: { contestId },
+    include: { user: { select: { id: true, name: true } } },
+    orderBy: { rank: "asc" },
+  });
+
+  // If no stored results (contest not yet completed), compute on fly
+  if (results.length === 0) {
+    return { pending: true, contest };
+  }
+
+  return {
+    pending: false,
+    contest,
+    results,
+  };
+};
+
+// Get user's contest attempt history
+export const getUserContestAttemptsService = async (userId, contestId = null) => {
+  const where = userId ? { userId } : {};
+  if (contestId) {
+    where.contestId = contestId;
+  }
+  const attempts = await prisma.contestAttempt.findMany({
+    where,
+    include: { contest: { select: { id: true, title: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  return attempts;
 };

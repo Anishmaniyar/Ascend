@@ -11,7 +11,9 @@ name: ascend
 
 include:
   - postgres/compose.yaml
+  - redis/compose.yaml
   - api/compose.yaml
   - web/compose.yaml
+  - worker/compose.yaml
   - prometheus/compose.yaml
   - grafana/compose.yaml

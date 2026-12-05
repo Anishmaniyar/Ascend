@@ -256,3 +256,26 @@ export const findAttemptsWithReview = (sessionId) => {
     orderBy: { createdAt: "asc" },
   });
 };
+
+// Test history methods
+export const createTestHistory = (data) => {
+  return prisma.testHistory.create({
+    data: {
+      userId: data.userId,
+      sessionId: data.sessionId,
+      score: data.score,
+      totalQuestions: data.totalQuestions,
+      correctAnswers: data.correctAnswers,
+      wrongAnswers: data.wrongAnswers,
+      accuracy: data.accuracy,
+      timeTaken: data.timeTaken,
+    },
+  });
+};
+
+export const findTestHistoryBySession = (sessionId) => {
+  return prisma.testHistory.findFirst({
+    where: { sessionId },
+    orderBy: { completedAt: "desc" },
+  });
+};

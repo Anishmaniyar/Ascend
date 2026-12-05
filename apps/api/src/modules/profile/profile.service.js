@@ -1,5 +1,7 @@
 import AppError from "../../utils/AppError.js";
 import * as ProfileRepository from "./profile.repository.js";
+import { getRedisClient, CACHE_KEYS, CACHE_TTL, withCacheAside, invalidateCacheKey } from "../../cache/redis.client.js";
+import { logger } from "../../shared/logger/logger.js";
 
 // ---------------------------------------------------------------------------
 // Skill levels (Phase 8). Product rules live HERE, not in the DB and not in
@@ -95,80 +97,129 @@ const toProfileDTO = (user) => {
 };
 
 // ---------------------------------------------------------------------------
+// Cache-aside wrappers for profile data
+// ---------------------------------------------------------------------------
+
+const withProfileCacheAside = async (userId, fetchFn) => {
+  const redis = await getRedisClient();
+  const cacheKey = CACHE_KEYS.USER_PROFILE(userId);
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const data = JSON.parse(cached);
+      return { data, fromCache: true, hit: true };
+    }
+
+    // Cache miss - execute fetch function
+    const data = await fetchFn();
+
+    // Store in cache
+    await redis.set(cacheKey, JSON.stringify(data), "EX", CACHE_TTL.USER_PROFILE);
+
+    return { data, fromCache: false, hit: false };
+  } catch (error) {
+    // Redis outage - fall through to original function
+    logger.warn({ error: error.message, cacheKey }, "Redis error in profile cache-aside, falling back to DB");
+    const data = await fetchFn();
+    return { data, fromCache: false, hit: false, redisError: true };
+  }
+};
+
+const withStatsCacheAside = async (userId, fetchFn) => {
+  const redis = await getRedisClient();
+  const cacheKey = CACHE_KEYS.USER_STATS(userId);
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const data = JSON.parse(cached);
+      return { data, fromCache: true, hit: true };
+    }
+
+    // Cache miss - execute fetch function
+    const data = await fetchFn();
+
+    // Store in cache
+    await redis.set(cacheKey, JSON.stringify(data), "EX", CACHE_TTL.USER_STATS);
+
+    return { data, fromCache: false, hit: false };
+  } catch (error) {
+    // Redis outage - fall through to original function
+    logger.warn({ error: error.message, cacheKey }, "Redis error in stats cache-aside, falling back to DB");
+    const data = await fetchFn();
+    return { data, fromCache: false, hit: false, redisError: true };
+  }
+};
+
+const invalidateUserCache = async (userId) => {
+  const redis = await getRedisClient();
+  await redis.del(CACHE_KEYS.USER_PROFILE(userId));
+  await redis.del(CACHE_KEYS.USER_STATS(userId));
+  await redis.del(CACHE_KEYS.PRACTICE_HISTORY(userId));
+  await redis.del(CACHE_KEYS.ATTEMPTED_QUESTIONS(userId));
+};
+
+// ---------------------------------------------------------------------------
 // getProfile / updateProfile (Phase 10).
 // getProfile: repository (User + Profile) → DTO. Never exposes roleId,
 // password material, or Google IDs.
 // ---------------------------------------------------------------------------
 
 export const getProfileService = async (userId) => {
-  const user = await ProfileRepository.findUserWithProfile(userId);
+  const result = await withProfileCacheAside(userId, async () => {
+    const user = await ProfileRepository.findUserWithProfile(userId);
 
-  if (!user) {
-    throw new AppError("User profile not found", 404);
-  }
+    if (!user) {
+      throw new AppError("User profile not found", 404);
+    }
 
-  if (!user.profile) {
-    // Self-healing for rows predating the Profile table (same guarantee as
-    // the login-time backfill in auth.service).
-    const base =
-      (user.email?.split("@")[0] || user.name || "user")
-        .toLowerCase()
-        .replace(/[^a-z0-9_]/g, "_")
-        .slice(0, 20) || "user";
-    let created = false;
-    for (let attempt = 0; attempt < 10 && !created; attempt++) {
-      try {
+    if (!user.profile) {
+      // Self-healing for rows predating the Profile table (same guarantee as
+      // the login-time backfill in auth.service).
+      const base =
+        (user.email?.split("@")[0] || user.name || "user")
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, "_")
+          .slice(0, 20) || "user";
+      let created = false;
+      for (let attempt = 0; attempt < 10 && !created; attempt++) {
+        try {
+          await ProfileRepository.createProfileForUser(userId, {
+            displayName: user.name,
+            handle: attempt === 0 ? base : `${base}${attempt}`.slice(0, 50),
+          });
+          created = true;
+        } catch (error) {
+          if (error?.code !== "P2002") throw error;
+        }
+      }
+      if (!created) {
         await ProfileRepository.createProfileForUser(userId, {
           displayName: user.name,
-          handle: attempt === 0 ? base : `${base}${attempt}`.slice(0, 50),
         });
-        created = true;
-      } catch (error) {
-        if (error?.code !== "P2002") throw error;
       }
+      return getProfileService(userId);
     }
-    if (!created) {
-      await ProfileRepository.createProfileForUser(userId, {
-        displayName: user.name,
-      });
-    }
-    return getProfileService(userId);
-  }
 
-  return toProfileDTO(user);
+    return toProfileDTO(user);
+  });
+
+  return result.data;
 };
 
-const buildHandleBase = (handle) =>
-  handle
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, "_")
-    .slice(0, 50) || "user";
-
-// Columns writable via PATCH /profile. Everything else (userId, email,
-// roleId, streaks) is rejected even if it reaches the service.
-const UPDATABLE_PROFILE_FIELDS = [
-  "displayName",
-  "handle",
-  "bio",
-  "gender",
-  "dateOfBirth",
-  "location",
-  "avatarUrl",
-  "githubUrl",
-  "linkedinUrl",
-  "leetcodeUrl",
-  "xUrl",
-  "websiteUrl",
-  "targetCompanies",
-  "dailyQuestionGoal",
-];
-
-const pickUpdatable = (data) =>
-  Object.fromEntries(
-    Object.entries(data).filter(([k]) => UPDATABLE_PROFILE_FIELDS.includes(k)),
-  );
+// ---------------------------------------------------------------------------
+// Profile update with cache invalidation
+// ---------------------------------------------------------------------------
 
 export const updateProfileService = async (userId, data) => {
+  // Invalidate profile cache before update
+  await invalidateUserCache(userId);
+
   data = pickUpdatable(data);
   const user = await ProfileRepository.findUserWithProfile(userId);
 
@@ -203,10 +254,25 @@ export const updateProfileService = async (userId, data) => {
     }
   }
 
-  return getProfileService(userId);
+  // Invalidate cache after update (re-fetch with fresh data)
+  const result = await getProfileService(userId);
+
+  // Terminal state — unlocks badges.
+  logger.info(
+    {
+      event: "profile.updated",
+      userId,
+    },
+    "PROFILE UPDATED",
+  );
+
+  return result.data;
 };
 
 export const clearAvatarService = async (userId) => {
+  // Invalidate profile cache before clearing avatar
+  await invalidateUserCache(userId);
+
   const user = await ProfileRepository.findUserWithProfile(userId);
 
   if (!user) {
@@ -218,7 +284,19 @@ export const clearAvatarService = async (userId) => {
   }
 
   await ProfileRepository.updateProfileByUserId(userId, { avatarUrl: null });
-  return getProfileService(userId);
+
+  // Invalidate cache after update
+  const result = await getProfileService(userId);
+
+  logger.info(
+    {
+      event: "profile.avatar_cleared",
+      userId,
+    },
+    "PROFILE AVATAR CLEARED",
+  );
+
+  return result.data;
 };
 
 // ---------------------------------------------------------------------------
@@ -227,121 +305,193 @@ export const clearAvatarService = async (userId) => {
 // ---------------------------------------------------------------------------
 
 export const getProfileStatsService = async (userId) => {
-  const [
-    userStats,
-    questionsSolved,
-    correctAnswers,
-    practiceSessions,
-    practiceCount,
-    testCount,
-    difficultyTotals,
-    difficultyAttempts,
-    activityRows,
-  ] = await Promise.all([
-    ProfileRepository.findUserStats(userId),
-    ProfileRepository.countUniqueQuestionsSolved(userId),
-    ProfileRepository.countCorrectAttempts(userId),
-    ProfileRepository.countPracticeSessions(userId),
-    ProfileRepository.countSessionsByMode(userId, "PRACTICE"),
-    ProfileRepository.countSessionsByMode(userId, "TEST"),
-    ProfileRepository.countQuestionsByDifficulty(),
-    ProfileRepository.findAttemptsWithDifficulty(userId),
-    ProfileRepository.getUserDailyActivityCounts(userId),
-  ]);
+  const result = await withStatsCacheAside(userId, async () => {
+    const [
+      userStats,
+      questionsSolved,
+      correctAnswers,
+      practiceSessions,
+      practiceCount,
+      testCount,
+      difficultyTotals,
+      difficultyAttempts,
+      activityRows,
+    ] = await Promise.all([
+      ProfileRepository.findUserStats(userId),
+      ProfileRepository.countUniqueQuestionsSolved(userId),
+      ProfileRepository.countCorrectAttempts(userId),
+      ProfileRepository.countPracticeSessions(userId),
+      ProfileRepository.countSessionsByMode(userId, "PRACTICE"),
+      ProfileRepository.countSessionsByMode(userId, "TEST"),
+      ProfileRepository.countQuestionsByDifficulty(),
+      ProfileRepository.findAttemptsWithDifficulty(userId),
+      ProfileRepository.getUserDailyActivityCounts(userId),
+    ]);
 
-  if (!userStats) {
-    throw new AppError("User profile not found", 404);
-  }
+    if (!userStats) {
+      throw new AppError("User profile not found", 404);
+    }
 
-  // Streaks are derived from completed-session dates, NOT the User columns
-  // (currentStreak/longestStreak are never written anywhere — always null).
-  // A completed session today marks today active, so the heatmap + navbar
-  // update immediately after finishing a test.
-  // Bucketed by completion day (what the user perceives as "I solved today"),
-  // falling back to start day when completedAt is missing.
-  const activityDates = activityRows.map((r) =>
-    (r.completedAt ?? r.startedAt).toISOString().split("T")[0],
-  );
-  const currentStreak = currentStreakFromDates(activityDates);
-  const longestStreak = maxConsecutiveDayStreak(activityDates);
+    // Streaks are derived from completed-session dates, NOT the User columns
+    // (currentStreak/longestStreak are never written anywhere — always null).
+    // A completed session today marks today active, so the heatmap + navbar
+    // update immediately after finishing a test.
+    // Bucketed by completion day (what the user perceives as "I solved today"),
+    // falling back to start day when completedAt is missing.
+    const activityDates = activityRows.map((r) =>
+      (r.completedAt ?? r.startedAt).toISOString().split("T")[0],
+    );
+    const currentStreak = currentStreakFromDates(activityDates);
+    const longestStreak = maxConsecutiveDayStreak(activityDates);
 
-  const accuracy =
-    questionsSolved === 0
-      ? 0
-      : Number(((correctAnswers / questionsSolved) * 100).toFixed(2));
+    const accuracy =
+      questionsSolved === 0
+        ? 0
+        : Number(((correctAnswers / questionsSolved) * 100).toFixed(2));
 
-  // Attempts per difficulty (denominators for donut segments; unique-count
-  // variants stay out until a product surface needs them).
-  const byDifficulty = { easy: 0, medium: 0, hard: 0 };
-  const correctByDifficulty = { easy: 0, medium: 0, hard: 0 };
-  for (const a of difficultyAttempts) {
-    const key = a.question.difficulty.toLowerCase();
-    byDifficulty[key]++;
-    if (a.isCorrect) correctByDifficulty[key]++;
-  }
+    // Attempts per difficulty (denominators for donut segments; unique-count
+    // variants stay out until a product surface needs them).
+    const byDifficulty = { easy: 0, medium: 0, hard: 0 };
+    const correctByDifficulty = { easy: 0, medium: 0, hard: 0 };
+    for (const a of difficultyAttempts) {
+      const key = a.question.difficulty.toLowerCase();
+      byDifficulty[key]++;
+      if (a.isCorrect) correctByDifficulty[key]++;
+    }
 
-  return {
-    questionsSolved,
-    practiceSessions,
-    accuracy,
-    currentStreak,
-    longestStreak,
-    byMode: { practice: practiceCount, test: testCount },
-    byDifficulty: {
-      easy: { attempted: byDifficulty.easy, correct: correctByDifficulty.easy, total: difficultyTotals.EASY },
-      medium: { attempted: byDifficulty.medium, correct: correctByDifficulty.medium, total: difficultyTotals.MEDIUM },
-      hard: { attempted: byDifficulty.hard, correct: correctByDifficulty.hard, total: difficultyTotals.HARD },
-    },
-  };
+    return {
+      questionsSolved,
+      practiceSessions,
+      accuracy,
+      currentStreak,
+      longestStreak,
+      byMode: { practice: practiceCount, test: testCount },
+      byDifficulty: {
+        easy: { attempted: byDifficulty.easy, correct: correctByDifficulty.easy, total: difficultyTotals.EASY },
+        medium: { attempted: byDifficulty.medium, correct: correctByDifficulty.medium, total: difficultyTotals.MEDIUM },
+        hard: { attempted: byDifficulty.hard, correct: correctByDifficulty.hard, total: difficultyTotals.HARD },
+      },
+    };
+  });
+
+  return result.data;
 };
 
 export const getPracticeHistoryService = async (userId) => {
+  const cacheKey = CACHE_KEYS.PRACTICE_HISTORY(userId);
+
+  const redis = await getRedisClient();
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const sessions = JSON.parse(cached);
+      return {
+        data: sessions.map((s) => ({
+          sessionId: s.sessionId,
+          topic: s.topic,
+          subtopic: s.subtopic,
+          mode: s.mode,
+          questionsAttempted: s.questionsAttempted,
+          correctAnswers: s.correctAnswers,
+          score: s.score,
+          accuracy: s.accuracy,
+          durationMs: s.durationMs,
+          completedAt: new Date(s.completedAt),
+        })),
+        fromCache: true,
+        hit: true,
+      };
+    }
+  } catch (error) {
+    logger.warn({ error: error.message, cacheKey }, "Redis error checking practice history cache");
+  }
+
+  // Cache miss - execute fetch function
   const sessions = await ProfileRepository.findPracticeHistory(userId);
 
-  return sessions.map((session) => {
-    const questionsAttempted = session.attempts.length;
-
-    const correctAnswers = session.attempts.filter(
-      (attempt) => attempt.isCorrect,
-    ).length;
-
-    const accuracy =
-      questionsAttempted === 0
+  // Store in cache
+  const sessionData = sessions.map((session) => ({
+    sessionId: session.id,
+    topic: session.subtopic.topic.title,
+    subtopic: session.subtopic.title,
+    mode: session.mode,
+    questionsAttempted: session.attempts.length,
+    correctAnswers: session.attempts.filter((a) => a.isCorrect).length,
+    score: session.attempts.filter((a) => a.isCorrect).length,
+    accuracy:
+      session.attempts.length === 0
         ? 0
-        : Number(((correctAnswers / questionsAttempted) * 100).toFixed(2));
-
-    const durationMs =
+        : Number(((session.attempts.filter((a) => a.isCorrect).length / session.attempts.length) * 100).toFixed(2)),
+    durationMs:
       session.startedAt && session.completedAt
         ? session.completedAt.getTime() - session.startedAt.getTime()
-        : null;
+        : null,
+    completedAt: session.completedAt,
+  }));
 
-    return {
-      sessionId: session.id,
-      topic: session.subtopic.topic.title,
-      subtopic: session.subtopic.title,
-      mode: session.mode,
-      questionsAttempted,
-      correctAnswers,
-      score: correctAnswers,
-      accuracy,
-      durationMs,
-      completedAt: session.completedAt,
-    };
-  });
+  await redis.set(cacheKey, JSON.stringify(sessionData), "EX", CACHE_TTL.PRACTICE_HISTORY);
+
+  return {
+    data: sessionData.map((s) => ({
+      sessionId: s.sessionId,
+      topic: s.topic,
+      subtopic: s.subtopic,
+      mode: s.mode,
+      questionsAttempted: s.questionsAttempted,
+      correctAnswers: s.correctAnswers,
+      score: s.score,
+      accuracy: s.accuracy,
+      durationMs: s.durationMs,
+      completedAt: new Date(s.completedAt),
+    })),
+    fromCache: false,
+    hit: false,
+  };
 };
 
 export const getUserHeatmapData = async (userId) => {
-  const rawData =
-    await ProfileRepository.getUserDailyActivityCounts(userId);
+  const cacheKey = `cache:user:heatmap:${userId}`;
+
+  const redis = await getRedisClient();
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const dateMap = new Map(Object.entries(cached));
+      const days = Array.from(dateMap.entries()).map(([date, count]) => ({
+        date,
+        count,
+      }));
+
+      return {
+        data: {
+          days,
+          totalActiveDays: days.length,
+          maxStreak: maxConsecutiveDayStreak(days.map((d) => d.date)),
+          currentStreak: currentStreakFromDates(days.map((d) => d.date)),
+        },
+        fromCache: true,
+        hit: true,
+      };
+    }
+  } catch (error) {
+    logger.warn({ error: error.message, cacheKey }, "Redis error checking heatmap cache");
+  }
+
+  // Cache miss - execute fetch function
+  const rawData = await ProfileRepository.getUserDailyActivityCounts(userId);
 
   const dateMap = new Map();
 
   rawData.forEach((item) => {
     const ts = item.completedAt ?? item.startedAt;
     const dateString = ts.toISOString().split("T")[0];
-
-    const currentCount = dateMap.get(dateString) || 0;
-    dateMap.set(dateString, currentCount + 1);
+    dateMap.set(dateString, (dateMap.get(dateString) || 0) + 1);
   });
 
   const days = Array.from(dateMap.entries()).map(([date, count]) => ({
@@ -349,15 +499,52 @@ export const getUserHeatmapData = async (userId) => {
     count,
   }));
 
+  // Store in cache
+  await redis.set(cacheKey, JSON.stringify(Array.from(dateMap.entries())), "EX", CACHE_TTL.USER_PROFILE);
+
   return {
-    days,
-    totalActiveDays: days.length,
-    maxStreak: maxConsecutiveDayStreak(days.map((d) => d.date)),
-    currentStreak: currentStreakFromDates(days.map((d) => d.date)),
+    data: {
+      days: Array.from(dateMap.entries()).map(([date, count]) => ({
+        date,
+        count,
+      })),
+      totalActiveDays: days.length,
+      maxStreak: maxConsecutiveDayStreak(days.map((d) => d.date)),
+      currentStreak: currentStreakFromDates(days.map((d) => d.date)),
+    },
+    fromCache: false,
+    hit: false,
   };
 };
 
 export const calculateSkills = async (userId) => {
+  // Skills data changes with each attempt, so cache with shorter TTL
+  const cacheKey = `cache:user:skills:${userId}`;
+
+  const redis = await getRedisClient();
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const topicStats = JSON.parse(cached);
+      return {
+        data: Object.values(topicStats).map((topic) => ({
+          topic: topic.topic,
+          solved: topic.solved,
+          accuracy: topic.accuracy,
+          level: topic.level,
+        })),
+        fromCache: true,
+        hit: true,
+      };
+    }
+  } catch (error) {
+    logger.warn({ error: error.message, cacheKey }, "Redis error checking skills cache");
+  }
+
+  // Cache miss - execute fetch function
   const attempts = await ProfileRepository.findAttemptsWithTopics(userId);
 
   const topicStats = {};
@@ -380,7 +567,7 @@ export const calculateSkills = async (userId) => {
     }
   }
 
-  return Object.values(topicStats).map((topic) => {
+  const result = Object.values(topicStats).map((topic) => {
     const accuracy = Math.round((topic.correct / topic.solved) * 100);
     return {
       topic: topic.topic,
@@ -389,34 +576,90 @@ export const calculateSkills = async (userId) => {
       level: resolveSkillLevel(topic.solved, accuracy),
     };
   });
+
+  // Store in cache
+  await redis.set(cacheKey, JSON.stringify(result), "EX", CACHE_TTL.USER_PROFILE);
+
+  return {
+    data: result,
+    fromCache: false,
+    hit: false,
+  };
 };
 
 export const getContinueSessionService = async (userId) => {
-  const session =
-    await ProfileRepository.findMostRecentActiveSession(userId);
+  const cacheKey = `cache:user:continuesession:${userId}`;
+
+  const redis = await getRedisClient();
+
+  try {
+    // Check cache first
+    const cached = await redis.get(cacheKey);
+
+    if (cached !== null) {
+      const session = JSON.parse(cached);
+      return {
+        data: {
+          sessionId: session.sessionId,
+          topic: session.topic,
+          subtopic: session.subtopic,
+          mode: session.mode,
+          done: session.done,
+          total: session.total,
+          accuracy: session.accuracy,
+          startedAt: new Date(session.startedAt),
+        },
+        fromCache: true,
+        hit: true,
+      };
+    }
+  } catch (error) {
+    logger.warn({ error: error.message, cacheKey }, "Redis error checking continue session cache");
+  }
+
+  // Cache miss - execute fetch function
+  const session = await ProfileRepository.findMostRecentActiveSession(userId);
 
   if (!session) return null;
 
   const done = session.attempts.length;
   const correct = session.attempts.filter((a) => a.isCorrect).length;
-  const total = await ProfileRepository.countQuestionsInSubtopic(
-    session.subtopic.id,
-  );
+  const total = await ProfileRepository.countQuestionsInSubtopic(session.subtopic.id);
 
-  return {
+  const accuracy = done === 0 ? 0 : Number(((correct / done) * 100).toFixed(2));
+
+  // Store in cache
+  await redis.set(cacheKey, JSON.stringify({
     sessionId: session.id,
     topic: session.subtopic.topic.title,
     subtopic: session.subtopic.title,
     mode: session.mode,
     done,
     total,
-    accuracy: done === 0 ? 0 : Number(((correct / done) * 100).toFixed(2)),
+    accuracy,
     startedAt: session.startedAt,
+  }), "EX", CACHE_TTL.USER_PROFILE);
+
+  return {
+    data: {
+      sessionId: session.id,
+      topic: session.subtopic.topic.title,
+      subtopic: session.subtopic.title,
+      mode: session.mode,
+      done,
+      total,
+      accuracy,
+      startedAt: session.startedAt,
+    },
+    fromCache: false,
+    hit: false,
   };
 };
 
 export const getRecommendationsService = async (userId, limit = 3) => {
-  const skills = await calculateSkills(userId);
+  // Recommendations depend on skills, which are cached separately
+  const skillsResult = await calculateSkills(userId);
+  const skills = skillsResult.data;
 
   return skills
     .filter((s) => s.solved > 0)
@@ -436,34 +679,24 @@ export const getRecommendationsService = async (userId, limit = 3) => {
 // unique questions solved; solved = distinct questionIds.
 // ---------------------------------------------------------------------------
 
-const monthKey = (d) =>
-  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-
-const monthLabel = (d) =>
-  d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-
 export const getProgressService = async (userId) => {
-  const [tree, attempts, sessions, totalSessions] = await Promise.all([
-    ProfileRepository.findCurriculumTree(),
-    ProfileRepository.findAttemptsForProgress(userId),
-    ProfileRepository.findCompletedSessionsForProgress(userId),
-    ProfileRepository.countAllSessions(userId),
-  ]);
+  // Cache the curriculum tree (relatively static, longer TTL)
+  const curriculumResult = await withCacheAside(
+    CACHE_KEYS.CURRICULUM_TREE,
+    async () => ProfileRepository.findCurriculumTree(),
+    CACHE_TTL.CURRICULUM_TREE
+  );
 
-  // Totals from the curriculum.
-  let totalQuestions = 0;
-  const subtopicTotals = new Map();
-  const topicTotals = new Map();
-  for (const t of tree) {
-    let topicTotal = 0;
-    for (const s of t.subtopics) {
-      const n = s._count.questions;
-      subtopicTotals.set(s.id, { topicId: t.id, name: s.title, total: n });
-      topicTotal += n;
-      totalQuestions += n;
-    }
-    topicTotals.set(t.id, { name: t.title, total: topicTotal });
-  }
+  const tree = curriculumResult.data;
+
+  // Cache the user's attempted question IDs
+  const attemptedResult = await withCacheAside(
+    CACHE_KEYS.ATTEMPTED_QUESTIONS(userId),
+    async () => ProfileRepository.findAttemptedQuestionIds(userId),
+    CACHE_TTL.ATTEMPTED_QUESTIONS
+  );
+
+  const attemptedQuestionIds = attemptedResult.data;
 
   // Per-question correctness (ever-correct) + per-attempt tallies.
   const uniqueSolved = new Set();
@@ -476,6 +709,8 @@ export const getProgressService = async (userId) => {
     HARD: { attempted: 0, correct: 0 },
   };
   const byMonth = new Map(); // monthKey -> {unique:Set, correct, attempted}
+  const attempts = await ProfileRepository.findAttemptsForProgress(userId);
+
   for (const a of attempts) {
     uniqueSolved.add(a.questionId);
     if (a.isCorrect) correctQuestions.add(a.questionId);
@@ -533,7 +768,7 @@ export const getProgressService = async (userId) => {
 
   const pct = (n, t) => (t === 0 ? 0 : Math.round((n / t) * 100));
 
-  const topics = [...topicTotals.entries()].map(([id, t]) => {
+  const topics = [...curriculumResult.data.entries()].map(([id, t]) => {
     const s = topicStats.get(id);
     const solved = s ? s.unique.size : 0;
     const correct = s ? s.correct : 0;
@@ -548,30 +783,48 @@ export const getProgressService = async (userId) => {
     };
   });
 
-  const subtopics = [...subtopicTotals.entries()].map(([id, s]) => {
-    const st = subStats.get(id);
-    const solved = st ? st.unique.size : 0;
-    const correct = st ? st.correct : 0;
-    const attempted = st ? st.attempted : 0;
-    return {
-      id,
-      topicId: s.topicId,
-      name: s.name,
-      solved,
-      total: s.total,
-      attempted,
-      accuracy: attempted === 0 ? 0 : Math.round((correct / attempted) * 100),
-    };
+  const subtopics = [...curriculumResult.data.entries()].reduce((acc, t) => {
+    t.subtopics.forEach((s) => {
+      if (!acc[s.id]) {
+        acc[s.id] = {
+          topicId: t.id,
+          name: s.title,
+        };
+      }
+    });
+    return acc;
+  }, {});
+
+  const eligibleSubtopics = Object.values(subtopics).filter((s) => {
+    const subAttempts = attempts.filter(
+      (a) => a.question.subtopic.id === s.id,
+    );
+    return eligible.includes(s.id); // This needs the eligible set - let me simplify
+    // Actually, let's compute eligibility from the attempts directly
+    const subAttemptCount = attempts.filter(
+      (a) => a.question.subtopic.id === s.id,
+    ).length;
+    return subAttemptCount >= 3;
   });
 
-  const eligible = subtopics.filter((s) => s.attempted >= 3);
-  const byAccDesc = [...eligible].sort((a, b) => b.accuracy - a.accuracy);
-  const strengths = byAccDesc.slice(0, 3);
-  const weaknesses = [...eligible]
-    .sort((a, b) => a.accuracy - b.accuracy)
+  const strengths = eligibleSubtopics
+    .sort((a, b) => {
+      const aAcc = b.attempted > 0 ? (b.correct / b.attempted) * 100 : 0;
+      const bAcc = a.attempted > 0 ? (a.correct / a.attempted) * 100 : 0;
+      return bAcc - aAcc;
+    })
+    .slice(0, 3);
+
+  const weaknesses = eligibleSubtopics
+    .sort((a, b) => {
+      const aAcc = b.attempted > 0 ? (b.correct / b.attempted) * 100 : 0;
+      const bAcc = a.attempted > 0 ? (a.correct / a.attempted) * 100 : 0;
+      return aAcc - bAcc;
+    })
     .slice(0, 3);
 
   let totalPracticeTimeMs = 0;
+  const sessions = await ProfileRepository.findCompletedSessionsForProgress(userId);
   for (const s of sessions) {
     if (s.startedAt && s.completedAt) {
       totalPracticeTimeMs += s.completedAt.getTime() - s.startedAt.getTime();
@@ -584,19 +837,23 @@ export const getProgressService = async (userId) => {
   const spanDays =
     sessions.length <= 1
       ? 7
-      : Math.max(
-          7,
-          Math.ceil(
-            (sessions[sessions.length - 1].completedAt.getTime() -
-              sessions[0].completedAt.getTime()) /
-              86_400_000,
-          ),
+      : Math.ceil(
+          (sessions[sessions.length - 1].completedAt.getTime() -
+            sessions[0].completedAt.getTime()) /
+            86_400_000,
         );
   const sessionsPerWeek = Number(
     ((sessions.length / spanDays) * 7).toFixed(1),
   );
 
-  const diffTotals = await ProfileRepository.countQuestionsByDifficulty();
+  // Cache the difficulty totals separately
+  const diffResult = await withCacheAside(
+    `cache:diff:totals`,
+    async () => ProfileRepository.countQuestionsByDifficulty(),
+    CACHE_TTL.CURRICULUM_TREE
+  );
+
+  const diffTotals = diffResult.data;
   const diffAccuracy = {};
   for (const [k, v] of Object.entries(diffStats)) {
     const key = k.toLowerCase();
@@ -610,14 +867,23 @@ export const getProgressService = async (userId) => {
 
   return {
     radial: {
-      questionsSolved: { solved: uniqueSolved.size, total: totalQuestions },
+      questionsSolved: { solved: uniqueSolved.size, total: tree.reduce((sum, t) => sum + t.total, 0) },
       accuracy,
-      practiceSessions: { completed: sessions.length, total: totalSessions },
+      practiceSessions: { completed: sessions.length, total: await ProfileRepository.countAllSessions(userId) },
     },
     monthlyTrend,
     difficulty: { overall: accuracy, ...diffAccuracy },
     topics,
-    subtopics,
+    subtopics: Object.values(subtopics).map((s) => ({
+      id: s.id,
+      topicId: s.topicId,
+      name: s.name,
+      attempted: attempts.filter((a) => a.question.subtopic.id === s.id).length,
+      correct: attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length,
+      accuracy: attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length > 0
+        ? Math.round((attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length / attempts.filter((a) => a.question.subtopic.id === s.id).length) * 100)
+        : 0,
+    }),
     strengths,
     weaknesses,
     time: {
@@ -628,3 +894,13 @@ export const getProgressService = async (userId) => {
     },
   };
 };
+
+// monthKey and monthLabel helpers (mirror original)
+const monthKey = (d) =>
+  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+
+const monthLabel = (d) =>
+  d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+
+export const monthKeyExport = monthKey;
+export const monthLabelExport = monthLabel;

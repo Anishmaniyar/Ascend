@@ -71,45 +71,110 @@ export const unregister = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createContest = asyncHandler(async (req, res, next) => {
-  const response = await ContestService.createContestService(req.body);
+export const submitAttempt = asyncHandler(async (req, res, next) => {
+  const { questionId, selectedOptionId } = req.body;
+  const response = await ContestService.submitContestAttemptService(
+    req.params.id,
+    questionId,
+    selectedOptionId,
+    req.user.id,
+  );
 
   logger.info(
     {
-      event: "contest.created",
+      event: "contest.attempt.submitted",
       requestId: res.locals?.requestId,
-      actorId: req.user?.id,
-      contestId: response?.id,
+      userId: req.user.id,
+      contestId: req.params.id,
+      questionId,
+      isCorrect: response.isCorrect,
     },
-    "CONTEST CREATED",
+    "CONTEST ATTEMPT SUBMITTED",
   );
 
   return res.status(201).json({
     success: true,
-    message: "Contest created successfully",
+    message: "Contest answer submitted successfully",
     data: response,
   });
 });
 
-export const updateContest = asyncHandler(async (req, res, next) => {
-  const response = await ContestService.updateContestService(
+export const getContestResults = asyncHandler(async (req, res, next) => {
+  const response = await ContestService.getContestResultsService(
     req.params.id,
-    req.body,
+    req.user.id,
+  );
+
+  if (response.pending) {
+    return res.status(200).json({
+      success: true,
+      message: "Contest not yet completed. Waiting for completion.",
+      data: {
+        contest: response.contest,
+        pending: true,
+      },
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Contest results fetched successfully",
+    data: {
+      contest: {
+        id: response.contest.id,
+        title: response.contest.title,
+        endsAt: response.contest.endsAt,
+      },
+      results: response.results,
+    },
+  });
+});
+
+export const completeContest = asyncHandler(async (req, res, next) => {
+  const response = await ContestService.completeContestService(req.params.id);
+
+  if (response.alreadyCompleted) {
+    return res.status(200).json({
+      success: true,
+      message: "Contest has already been completed.",
+      data: {
+        alreadyCompleted: true,
+        totalParticipants: response.totalParticipants,
+        results: response.results,
+      },
+    });
+  }
+
+  logger.info(
+    {
+      event: "contest.completed",
+      requestId: res.locals?.requestId,
+      actorId: req.user?.id,
+      contestId: req.params.id,
+    },
+    "CONTEST COMPLETED",
   );
 
   return res.status(200).json({
     success: true,
-    message: "Contest updated successfully",
-    data: response,
+    message: "Contest completed successfully. Rankings generated.",
+    data: {
+      alreadyCompleted: false,
+      totalParticipants: response.totalParticipants,
+      results: response.results,
+    },
   });
 });
 
-export const deleteContest = asyncHandler(async (req, res, next) => {
-  const response = await ContestService.deleteContestService(req.params.id);
+export const getUserContestAttempts = asyncHandler(async (req, res, next) => {
+  const response = await ContestService.getUserContestAttemptsService(
+    req.user.id,
+    req.params.contestId ? req.params.contestId : null,
+  );
 
   return res.status(200).json({
     success: true,
-    message: "Contest deleted successfully",
+    message: "User's contest attempts fetched successfully",
     data: response,
   });
 });
