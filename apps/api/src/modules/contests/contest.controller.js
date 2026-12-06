@@ -178,3 +178,35 @@ export const getUserContestAttempts = asyncHandler(async (req, res, next) => {
     data: response,
   });
 });
+
+export const createContest = asyncHandler(async (req, res, next) => {
+  const response = await ContestService.createContestService(req.body);
+
+  return res.status(201).json({
+    success: true,
+    message: "Contest created successfully",
+    data: response,
+  });
+});
+
+export const updateContest = asyncHandler(async (req, res, next) => {
+  const response = await ContestService.updateContestService(
+    req.params.id,
+    req.body,
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Contest updated successfully",
+    data: response,
+  });
+});
+
+export const deleteContest = asyncHandler(async (req, res, next) => {
+  await ContestService.deleteContestService(req.params.id);
+
+  return res.status(200).json({
+    success: true,
+    message: "Contest deleted successfully",
+  });
+});

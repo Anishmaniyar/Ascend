@@ -102,4 +102,4 @@ contestAdminRouter.delete(
   ContestController.deleteContest,
 );
 
-export default router;
+export default contestRouter;

@@ -1,6 +1,6 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as topicService from "./topic.service.js";
-import { invalidateTopicCache } from "../cache/redis.client.js";
+import { invalidateTopicCache } from "./topic.service.js";
 
 export const getAllTopics = asyncHandler(async (req, res, next) => {
   const response = await topicService.getAllTopics(req.user?.id);

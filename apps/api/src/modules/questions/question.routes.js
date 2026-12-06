@@ -8,7 +8,7 @@ import {
   getQuestionVersionHistory,
   getCurrentQuestionVersion,
   updateQuestionWithVersioning,
-} from "./question-controllers.js";
+} from "./question.controllers.js";
 import {
   questionIdParamSchema,
   questionsQuerySchema,

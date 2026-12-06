@@ -20,8 +20,8 @@ export const leaderboardQuerySchema = z.object({
 export const awardXPSchema = z.object({
   body: z.object({
     delta: z.number().int().positive("Delta must be a positive integer"),
-    reason: z.string().min(1("Reason is required")),
-    source: z.string().min(1("Source is required")),
+    reason: z.string().min(1, "Reason is required"),
+    source: z.string().min(1, "Source is required"),
     sessionId: z.string().uuid("Session ID must be a valid UUID").optional(),
     questionId: z.string().uuid("Question ID must be a valid UUID").optional(),
   }),

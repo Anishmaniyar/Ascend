@@ -1,12 +1,14 @@
-import { enqueueBadgeEvaluation, enqueueSendEmail, enqueueSendNotification } from "./jobs.js";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { 
+  enqueueBadgeEvaluation as enqueueBadgeEvaluationJob, 
+  enqueueSendEmail as enqueueSendEmailJob, 
+  enqueueSendNotification as enqueueSendNotificationJob 
+} from "./jobs.js";
+import prisma from "../../db.js";
 
 export const enqueueBadgeEvaluation = async (req, res, next) => {
   try {
     const { userId } = req.user;
-    const job = await enqueueBadgeEvaluation(userId);
+    const job = await enqueueBadgeEvaluationJob(userId);
 
     return res.status(202).json({
       success: true,
@@ -29,7 +31,7 @@ export const enqueueSendEmail = async (req, res, next) => {
       });
     }
 
-    const job = await enqueueSendEmail(to, subject, template, context || {});
+    const job = await enqueueSendEmailJob(to, subject, template, context || {});
 
     return res.status(202).json({
       success: true,
@@ -52,7 +54,7 @@ export const enqueueSendNotification = async (req, res, next) => {
       });
     }
 
-    const job = await enqueueSendNotification(userId, type, data || {});
+    const job = await enqueueSendNotificationJob(userId, type, data || {});
 
     return res.status(202).json({
       success: true,

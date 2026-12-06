@@ -141,15 +141,8 @@ export const refreshAllCompanies = async () => {
   logger.info("Background refresh completed");
 };
 
-// Initialize analytics on module load
-(async () => {
-  try {
-    await refreshAllCompanies();
-    logger.info("Initial company analytics refresh completed");
-  } catch (error) {
-    logger.error({ error: error.message }, "Failed initial company analytics refresh");
-  }
-})();
+// NOTE: Background analytics refresh is intentionally NOT run on module load.
+// It should be triggered explicitly (scheduler/worker) rather than at import.
 
 export default {
   getCompanies,

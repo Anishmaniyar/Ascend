@@ -229,23 +229,28 @@ model Subtopic {
 }
 
 model Question {
-  id         String @id @default(uuid())
-  title      String @db.Text
-  difficulty Difficulty @default(EASY)
-  type       Type @default(MCQ)
-  solution   String @db.Text
+  id               String @id @default(uuid())
+  title            String @db.Text
+  difficulty       Difficulty @default(EASY)
+  type             Type @default(MCQ)
+  solution         String @db.Text
 
-  subtopic   Subtopic @relation(fields: [subtopicId], references: [id], onDelete: Cascade)
-  subtopicId String   @map("subtopic_id")
+  subtopic         Subtopic @relation(fields: [subtopicId], references: [id], onDelete: Cascade)
+  subtopicId       String   @map("subtopic_id")
 
-  options        Option[]
-  sheetQuestions SheetQuestion[]
-  attempts       Attempt[]
+  companyName      String?  @map("company_name") @db.VarChar(255)
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  options          Option[]
+  sheetQuestions   SheetQuestion[]
+  attempts         Attempt[]
+
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
   @@index([subtopicId])
+  @@index([difficulty])
+  @@index([companyName])
+  @@index([subtopicId, difficulty, createdAt])
   @@map("questions")
 }
 

@@ -317,3 +317,48 @@ export const getUserContestAttemptsService = async (userId, contestId = null) =>
   });
   return attempts;
 };
+
+// Register / unregister for a contest
+export const registerService = async (contestId, userId) => {
+  const contest = await ContestRepository.findContestById(contestId);
+  if (!contest) {
+    throw new AppError("Contest not found", 404);
+  }
+
+  const existing = await ContestRepository.findRegistration(contestId, userId);
+  if (existing) {
+    throw new AppError("Already registered for this contest", 409);
+  }
+
+  return await ContestRepository.createRegistration(contestId, userId);
+};
+
+export const unregisterService = async (contestId, userId) => {
+  const existing = await ContestRepository.findRegistration(contestId, userId);
+  if (!existing) {
+    throw new AppError("Registration not found", 404);
+  }
+
+  return await ContestRepository.deleteRegistration(contestId, userId);
+};
+
+// Admin: create / update / delete contests
+export const createContestService = async (data) => {
+  return await ContestRepository.createContest(data);
+};
+
+export const updateContestService = async (contestId, data) => {
+  const existing = await ContestRepository.findContestById(contestId);
+  if (!existing) {
+    throw new AppError("Contest not found", 404);
+  }
+  return await ContestRepository.updateContest(contestId, data);
+};
+
+export const deleteContestService = async (contestId) => {
+  const existing = await ContestRepository.findContestById(contestId);
+  if (!existing) {
+    throw new AppError("Contest not found", 404);
+  }
+  return await ContestRepository.deleteContest(contestId);
+};

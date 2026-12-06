@@ -211,6 +211,7 @@ companyRouter.get(
       next(error);
     }
   },
+);
 
 companyRouter.get(
   "/users/:userId/strong-weak-topics",
@@ -222,12 +223,12 @@ companyRouter.get(
       return res.status(200).json({
         success: true,
         message: "Strong and weak topics identified successfully",
-        data: { strongWeak },
+data: { strongWeak },
       });
     } catch (error) {
       next(error);
     }
-  },
+  }
 );
 
 // Background aggregation
@@ -246,7 +247,7 @@ companyRouter.post(
     } catch (error) {
       next(error);
     }
-  },
+  }
 );
 
 export default companyRouter;

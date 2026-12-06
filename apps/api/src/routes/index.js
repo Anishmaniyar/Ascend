@@ -15,6 +15,7 @@ import {
 } from "../modules/contests/contest.routes.js";
 import adminRouter from "../modules/admin/admin.routes.js";
 import companyRouter from "../modules/company/company.routes.js";
+import companySheets from "../modules/companySheets/companySheets.routes.js";
 
 const router = express.Router();
 

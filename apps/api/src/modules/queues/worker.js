@@ -4,9 +4,7 @@ import { badgeQueue, emailQueue, notificationQueue } from "./index.js";
 import { JOB_TYPES, QUEUE_NAMES } from "./jobs.js";
 import { evaluateAchievements } from "../badges/badge.service.js";
 import { logger } from "../../shared/logger/logger.js";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from "../../db.js";
 
 const MAX_ATTEMPTS = 3;
 

@@ -1,16 +1,16 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../../db.js";
 import { createClient as createRedis } from "redis";
 import { logger } from "../../shared/logger/logger.js";
-
-const prisma = new PrismaClient();
 
 let redisClient = null;
 
 const getRedis = async () => {
   if (!redisClient) {
     redisClient = createRedis({
-      host: process.env.REDIS_HOST || "localhost",
-      port: 6379,
+      socket: {
+        host: process.env.REDIS_HOST || "localhost",
+        port: 6379,
+      },
     });
     await redisClient.connect();
   }

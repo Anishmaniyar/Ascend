@@ -35,7 +35,7 @@ export const getPracticeHistory = asyncHandler(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "User practice history fetched successfully",
-    data: response,
+    data: response.data,
   });
 });
 
@@ -47,7 +47,7 @@ export const getActivityHeatmap = asyncHandler(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "User activity analytics timeline generated successfully",
-    data: response,
+    data: response.data,
   });
 });
 
@@ -105,7 +105,7 @@ export const getContinueSession = asyncHandler(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "Continue-practice session fetched successfully",
-    data: response,
+    data: response ? response.data : null,
   });
 });
 
@@ -129,7 +129,7 @@ export const getSkills = asyncHandler(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "Skills fetched successfully",
-    data: response,
+    data: response.data,
   });
 });
 

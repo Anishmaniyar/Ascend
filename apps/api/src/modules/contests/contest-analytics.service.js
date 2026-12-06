@@ -2,6 +2,7 @@ import * as ContestAnalyticsRepository from "./contest-analytics.repository.js";
 import { logger } from "../../shared/logger/logger.js";
 import { getRedisClient } from "../../cache/redis.client.js";
 import { v4 as uuidv4 } from "uuid";
+import prisma from "../../db.js";
 
 // In-memory aggregation cache (in production, use Redis or a dedicated analytics DB)
 const analyticsCache = {
@@ -112,15 +113,9 @@ export const aggregateAllAttempts = async () => {
   logger.info("Background aggregation completed");
 };
 
-// Initialize analytics on module load
-(async () => {
-  try {
-    await aggregateAllAttempts();
-    logger.info("Initial analytics aggregation completed");
-  } catch (error) {
-    logger.error({ error: error.message }, "Failed initial analytics aggregation");
-  }
-})();
+// NOTE: Background aggregation is intentionally NOT run on module load.
+// It should be triggered explicitly by a scheduler/worker so that importing
+// this module does not perform DB work at startup.
 
 export default {
   refreshAttemptStatsByTopic,

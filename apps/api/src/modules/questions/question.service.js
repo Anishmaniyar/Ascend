@@ -1,11 +1,19 @@
 import AppError from "../../utils/AppError.js";
 import * as questionRepository from "./question.repository.js";
-import { withCacheAside, CACHE_KEYS, CACHE_TTL } from "../../cache/redis.client.js";
+import { withCacheAside, CACHE_KEYS, CACHE_TTL, getRedisClient } from "../../cache/redis.client.js";
 import { logger } from "../../shared/logger/logger.js";
 
-// Cache-aside for questions by subtopic ID
-export const getQuestions = async (subtopicId) => {
-  const cacheKey = CACHE_KEYS.QUESTIONS_BY_SUBTOPIC(subtopicId);
+// Cache-aside for questions by subtopic ID with pagination
+export const getQuestions = async (subtopicId, options = {}) => {
+  const {
+    difficulty,
+    companyName,
+    search,
+    limit = 20,
+    cursor,
+  } = options;
+
+  const cacheKey = CACHE_KEYS.QUESTIONS_BY_SUBTOPIC(subtopicId, { difficulty, companyName, search, cursor });
 
   const redis = await getRedisClient();
 
@@ -23,14 +31,18 @@ export const getQuestions = async (subtopicId) => {
     }
 
     // Cache miss - execute fetch function
-    const questions = await questionRepository.findQuestionsBySubtopicId(subtopicId);
+    const { data, hasMore, nextCursor } = await questionRepository.findQuestionsBySubtopicId(
+      subtopicId,
+      { difficulty, companyName, search, limit, cursor }
+    );
 
     // Store in cache (exclude options to save space, they can be fetched separately)
-    const questionsData = questions.map((q) => ({
+    const questionsData = data.map((q) => ({
       id: q.id,
       title: q.title,
       difficulty: q.difficulty,
       type: q.type,
+      companyName: q.companyName,
     }));
 
     await redis.set(cacheKey, JSON.stringify(questionsData), "EX", CACHE_TTL.QUESTIONS_BY_SUBTOPIC);
@@ -39,16 +51,22 @@ export const getQuestions = async (subtopicId) => {
       data: questionsData,
       fromCache: false,
       hit: false,
+      hasMore,
+      nextCursor,
     };
   } catch (error) {
     logger.warn({ error: error.message, cacheKey }, "Redis error in questions cache-aside, falling back to DB");
-    const questions = await questionRepository.findQuestionsBySubtopicId(subtopicId);
+    const { data, hasMore, nextCursor } = await questionRepository.findQuestionsBySubtopicId(
+      subtopicId,
+      { difficulty, companyName, search, limit, cursor }
+    );
 
-    const questionsData = questions.map((q) => ({
+    const questionsData = data.map((q) => ({
       id: q.id,
       title: q.title,
       difficulty: q.difficulty,
       type: q.type,
+      companyName: q.companyName,
     }));
 
     return {
@@ -56,6 +74,8 @@ export const getQuestions = async (subtopicId) => {
       fromCache: false,
       hit: false,
       redisError: true,
+      hasMore,
+      nextCursor,
     };
   }
 };

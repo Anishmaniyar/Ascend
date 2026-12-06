@@ -462,7 +462,7 @@ export const getUserHeatmapData = async (userId) => {
     const cached = await redis.get(cacheKey);
 
     if (cached !== null) {
-      const dateMap = new Map(Object.entries(cached));
+      const dateMap = new Map(JSON.parse(cached));
       const days = Array.from(dateMap.entries()).map(([date, count]) => ({
         date,
         count,
@@ -883,7 +883,7 @@ export const getProgressService = async (userId) => {
       accuracy: attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length > 0
         ? Math.round((attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length / attempts.filter((a) => a.question.subtopic.id === s.id).length) * 100)
         : 0,
-    }),
+    })),
     strengths,
     weaknesses,
     time: {

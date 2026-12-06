@@ -1,6 +1,6 @@
 import AppError from "../../utils/AppError.js";
 import * as topicRepository from "./topic.repository.js";
-import { withCacheAside, CACHE_KEYS, CACHE_TTL, invalidateCacheKeys } from "../../cache/redis.client.js";
+import { withCacheAside, CACHE_KEYS, CACHE_TTL, invalidateCacheKeys, getRedisClient } from "../../cache/redis.client.js";
 import { logger } from "../../shared/logger/logger.js";
 
 // Cache-aside wrapper for all topics
@@ -252,13 +252,13 @@ export const getSheetQuestions = async (sheetId, userId) => {
             questions.length === 0
               ? 0
               : Math.round((solved / questions.length) * 100),
-      `,
-      fromCache: false,
-      hit: false,
-      redisError: true,
-    `;
+        },
+        fromCache: false,
+        hit: false,
+        redisError: true,
+      },
+    };
   }
-};
 };
 
 // Cache-aside for subtopic by topic ID
