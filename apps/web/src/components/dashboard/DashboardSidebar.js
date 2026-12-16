@@ -8,8 +8,6 @@ import {
   Pencil,
   ChevronDown,
   ChevronUp,
-  Github,
-  Linkedin,
   Globe,
   Calendar,
   Target,
@@ -21,8 +19,8 @@ import Button from "@/components/ui/Button";
 const VISIBLE_COUNT = 3;
 
 const SOCIAL_LINKS = [
-  { key: "github", label: "GitHub", icon: Github, baseUrl: "https://github.com/" },
-  { key: "linkedin", label: "LinkedIn", icon: Linkedin, baseUrl: "https://linkedin.com/in/" },
+  { key: "github", label: "GitHub", icon: null, baseUrl: "https://github.com/" },
+  { key: "linkedin", label: "LinkedIn", icon: null, baseUrl: "https://linkedin.com/in/" },
   { key: "xId", label: "X", icon: null, baseUrl: "https://x.com/", prefix: "@" },
   { key: "leetcode", label: "LeetCode", icon: null, baseUrl: "https://leetcode.com/u/" },
   { key: "website", label: "Website", icon: Globe, baseUrl: "https://" },

@@ -1,11 +1,6 @@
 import Hero from "@/components/marketing/editorial/Hero";
 import { FeatureIntro, BentoGrid } from "@/components/marketing/editorial/Bento";
-import {
-  Showcase,
-  ContentFormats,
-  Philosophy,
-} from "@/components/marketing/editorial/Sections";
-import FinalCTA from "@/components/marketing/editorial/FinalCTA";
+import { Showcase } from "@/components/marketing/editorial/Sections";
 
 export default function LandingPage() {
   return (
@@ -14,9 +9,6 @@ export default function LandingPage() {
       <FeatureIntro />
       <BentoGrid />
       <Showcase />
-      <ContentFormats />
-      <Philosophy />
-      <FinalCTA />
     </>
   );
 }

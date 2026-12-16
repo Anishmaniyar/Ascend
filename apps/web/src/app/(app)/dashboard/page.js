@@ -109,7 +109,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="page-enter mx-auto w-full max-w-[var(--page-max-width)] px-6 py-12 md:py-16">
+      <div className="view page-enter">
         <p className="font-inter text-[14px] text-slate">Loading your dashboard…</p>
       </div>
     );
@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
   if (error || !data) {
     return (
-      <div className="page-enter mx-auto w-full max-w-[var(--page-max-width)] px-6 py-12 md:py-16">
+      <div className="view page-enter">
         <div className="rounded-2xl bg-ash p-6 text-13 text-steel">
           <p>Couldn&apos;t load your dashboard: {error}</p>
           <button
@@ -171,16 +171,14 @@ export default function DashboardPage() {
   const earnedCount = orderedBadges.filter((b) => b.earned).length;
 
   return (
-    <div className="page-enter mx-auto w-full max-w-[var(--page-max-width)] px-6 py-12 md:py-16">
+    <div className="view page-enter">
       {/* Welcome / current goal */}
       <div className="max-w-[640px]">
-        <p className="font-inter text-[11px] uppercase tracking-[0.08em] text-slate">
-          Dashboard
-        </p>
-        <h1 className="editorial-heading mt-3 text-[32px] leading-[36px] text-graphite">
+        <p className="eyebrow">Dashboard</p>
+        <h1 className="view-title">
           Welcome back{firstName ? `, ${firstName}` : ""}.
         </h1>
-        <p className="mt-2.5 font-inter text-[14px] leading-[22px] text-steel">
+        <p className="view-sub">
           {cont ? (
             <>
               {cont.subtopic} is waiting — {cont.done} of {cont.total}{" "}

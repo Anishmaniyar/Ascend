@@ -1,22 +1,13 @@
-import { Inter, Newsreader } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-/* Inter Variable — all UI, body, labels, buttons. */
-const inter = Inter({
+/* Poppins — the single typeface for the Snap editorial console.
+   Tight negative tracking on headings is applied in styles/base.css. */
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-poppins",
   display: "swap",
-  weight: ["400", "500", "600"],
-});
-
-/* Newsreader Light — editorial stand-in for Signifier (commercial).
-   Stack is declared as Signifier first so licensed installs win. */
-const signifierFallback = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-signifier-src",
-  display: "swap",
-  weight: ["300", "400"],
-  style: ["normal", "italic"],
+  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata = {
@@ -37,16 +28,11 @@ const themeScript = `(function () {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body
-        className={`${inter.variable} ${signifierFallback.variable}`}
-        suppressHydrationWarning
-      >
-        {children}
-      </body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

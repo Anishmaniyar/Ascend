@@ -83,7 +83,7 @@ export default function TopicsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
+      <div className="view page-enter">
         <p className="text-13 text-slate">Loading topics…</p>
       </div>
     );
@@ -91,7 +91,7 @@ export default function TopicsPage() {
 
   if (error || !topics) {
     return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
+      <div className="view page-enter">
         <div className="rounded-2xl bg-ash p-6 text-13 text-steel">
           <p>Couldn&apos;t load topics: {error}</p>
           <button
@@ -107,14 +107,13 @@ export default function TopicsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
+    <div className="view page-enter">
       {/* ── 1. Page Header ───────────────────────────────────────────── */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="view-header">
         <div>
-          <h1 className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
-            Topics
-          </h1>
-          <p className="mt-2 max-w-[56ch] text-15 leading-[1.5] text-steel">
+          <p className="eyebrow">Explore</p>
+          <h1 className="view-title">Topics</h1>
+          <p className="view-sub">
             Explore aptitude topics and start your practice journey.
           </p>
         </div>

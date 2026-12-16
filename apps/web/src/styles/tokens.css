@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════════════════════════
+   SNAP — DESIGN TOKENS
+   Calm, near-monochrome editorial console. White ground, hairline
+   lines, one muted sage accent, soft layered shadows, graduated radii.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Surfaces */
+  --ground: #ffffff;
+  --surface: #f7f7f5;
+  --raised: #f0f0ee;
+  --active: #e8e8e6;
+  --paper: #fbfbfa;
+
+  /* Ink hierarchy */
+  --ink: #111111;
+  --deep: #252724;
+  --muted: #6c6e69;
+  --muted-2: #8a8c86;
+  --faint: #9a9fa6;
+  --control: #a0a09d;
+
+  /* Lines */
+  --line: rgba(17, 17, 17, 0.08);
+  --rule: rgba(17, 17, 17, 0.05);
+  --line-strong: rgba(17, 17, 17, 0.14);
+
+  /* Accent — muted sage */
+  --accent: #8fa78f;
+  --accent-strong: #6f8a6f;
+  --accent-deep: #3f5a42;
+  --accent-soft: #eef3ee;
+  --accent-tint: #f5f8f5;
+
+  /* Semantic */
+  --positive: #5f8b66;
+  --positive-soft: #eaf2ea;
+  --negative: #b34048;
+  --negative-soft: #f8edee;
+  --warning: #a97d3c;
+  --warning-soft: #f7f0e4;
+
+  /* Shadows — very soft, multi-layered, low opacity */
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05), 0 1px 1px rgba(17, 17, 17, 0.03);
+  --shadow-md: 0 2px 6px rgba(17, 17, 17, 0.06),
+    0 10px 26px -12px rgba(17, 17, 17, 0.12);
+  --shadow-lg: 0 4px 12px rgba(17, 17, 17, 0.07),
+    0 28px 60px -22px rgba(17, 17, 17, 0.18);
+
+  /* Radii — graduated scale */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1160px;
+  --page-max-width: 1160px;
+  --topbar-h: 65px;
+
+  /* Fonts */
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono",
+    Menlo, Consolas, monospace;
+
+  color-scheme: light;
+
+  /* ── Legacy aliases — bridge to the existing Tailwind utility names ── */
+  --color-canvas: var(--ground);
+  --color-canvas-white: var(--ground);
+  --color-graphite: var(--ink);
+  --color-steel: var(--muted);
+  --color-slate: var(--muted-2);
+  --color-faint: var(--faint);
+  --color-ash: var(--surface);
+  --color-fog: var(--raised);
+  --color-ivory: var(--paper);
+  --color-mist: var(--line);
+  --color-mist-strong: var(--line-strong);
+  --color-ember: var(--accent);
+  --color-ember-orange: var(--accent);
+  --color-brass: var(--accent-strong);
+  --color-inverse: var(--ground);
+  --color-success: var(--positive);
+  --color-danger: var(--negative);
+}
+
+.dark {
+  --ground: #141514;
+  --surface: #1a1b1a;
+  --raised: #202220;
+  --active: #282a28;
+  --paper: #171817;
+
+  --ink: #f2f2f0;
+  --deep: #e6e7e4;
+  --muted: #a6a8a3;
+  --muted-2: #8b8e88;
+  --faint: #767973;
+  --control: #8a8d88;
+
+  --line: rgba(255, 255, 255, 0.1);
+  --rule: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #9db69d;
+  --accent-strong: #b4ccb4;
+  --accent-deep: #d5e4d5;
+  --accent-soft: #1e2620;
+  --accent-tint: #19201a;
+
+  --positive: #7fae8d;
+  --positive-soft: #18241c;
+  --negative: #d68a82;
+  --negative-soft: #2a1c1c;
+  --warning: #d0a86a;
+  --warning-soft: #2a2216;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 10px 26px -12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.45),
+    0 28px 60px -22px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}

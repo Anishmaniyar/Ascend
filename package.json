@@ -1,6 +1,7 @@
 {
   "name": "ascend",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "Ascend — aptitude preparation platform (apps/api + apps/web)",
   "scripts": {
@@ -11,14 +12,18 @@
     "start:web": "npm --prefix apps/web run start",
     "build:web": "npm --prefix apps/web run build",
     "test:api": "npm --prefix apps/api test",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.js\"",
+    "test:load": "node --test \"tests/load/**/*.test.js\"",
+    "test": "npm run test:unit && npm run test:integration",
     "db:push": "npm --prefix apps/api run db:push",
     "db:gen": "npm --prefix apps/api run db:gen",
     "db:seed": "npm --prefix apps/api run db:seed",
     "db:seed:demo": "npm --prefix apps/api run db:seed:demo",
-    "infra:up": "docker compose -f docker/compose.yaml up -d --build",
-    "infra:down": "docker compose -f docker/compose.yaml down",
-    "infra:logs": "docker compose -f docker/compose.yaml logs -f",
-    "infra:config": "docker compose -f docker/compose.yaml config"
+    "docker:up": "docker compose --env-file docker/.env up -d --build",
+    "docker:down": "docker compose --env-file docker/.env down",
+    "docker:logs": "docker compose --env-file docker/.env logs -f",
+    "docker:config": "docker compose --env-file docker/.env config"
   },
   "license": "ISC"
 }

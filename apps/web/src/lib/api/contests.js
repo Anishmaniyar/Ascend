@@ -29,3 +29,18 @@ export const unregisterFromContest = async (contestId) =>
     await apiFetch(`/contests/${contestId}/register`, { method: "DELETE" }),
     "Cancel registration",
   );
+
+export const submitContestAttempt = async (contestId, data) =>
+  unwrap(
+    await apiFetch(`/contests/${contestId}/attempts`, { method: "POST", body: JSON.stringify(data) }),
+    "Submit contest attempt",
+  );
+
+export const getContestResults = async (contestId) =>
+  unwrap(await apiFetch(`/contests/${contestId}/results`), "Load contest results");
+
+export const completeContest = async (contestId) =>
+  unwrap(await apiFetch(`/contests/${contestId}/complete`, { method: "POST" }), "Complete contest");
+
+export const getContestAttempts = async (contestId) =>
+  unwrap(await apiFetch(`/contests/${contestId}/attempts`), "Load contest attempts");

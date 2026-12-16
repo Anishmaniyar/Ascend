@@ -439,8 +439,8 @@ export function Showcase() {
   const caption = TABS.find((t) => t.id === shown)?.caption;
 
   return (
-    <section id="practice" className="bg-canvas px-4 sm:px-6 pt-[160px] md:pt-[184px]">
-      <div className="mx-auto max-w-[1248px] text-center">
+    <section id="showcase" className="bg-canvas px-4 sm:px-6 pt-24 md:pt-32">
+      <div className="mx-auto max-w-[1160px] text-center">
         <Reveal>
           <h2
             className="editorial-heading mx-auto max-w-[640px] text-graphite"
@@ -556,98 +556,3 @@ export function Showcase() {
   );
 }
 
-export function ContentFormats() {
-  const groups = [
-    {
-      title: "Subjects",
-      items: ["Quantitative", "Logical Reasoning", "Verbal Ability", "Data Interpretation"],
-    },
-    {
-      title: "Difficulty",
-      items: ["Easy", "Medium", "Hard"],
-    },
-    {
-      title: "Modes",
-      items: ["Practice", "Test", "Company Sheet"],
-    },
-    {
-      title: "Learning",
-      items: ["Questions", "Solutions", "Explanations"],
-    },
-    {
-      title: "Tracking",
-      items: ["Sessions", "Accuracy", "Streaks", "History"],
-    },
-  ];
-  return (
-    <section id="companies" className="bg-canvas px-6 pt-[140px] md:pt-[168px]">
-      <div className="mx-auto max-w-[1112px]">
-        <Reveal className="mx-auto max-w-[600px] text-center">
-          <h2
-            className="editorial-heading text-graphite"
-            style={{ fontSize: "clamp(28px, 3.6vw, 34px)", lineHeight: "38px" }}
-          >
-            Practice content, organised.
-          </h2>
-          <p className="mt-4 font-inter text-[14px] leading-[24px] text-steel">
-            Small, consistent building blocks — not endless question dumps.
-          </p>
-        </Reveal>
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {groups.map((g, gi) => (
-            <Reveal key={g.title} delay={gi * 60}>
-              <div className="rounded-cards border border-mist bg-canvas p-4">
-                <p className="font-inter text-[10px] uppercase tracking-[0.08em] text-slate">
-                  {g.title}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {g.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-tags bg-ash px-2.5 py-1 font-inter text-[11px] text-graphite"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Philosophy() {
-  return (
-    <section id="progress" className="bg-canvas px-6 pt-[140px] md:pt-[168px]">
-      <div className="mx-auto max-w-[1112px]">
-        <Reveal>
-          <div className="rounded-2xl bg-ash px-6 py-16 text-center md:py-20">
-            <h2
-              className="editorial-heading mx-auto max-w-[560px] text-graphite"
-              style={{ fontSize: "clamp(28px, 3.6vw, 34px)", lineHeight: "38px" }}
-            >
-              Built around how you actually prepare.
-            </h2>
-            <p className="mx-auto mt-4 max-w-[480px] font-inter text-[14px] leading-[24px] text-steel">
-              Practice by topic. Prepare by company. Track your progress.
-              Repeat until placement-ready.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-1.5">
-              {["Topics → Sessions", "Sheets → Tests", "Accuracy → Streaks"].map((t) => (
-                <span
-                  key={t}
-                  className="rounded-tags border border-mist bg-canvas px-3 py-1.5 font-inter text-[11px] text-steel"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}

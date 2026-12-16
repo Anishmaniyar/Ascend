@@ -19,3 +19,18 @@ export const getQuestions = async (subtopicId) =>
 
 export const getQuestion = async (questionId) =>
   unwrap(await apiFetch(`/question/${questionId}`), "Load question");
+
+export const getQuestionVersionHistory = async (questionId) =>
+  unwrap(await apiFetch(`/question/${questionId}/version-history`), "Load version history");
+
+export const getCurrentQuestionVersion = async (questionId) =>
+  unwrap(await apiFetch(`/question/${questionId}/current-version`), "Load current version");
+
+export const updateQuestionWithVersion = async (questionId, data) =>
+  unwrap(
+    await apiFetch(`/question/${questionId}/update-with-version`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+    "Update question with version",
+  );

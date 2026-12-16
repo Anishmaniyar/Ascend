@@ -1,0 +1,1062 @@
+openapi: 3.0.3
+info:
+  title: Ascend API
+  version: 1.0.0
+  description: Ascend backend REST API
+servers:
+  - url: http://localhost:5000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/v1/admin/contests:
+    post:
+      summary: "Create contest"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"Weekly Hashing Challenge","description":"A short weekly contest focused on hashing.","type":"WEEKLY","difficulty":"MEDIUM","startsAt":"2030-01-01T10:00:00.000Z","endsAt":"2030-01-01T11:00:00.000Z","durationMin":60,"totalQuestions":10}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/contests/{newContestId}:
+    delete:
+      summary: "Delete contest"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newContestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/questions:
+    post:
+      summary: "Create question"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"What is the average time complexity of a hash table lookup?","difficulty":"EASY","type":"MCQ","solution":"With a good hash function the average case is constant time.","subtopicId":"{{newSubtopicId}}","options":[{"text":"O(1)","isCorrect":true},{"text":"O(log n)","isCorrect":false},{"text":"O(n)","isCorrect":false}]}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/questions/{newQuestionId}:
+    patch:
+      summary: "Update question (safe option diffing)"
+      tags: ["Admin"]
+      description: "Exercises the D2 fix: option edits are diffed and referential-integrity-safe."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newQuestionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"difficulty":"MEDIUM","options":[{"text":"O(1) average","isCorrect":true},{"text":"O(n) worst","isCorrect":false}]}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+    delete:
+      summary: "Delete question"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newQuestionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/sheets/:
+    post:
+      summary: "Create sheet"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"Hash Tables Set 1","description":"Warm-up questions on hashing fundamentals.","companyName":"Ascend","difficulty":"EASY","estimatedTime":"0:30","questionIds":["{{newQuestionId}}"]}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/sheets/{newSheetId}:
+    delete:
+      summary: "Delete sheet"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newSheetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/subtopics:
+    post:
+      summary: "Create subtopic"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"Hash Tables","description":"Open addressing, chaining and amortised complexity.","topicId":"{{newTopicId}}"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/subtopics/{newSubtopicId}:
+    delete:
+      summary: "Delete subtopic"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newSubtopicId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/topics:
+    post:
+      summary: "400 — invalid body"
+      tags: ["Error Handling"]
+      description: "Fails createTopic validation (title/description minimum lengths)."
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"short","description":"too short"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/admin/topics/{newTopicId}:
+    patch:
+      summary: "Update topic"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newTopicId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"Data Structures & Algorithms"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+    delete:
+      summary: "Delete topic"
+      tags: ["Admin"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: newTopicId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/auth/google:
+    get:
+      summary: "Google OAuth start"
+      tags: ["Auth"]
+      description: "Redirects (302) to Google's consent screen. Disable \"Automatically follow redirects\" in Postman to assert the 302."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/auth/google/callback:
+    get:
+      summary: "Google OAuth callback"
+      tags: ["Auth"]
+      description: "Google redirects here after consent. Requires a live OAuth flow (state + code); cannot be exercised standalone. Kept for documentation."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/auth/logout:
+    post:
+      summary: "Logout"
+      tags: ["Auth"]
+      description: "Clears the refresh cookie."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/auth/me:
+    get:
+      summary: "Current user"
+      tags: ["Auth"]
+      description: "Returns the authenticated user. Requires a valid access token."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/auth/refresh:
+    post:
+      summary: "Refresh session"
+      tags: ["Auth"]
+      description: "Rotates the refresh cookie and returns a new access token. Run after a browser login has populated the cookie jar."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/contests:
+    get:
+      summary: "List contests"
+      tags: ["Contests"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/contests/{contestId}:
+    get:
+      summary: "Contest details"
+      tags: ["Contests"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: contestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/contests/{contestId}/register:
+    post:
+      summary: "Register for contest"
+      tags: ["Contests"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: contestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+    delete:
+      summary: "Unregister from contest"
+      tags: ["Contests"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: contestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/discussions:
+    get:
+      summary: "List discussions"
+      tags: ["Discussions"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+    post:
+      summary: "Create discussion"
+      tags: ["Discussions"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"title":"How do you approach dynamic programming?","content":"Looking for a repeatable strategy to recognise DP patterns quickly.","tag":"interview-prep"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/leaderboard:
+    get:
+      summary: "Get leaderboard"
+      tags: ["Leaderboard"]
+      description: "Exercises the fixed query validation path (D1) with optional period/sort params."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/practice-session/:
+    post:
+      summary: "Start session (by subtopic)"
+      tags: ["Practice Sessions"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"subtopicId":"{{subtopicId}}","mode":"PRACTICE"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/practice-session/{sessionId}:
+    get:
+      summary: "Get session"
+      tags: ["Practice Sessions"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/practice-session/{sessionId}/attempts:
+    post:
+      summary: "Submit attempt"
+      tags: ["Practice Sessions"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"questionId":"{{questionId}}","selectedOptionId":"{{questionOptionId}}"}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/practice-session/{sessionId}/complete:
+    patch:
+      summary: "Complete session"
+      tags: ["Practice Sessions"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/practice-session/{sessionId}/results:
+    get:
+      summary: "Session results"
+      tags: ["Practice Sessions"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/:
+    get:
+      summary: "401 — missing token"
+      tags: ["Error Handling"]
+      description: "No Authorization header: authenticate middleware rejects with 401."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+    patch:
+      summary: "Update profile"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {"displayName":"Ascend Tester","bio":"Just here to validate the API.","dailyQuestionGoal":20}
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/avatar:
+    delete:
+      summary: "Delete avatar"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/badges:
+    get:
+      summary: "Badges"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/continue:
+    get:
+      summary: "Continue session"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/heatmap:
+    get:
+      summary: "Activity heatmap"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/history:
+    get:
+      summary: "History"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/progress:
+    get:
+      summary: "Progress"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/recommendations:
+    get:
+      summary: "Recommendations"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/skills:
+    get:
+      summary: "Skills"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/profile/stats:
+    get:
+      summary: "Stats"
+      tags: ["Profile"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/question/:
+    get:
+      summary: "List questions by subtopic"
+      tags: ["Questions"]
+      description: "Exercises the fixed query validation path (D1): subtopicId is read from req.query without clobbering the getter."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: subtopicId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/question/{questionId}:
+    get:
+      summary: "Question details"
+      tags: ["Questions"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/:
+    get:
+      summary: "List topics"
+      tags: ["Topics & Sheets"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/00000000-0000-4000-8000-000000000000/subtopics:
+    get:
+      summary: "404 — unknown resource"
+      tags: ["Error Handling"]
+      description: "Well-formed UUID for a topic that does not exist."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/not-a-uuid/subtopics:
+    get:
+      summary: "400 — invalid UUID param"
+      tags: ["Error Handling"]
+      description: "Zod param validation rejects a malformed UUID with 400."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/sheets:
+    get:
+      summary: "List company sheets"
+      tags: ["Topics & Sheets"]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/sheets/{sheetId}/questions:
+    get:
+      summary: "List sheet questions"
+      tags: ["Topics & Sheets"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sheetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /api/v1/topic/{topicId}/subtopics:
+    get:
+      summary: "List subtopics of a topic"
+      tags: ["Topics & Sheets"]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /health/live:
+    get:
+      summary: "Liveness"
+      tags: ["Health & Ops"]
+      description: "Process liveness probe. 200 when the server is running."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /health/ready:
+    get:
+      summary: "Readiness"
+      tags: ["Health & Ops"]
+      description: "Readiness probe. 200 when the DB ping (SELECT 1) succeeds, 503 otherwise."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+  /metrics:
+    get:
+      summary: "Metrics"
+      tags: ["Health & Ops"]
+      description: "Prometheus exposition. If METRICS_TOKEN is set on the API, a Bearer token is required (see env metricsToken)."
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found

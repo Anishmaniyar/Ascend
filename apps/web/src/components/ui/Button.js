@@ -17,7 +17,7 @@ const Button = forwardRef(function Button(
   ref
 ) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-inter font-normal transition-all duration-150 ease-out cursor-pointer rounded-buttons select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed group";
+    "inline-flex items-center justify-center gap-2 font-inter font-medium tracking-[-0.01em] transition-all duration-150 ease-out cursor-pointer rounded-buttons select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed group";
 
   const sizes = {
     sm: "h-8 px-3.5 text-[12px] leading-none",

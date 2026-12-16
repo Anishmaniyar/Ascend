@@ -239,8 +239,8 @@ const CARDS = [
 
 export function FeatureIntro() {
   return (
-    <section id="topics" className="bg-canvas px-6 pt-[160px] md:pt-[184px]">
-      <div className="mx-auto max-w-[1112px] text-center">
+    <section id="overview" className="bg-canvas px-6 pt-24 md:pt-32">
+      <div className="mx-auto max-w-[1160px] text-center">
         <Reveal>
           <h2
             className="editorial-heading mx-auto max-w-[620px] text-graphite"
@@ -262,10 +262,10 @@ export function FeatureIntro() {
 
 export function BentoGrid() {
   return (
-    <section className="bg-canvas px-6 pt-14 md:pt-16">
-      <div className="mx-auto grid max-w-[1112px] grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="features" className="bg-canvas px-6 pt-12 md:pt-14">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {CARDS.map((card, i) => (
-          <Reveal key={card.key} delay={(i % 3) * 70}>
+          <Reveal key={card.key} delay={(i % 3) * 70} className="h-full">
             <div className="flex h-full flex-col rounded-cards bg-ash p-4">
               <div className="min-h-[148px] flex-1">{MINIS[card.key]}</div>
               <div className="mt-4 px-1 pb-1">
