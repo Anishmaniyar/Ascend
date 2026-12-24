@@ -21,7 +21,8 @@ export default function DiscussionsPage() {
     setLoading(true);
     setError("");
     try {
-      setDiscussions(await getDiscussions());
+      const data = await getDiscussions();
+      setDiscussions(Array.isArray(data) ? data : data?.items || []);
     } catch (err) {
       setError(err.message);
     } finally {

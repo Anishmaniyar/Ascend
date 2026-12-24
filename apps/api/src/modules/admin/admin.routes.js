@@ -4,6 +4,7 @@ import { authenticate } from "../../middleware/authenticate.middleware.js";
 import validate from "../../middleware/validate.middleware.js";
 import * as AdminValidator from "./admin.validator.js";
 import * as AdminController from "./admin.controller.js";
+import * as BadgeController from "../badges/badge.controller.js";
 
 const router = Router();
 
@@ -82,6 +83,35 @@ router.delete(
   requirePermission("questions:delete"),
   validate(AdminValidator.deleteIdParamValidation),
   AdminController.deleteQuestion,
+);
+
+//BADGES
+router.get(
+  "/badges",
+  authenticate,
+  requirePermission("badges:manage"),
+  BadgeController.adminListBadges,
+);
+
+router.post(
+  "/badges",
+  authenticate,
+  requirePermission("badges:manage"),
+  BadgeController.adminCreateBadge,
+);
+
+router.patch(
+  "/badges/:id",
+  authenticate,
+  requirePermission("badges:manage"),
+  BadgeController.adminUpdateBadge,
+);
+
+router.delete(
+  "/badges/:id",
+  authenticate,
+  requirePermission("badges:manage"),
+  BadgeController.adminDeleteBadge,
 );
 
 export default router;

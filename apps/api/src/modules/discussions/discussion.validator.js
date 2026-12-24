@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const updateDiscussionValidation = z.object({
+  body: z.object({
+    title: z.string().trim().min(5).max(255).optional(),
+    content: z.string().trim().min(10).max(5000).optional(),
+    tag: z.string().trim().max(50).optional(),
+  }),
+});
+
 export const createDiscussionValidation = z.object({
   body: z.object({
     title: z

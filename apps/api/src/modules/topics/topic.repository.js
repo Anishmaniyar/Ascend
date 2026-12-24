@@ -88,6 +88,13 @@ export const findSheetWithQuestions = async (sheetId) => {
               title: true,
               difficulty: true,
               type: true,
+              subtopic: {
+                select: {
+                  id: true,
+                  title: true,
+                  topic: { select: { id: true, title: true } },
+                },
+              },
               options: { select: { id: true, text: true } },
             },
           },

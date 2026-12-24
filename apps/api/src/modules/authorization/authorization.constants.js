@@ -54,6 +54,11 @@ export const PERMISSIONS = {
   // Discussions — community Q&A (models predate routes; tag added later).
   "discussions:read": "List discussions",
   "discussions:create": "Start a discussion",
+  "discussions:update": "Edit own discussion, or moderate as admin",
+  "discussions:delete": "Delete own discussion, or moderate as admin",
+
+  // Badge administration.
+  "badges:manage": "Create, update, or delete badges",
 
   // Contests — scheduled events; taking/scoring is a later feature.
   "contests:read": "List contests and view details",

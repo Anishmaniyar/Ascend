@@ -37,6 +37,7 @@ export default function CompanySheetDetailPage({ params }) {
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState("");
   const [filter, setFilter] = useState("all");
+  const [topicFilter, setTopicFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState("PRACTICE");
 
@@ -56,15 +57,26 @@ export default function CompanySheetDetailPage({ params }) {
     load();
   }, [load]);
 
+  const topics = useMemo(() => {
+    const set = new Set();
+    for (const q of sheet?.questions || []) {
+      const t = q.subtopic?.topic?.title;
+      if (t) set.add(t);
+    }
+    return [...set].sort();
+  }, [sheet]);
+
   const filtered = useMemo(() => {
     let list = sheet?.questions || [];
     if (filter !== "all") list = list.filter((q) => q.difficulty === filter);
+    if (topicFilter !== "all")
+      list = list.filter((q) => q.subtopic?.topic?.title === topicFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((item) => item.title.toLowerCase().includes(q));
     }
     return list;
-  }, [sheet, filter, search]);
+  }, [sheet, filter, topicFilter, search]);
 
   const handleStart = async () => {
     if (starting) return;
@@ -218,6 +230,20 @@ export default function CompanySheetDetailPage({ params }) {
             </h2>
 
             <div className="flex items-center gap-3">
+              {topics.length > 1 && (
+                <select
+                  value={topicFilter}
+                  onChange={(e) => setTopicFilter(e.target.value)}
+                  className="h-9 cursor-pointer rounded-lg border border-mist bg-canvas px-3 text-13 text-graphite focus:border-graphite focus:outline-none"
+                >
+                  <option value="all">All Topics</option>
+                  {topics.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              )}
               <div className="flex items-center gap-1 rounded-full bg-fog p-1">
                 {FILTER_OPTIONS.map((opt) => (
                   <button

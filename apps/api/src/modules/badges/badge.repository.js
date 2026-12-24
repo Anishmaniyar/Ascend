@@ -12,6 +12,24 @@ export const findAllBadges = () => {
   });
 };
 
+export const findBadgeById = (id) => {
+  return prisma.badge.findUnique({
+    where: { id },
+  });
+};
+
+export const createBadge = (data) => {
+  return prisma.badge.create({ data });
+};
+
+export const updateBadge = (id, data) => {
+  return prisma.badge.update({ where: { id }, data });
+};
+
+export const deleteBadge = (id) => {
+  return prisma.badge.delete({ where: { id } });
+};
+
 export const findUserBadge = (userId, badgeId) => {
   return prisma.userBadge.findUnique({
     where: { userId_badgeId: { userId, badgeId } },

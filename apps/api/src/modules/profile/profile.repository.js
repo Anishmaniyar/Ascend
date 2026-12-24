@@ -63,7 +63,19 @@ export const findUserStats = async (userId) => {
     select: {
       currentStreak: true,
       longestStreak: true,
+      xp: true,
+      totalXpEarned: true,
     },
+  });
+};
+
+export const countAttempts = async (userId) => {
+  return await prisma.attempt.count({ where: { userId } });
+};
+
+export const countCompletedTests = async (userId) => {
+  return await prisma.practiceSession.count({
+    where: { userId, mode: "TEST", completed: true },
   });
 };
 
@@ -72,6 +84,18 @@ export const countUniqueQuestionsSolved = async (userId) => {
     by: ["questionId"],
     where: {
       userId,
+    },
+  });
+
+  return groups.length;
+};
+
+export const countUniqueCorrectQuestions = async (userId) => {
+  const groups = await prisma.attempt.groupBy({
+    by: ["questionId"],
+    where: {
+      userId,
+      isCorrect: true,
     },
   });
 

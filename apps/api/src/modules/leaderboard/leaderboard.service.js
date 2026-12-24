@@ -1,4 +1,5 @@
 import prisma from "../../db.js";
+import * as LeaderboardRepository from "./leaderboard.repository.js";
 import { createClient as createRedis } from "redis";
 import { logger } from "../../shared/logger/logger.js";
 
@@ -113,6 +114,33 @@ export const awardXP = async (userId, delta, reason, source, sessionId = null, q
 // ... rest of the file
 
 // Get current user's rank on a specific leaderboard
+export const getLeaderboardService = async (userId, period = "alltime", sort = "score") => {
+  const repoPeriod = period === "alltime" ? "all" : period;
+  const rows = await LeaderboardRepository.aggregateForLeaderboard(
+    repoPeriod === "all" ? null : repoPeriod,
+  );
+
+  // Sort
+  const sorted = [...rows].sort((a, b) => {
+    if (sort === "score") return b.score - a.score || a.userId.localeCompare(b.userId);
+    if (sort === "questions") return b.solved - a.solved || a.userId.localeCompare(b.userId);
+    if (sort === "accuracy") return b.accuracy - a.accuracy || a.userId.localeCompare(b.userId);
+    if (sort === "streak") return b.streak - a.streak || a.userId.localeCompare(b.userId);
+    return 0;
+  });
+
+  return sorted.map((r, i) => ({
+    rank: i + 1,
+    userId: r.userId,
+    name: r.name,
+    solved: r.solved,
+    accuracy: r.accuracy,
+    sessions: r.sessions,
+    streak: r.streak,
+    score: r.score,
+  }));
+};
+
 export const getUserRank = async (userId, period = "global") => {
   const r = await getRedis();
 
@@ -250,8 +278,8 @@ export const awardSessionCompleteXP = async (userId, sessionId) => {
 };
 
 // Award XP for test completion
-export const awardTestCompleteXP = async (userId) => {
-  return await awardXP(userId, XP_RULES.TEST_COMPLETE, "test_complete", "test_completion");
+export const awardTestCompleteXP = async (userId, sessionId = null) => {
+  return await awardXP(userId, XP_RULES.TEST_COMPLETE, "test_complete", "test_completion", sessionId);
 };
 
 // Award streak bonus XP

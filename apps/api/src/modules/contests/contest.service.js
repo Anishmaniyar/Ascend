@@ -7,6 +7,7 @@ import {
 } from "../../cache/redis.client.js";
 import { logger } from "../../shared/logger/logger.js";
 import { default as redisClient } from "../../cache/redis.client.js";
+import prisma from "../../db.js";
 
 // Status derives from wall-clock time on every read — never stored.
 export const contestStatus = (contest, now = new Date()) => {
@@ -30,6 +31,13 @@ const toContestDTO = (contest, registered, attempts = null) => {
     participants: contest._count.registrations,
     registered,
     status: contestStatus(contest),
+    questions: (contest.questions || []).map((cq) => ({
+      id: cq.question.id,
+      title: cq.question.title,
+      difficulty: cq.question.difficulty,
+      type: cq.question.type,
+      options: cq.question.options,
+    })),
   };
 
   // Attempts-only fields (only populated when viewing results)
@@ -115,9 +123,13 @@ export const submitContestAttemptService = async (contestId, questionId, selecte
     throw new AppError("You must be registered for this contest to submit answers.", 403);
   }
 
-  // 4. Verify question belongs to this contest (questions must be associated with contest)
-  // For now, we validate the question exists and is accessible
-  // In a full implementation, questions would be pre-associated with the contest
+  // 4. Verify question belongs to this contest
+  const membership = await prisma.contestQuestion.findUnique({
+    where: { contestId_questionId: { contestId, questionId } },
+  });
+  if (!membership) {
+    throw new AppError("Question does not belong to this contest", 400);
+  }
   const questionExists = await prisma.question.findUnique({
     where: { id: questionId },
   });
@@ -348,6 +360,12 @@ export const unregisterService = async (contestId, userId) => {
 
 // Admin: create / update / delete contests
 export const createContestService = async (data) => {
+  if (data.questionIds && data.questionIds.length > 0) {
+    const questions = await prisma.question.findMany({ where: { id: { in: data.questionIds } }, select: { id: true } });
+    if (questions.length !== data.questionIds.length) {
+      throw new AppError("One or more questions do not exist", 404);
+    }
+  }
   return await ContestRepository.createContest(data);
 };
 

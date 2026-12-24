@@ -3,11 +3,24 @@ import * as DiscussionService from "./discussion.service.js";
 import { logger } from "../../shared/logger/logger.js";
 
 export const getDiscussions = asyncHandler(async (req, res, next) => {
-  const response = await DiscussionService.listDiscussionsService();
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const sort = req.query.sort || "newest";
+  const response = await DiscussionService.listDiscussionsService({ page, limit, sort });
 
   return res.status(200).json({
     success: true,
     message: "Discussions fetched successfully",
+    data: response,
+  });
+});
+
+export const getDiscussion = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.getDiscussionService(req.params.id, req.user.id);
+
+  return res.status(200).json({
+    success: true,
+    message: "Discussion fetched successfully",
     data: response,
   });
 });
@@ -31,6 +44,89 @@ export const createDiscussion = asyncHandler(async (req, res, next) => {
   return res.status(201).json({
     success: true,
     message: "Discussion created successfully",
+    data: response,
+  });
+});
+
+export const updateDiscussion = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.updateDiscussionService(
+    req.params.id,
+    req.user.id,
+    req.body,
+    req.user.role === "ADMIN",
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Discussion updated successfully",
+    data: response,
+  });
+});
+
+export const deleteDiscussion = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.deleteDiscussionService(
+    req.params.id,
+    req.user.id,
+    req.user.role === "ADMIN",
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Discussion deleted successfully",
+    data: response,
+  });
+});
+
+export const createComment = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.createCommentService(
+    req.params.id,
+    req.user.id,
+    req.body.content,
+  );
+
+  return res.status(201).json({
+    success: true,
+    message: "Comment created successfully",
+    data: response,
+  });
+});
+
+export const createReply = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.createReplyService(
+    req.params.commentId,
+    req.user.id,
+    req.body.content,
+  );
+
+  return res.status(201).json({
+    success: true,
+    message: "Reply created successfully",
+    data: response,
+  });
+});
+
+export const likeDiscussion = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.likeDiscussionService(
+    req.params.id,
+    req.user.id,
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Discussion liked",
+    data: response,
+  });
+});
+
+export const unlikeDiscussion = asyncHandler(async (req, res, next) => {
+  const response = await DiscussionService.unlikeDiscussionService(
+    req.params.id,
+    req.user.id,
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Discussion unliked",
     data: response,
   });
 });

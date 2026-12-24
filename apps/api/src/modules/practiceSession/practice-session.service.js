@@ -1,6 +1,7 @@
 import AppError from "../../utils/AppError.js";
 import * as PracticeRepository from "./practice-session.repository.js";
 import { evaluateAchievements } from "../badges/badge.service.js";
+import * as LeaderboardService from "../leaderboard/leaderboard.service.js";
 import { PRACTICE_MODES } from "./constants.js";
 import { logger } from "../../shared/logger/logger.js";
 
@@ -251,6 +252,15 @@ export const submitAttemptService = async (
   // background job only if it shows up in latency profiles (no BullMQ in V1).
   await evaluateAchievements(userId);
 
+  // Best-effort XP award for a correct answer.
+  if (newAttempt.isCorrect) {
+    try {
+      await LeaderboardService.awardCorrectAnswerXP(userId, sessionId, questionId);
+    } catch (err) {
+      logger.warn({ err: err?.message, userId }, "XP award failed (correct answer)");
+    }
+  }
+
   // Return formatted response metadata to service layout
   return {
     id: newAttempt.id,
@@ -403,6 +413,17 @@ export const completePracticeSessionService = async (userId, sessionId) => {
 
   // Completion can unlock FIRST_TEST / PERFECT_SESSION badges.
   await evaluateAchievements(userId);
+
+  // Best-effort XP award for session completion.
+  try {
+    if (practiceSession.mode === "TEST") {
+      await LeaderboardService.awardTestCompleteXP(userId, sessionId);
+    } else {
+      await LeaderboardService.awardSessionCompleteXP(userId, sessionId);
+    }
+  } catch (err) {
+    logger.warn({ err: err?.message, userId }, "XP award failed (session complete)");
+  }
 
   return {
     ...updatedSession,

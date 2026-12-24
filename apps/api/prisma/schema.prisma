@@ -88,6 +88,8 @@ model User {
   attempts         Attempt[]
   userBadges       UserBadge[]
   contestRegistrations ContestRegistration[]
+  contestAttempts     ContestAttempt[]
+  contestResults      ContestResult[]
   discussions      Discussion[]
   comments         Comment[]
   replies          Reply[]
@@ -243,6 +245,8 @@ model Question {
   options          Option[]
   sheetQuestions   SheetQuestion[]
   attempts         Attempt[]
+  contestQuestions ContestQuestion[]
+  contestAttempts  ContestAttempt[]
 
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
@@ -262,7 +266,8 @@ model Option {
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   questionId String   @map("question_id")
 
-  attempts Attempt[]
+  attempts        Attempt[]
+  contestAttempts ContestAttempt[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -453,6 +458,9 @@ model Contest {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   registrations ContestRegistration[]
+  questions     ContestQuestion[]
+  attempts      ContestAttempt[]
+  results       ContestResult[]
 
   @@index([startsAt])
   @@index([endsAt])
@@ -474,4 +482,69 @@ model ContestRegistration {
   @@index([contestId])
   @@index([userId])
   @@map("contest_registrations")
+}
+
+model ContestQuestion {
+  id String @id @default(uuid())
+
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  contestId String  @map("contest_id")
+
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId String   @map("question_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([contestId, questionId])
+  @@index([contestId])
+  @@index([questionId])
+  @@map("contest_questions")
+}
+
+model ContestAttempt {
+  id String @id @default(uuid())
+
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  contestId String  @map("contest_id")
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId String   @map("question_id")
+
+  selectedOption   Option @relation(fields: [selectedOptionId], references: [id], onDelete: Cascade)
+  selectedOptionId String @map("selected_option_id")
+
+  isCorrect Boolean @map("is_correct")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([contestId, userId, questionId])
+  @@index([contestId])
+  @@index([userId])
+  @@map("contest_attempts")
+}
+
+model ContestResult {
+  id String @id @default(uuid())
+
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  contestId String  @map("contest_id")
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  score         Int
+  correctAnswers Int @map("correct_answers")
+  wrongAnswers  Int @map("wrong_answers")
+  accuracy      Float
+  rank          Int
+  timeTaken     Int @default(0) @map("time_taken")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([contestId, userId])
+  @@index([contestId])
+  @@map("contest_results")
 }

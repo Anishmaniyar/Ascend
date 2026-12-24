@@ -309,20 +309,26 @@ export const getProfileStatsService = async (userId) => {
     const [
       userStats,
       questionsSolved,
-      correctAnswers,
+      uniqueCorrectAnswers,
       practiceSessions,
       practiceCount,
       testCount,
+      totalAttempts,
+      completedTests,
+      completedSessions,
       difficultyTotals,
       difficultyAttempts,
       activityRows,
     ] = await Promise.all([
       ProfileRepository.findUserStats(userId),
       ProfileRepository.countUniqueQuestionsSolved(userId),
-      ProfileRepository.countCorrectAttempts(userId),
+      ProfileRepository.countUniqueCorrectQuestions(userId),
       ProfileRepository.countPracticeSessions(userId),
       ProfileRepository.countSessionsByMode(userId, "PRACTICE"),
       ProfileRepository.countSessionsByMode(userId, "TEST"),
+      ProfileRepository.countAttempts(userId),
+      ProfileRepository.countCompletedTests(userId),
+      ProfileRepository.findCompletedSessionsForProgress(userId),
       ProfileRepository.countQuestionsByDifficulty(),
       ProfileRepository.findAttemptsWithDifficulty(userId),
       ProfileRepository.getUserDailyActivityCounts(userId),
@@ -347,7 +353,16 @@ export const getProfileStatsService = async (userId) => {
     const accuracy =
       questionsSolved === 0
         ? 0
-        : Number(((correctAnswers / questionsSolved) * 100).toFixed(2));
+        : Number(((uniqueCorrectAnswers / questionsSolved) * 100).toFixed(2));
+
+    let totalPracticeTimeMs = 0;
+    for (const s of completedSessions) {
+      if (s.startedAt && s.completedAt) {
+        totalPracticeTimeMs += s.completedAt.getTime() - s.startedAt.getTime();
+      }
+    }
+    const avgTimePerQuestionMs =
+      totalAttempts === 0 ? 0 : Math.round(totalPracticeTimeMs / totalAttempts);
 
     // Attempts per difficulty (denominators for donut segments; unique-count
     // variants stay out until a product surface needs them).
@@ -361,10 +376,18 @@ export const getProfileStatsService = async (userId) => {
 
     return {
       questionsSolved,
+      totalQuestionsAttempted: totalAttempts,
       practiceSessions,
+      testsCompleted: completedTests,
       accuracy,
+      correctAnswers: uniqueCorrectAnswers,
+      incorrectAnswers: questionsSolved - uniqueCorrectAnswers,
+      avgTimePerQuestionMs,
+      totalPracticeTimeMs,
       currentStreak,
       longestStreak,
+      xp: userStats?.xp ?? 0,
+      totalXpEarned: userStats?.totalXpEarned ?? 0,
       byMode: { practice: practiceCount, test: testCount },
       byDifficulty: {
         easy: { attempted: byDifficulty.easy, correct: correctByDifficulty.easy, total: difficultyTotals.EASY },
@@ -754,7 +777,7 @@ export const getProgressService = async (userId) => {
     0,
   );
 
-  const topics = tree.map((t) => {
+      const topics = tree.map((t) => {
     const s = topicStats.get(t.id);
     const solved = s ? s.unique.size : 0;
     const correct = s ? s.correct : 0;
@@ -764,11 +787,16 @@ export const getProgressService = async (userId) => {
       id: t.id,
       name: t.title,
       solved,
+      attempted,
       total,
       progress: pct(solved, total),
       accuracy: attempted === 0 ? 0 : Math.round((correct / attempted) * 100),
     };
   });
+
+  const insufficientTopics = topics
+    .filter((t) => t.attempted > 0 && t.attempted < 3)
+    .map((t) => t.name);
 
   const subtopics = tree.flatMap((t) =>
     t.subtopics.map((sub) => {
@@ -840,6 +868,7 @@ export const getProgressService = async (userId) => {
     subtopics,
     strengths,
     weaknesses,
+    insufficientTopics,
     time: {
       totalPracticeTimeMs,
       avgSessionDurationMs,
