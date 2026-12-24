@@ -9,7 +9,7 @@ export const getQuestions = async (subtopicId, options = {}) => {
     difficulty,
     companyName,
     search,
-    limit = 20,
+    limit = 1000,
     cursor,
   } = options;
 
@@ -23,8 +23,12 @@ export const getQuestions = async (subtopicId, options = {}) => {
 
     if (cached !== null) {
       const questions = JSON.parse(cached);
+      const sanitized = (Array.isArray(questions) ? questions : []).map((q) => ({
+        ...q,
+        options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
+      }));
       return {
-        data: questions,
+        data: sanitized,
         fromCache: true,
         hit: true,
       };
@@ -43,6 +47,7 @@ export const getQuestions = async (subtopicId, options = {}) => {
       difficulty: q.difficulty,
       type: q.type,
       companyName: q.companyName,
+      options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
     }));
 
     await redis.set(cacheKey, JSON.stringify(questionsData), "EX", CACHE_TTL.QUESTIONS_BY_SUBTOPIC);
@@ -67,6 +72,7 @@ export const getQuestions = async (subtopicId, options = {}) => {
       difficulty: q.difficulty,
       type: q.type,
       companyName: q.companyName,
+      options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
     }));
 
     return {
@@ -92,8 +98,12 @@ export const getQuestionDetails = async (questionId) => {
 
     if (cached !== null) {
       const question = JSON.parse(cached);
+      const sanitized = question
+        ? { ...question, options: (question.options || []).map((o) => ({ id: o.id, text: o.text })) }
+        : question;
+      if (sanitized) delete sanitized.solution;
       return {
-        data: question,
+        data: sanitized,
         fromCache: true,
         hit: true,
       };
@@ -106,11 +116,18 @@ export const getQuestionDetails = async (questionId) => {
       return null;
     }
 
-    // Store full question data in cache (includes options and solution - for post-completion view)
-    await redis.set(cacheKey, JSON.stringify(question), "EX", CACHE_TTL.USER_PROFILE);
+    const sanitized = {
+      ...question,
+      solution: undefined,
+      options: (question.options || []).map((o) => ({ id: o.id, text: o.text })),
+    };
+    delete sanitized.solution;
+
+    // Store sanitized question data in cache
+    await redis.set(cacheKey, JSON.stringify(sanitized), "EX", CACHE_TTL.USER_PROFILE);
 
     return {
-      data: question,
+      data: sanitized,
       fromCache: false,
       hit: false,
     };
@@ -122,8 +139,14 @@ export const getQuestionDetails = async (questionId) => {
       return null;
     }
 
+    const sanitized = {
+      ...question,
+      options: (question.options || []).map((o) => ({ id: o.id, text: o.text })),
+    };
+    delete sanitized.solution;
+
     return {
-      data: question,
+      data: sanitized,
       fromCache: false,
       hit: false,
       redisError: true,

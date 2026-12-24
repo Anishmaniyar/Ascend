@@ -84,6 +84,8 @@ export const getPracticeSessionById = async (userId, sessionId) => {
     return {
       id: question.id,
       title: question.title,
+      difficulty: question.difficulty,
+      type: question.type,
       options: question.options.map(({ id, text }) => ({ id, text })),
     };
   });
@@ -93,6 +95,10 @@ export const getPracticeSessionById = async (userId, sessionId) => {
     mode: session.mode,
     completed: session.completed,
     startedAt: session.startedAt,
+    attempts: (session.attempts || []).map((a) => ({
+      questionId: a.questionId,
+      selectedOptionId: a.selectedOptionId,
+    })),
     sheetId: session.sheetId,
     sheet: session.sheet
       ? {
@@ -182,42 +188,30 @@ export const submitAttemptService = async (
 
   // 7. Server-side deadline/timer validation for TEST mode
   if (practiceSession.mode === "TEST") {
-    const deadline = practiceSession.deadline;
-    if (deadline) {
-      const now = new Date();
-      if (now > deadline) {
-        throw new AppError(
-          "Test deadline has passed. Submission not allowed.",
-          400,
-        );
-      }
-      // Optional: warn if within 5 minutes of deadline
-      const timeUntilDeadline = deadline.getTime() - now.getTime();
-      if (timeUntilDeadline < 5 * 60 * 1000) {
-        logger.warn(
-          {
-            sessionId,
-            userId,
-            timeUntilDeadline,
-            event: "test.deadline_warning",
-          },
-          "TEST DEADLINE WARNING - less than 5 minutes remaining",
-        );
-      }
-    }
-    // Also validate based on durationMin + startedAt
-    if (practiceSession.durationMin) {
-      const sessionStart = practiceSession.startedAt;
-      const sessionDeadline = new Date(
-        sessionStart.getTime() + practiceSession.durationMin * 60 * 1000,
+    const durationMin = practiceSession.durationMin || 30;
+    const sessionStart = practiceSession.startedAt;
+    const sessionDeadline = new Date(
+      sessionStart.getTime() + durationMin * 60 * 1000,
+    );
+    const now = new Date();
+    if (now > sessionDeadline) {
+      throw new AppError(
+        "Test time limit exceeded. Submission not allowed.",
+        400,
       );
-      const now = new Date();
-      if (now > sessionDeadline) {
-        throw new AppError(
-          "Test time limit exceeded. Submission not allowed.",
-          400,
-        );
-      }
+    }
+    // Optional: warn if within 5 minutes of deadline
+    const timeUntilDeadline = sessionDeadline.getTime() - now.getTime();
+    if (timeUntilDeadline < 5 * 60 * 1000) {
+      logger.warn(
+        {
+          sessionId,
+          userId,
+          timeUntilDeadline,
+          event: "test.deadline_warning",
+        },
+        "TEST DEADLINE WARNING - less than 5 minutes remaining",
+      );
     }
   }
 
@@ -328,55 +322,52 @@ export const completePracticeSessionService = async (userId, sessionId) => {
     throw new AppError("Session already completed", 400);
   }
 
-  // Server-side deadline validation for TEST mode
+  // Server-side deadline validation for TEST mode.
+  // Completion is still allowed after the deadline (auto-submit) so the
+  // student's recorded answers are preserved; only new answers are blocked.
+  let cappedTimeTakenMs = null;
   if (practiceSession.mode === "TEST") {
-    const deadline = practiceSession.deadline;
-    if (deadline) {
-      const now = new Date();
-      if (now > deadline) {
-        throw new AppError(
-          "Test deadline has passed. Cannot complete test.",
-          400,
-        );
-      }
-    }
-    // Validate based on durationMin + startedAt
-    if (practiceSession.durationMin) {
-      const sessionStart = practiceSession.startedAt;
-      const sessionDeadline = new Date(
-        sessionStart.getTime() + practiceSession.durationMin * 60 * 1000,
-      );
-      const now = new Date();
-      if (now > sessionDeadline) {
-        throw new AppError(
-          "Test time limit exceeded. Cannot complete test.",
-          400,
-        );
-      }
+    const durationMin = practiceSession.durationMin || 30;
+    const sessionStart = practiceSession.startedAt;
+    const sessionDeadline = new Date(
+      sessionStart.getTime() + durationMin * 60 * 1000,
+    );
+    const now = new Date();
+    if (now > sessionDeadline) {
+      cappedTimeTakenMs = durationMin * 60 * 1000;
     }
   }
 
-  // Mark session as completed
-  const updatedSession =
-    await PracticeRepository.updatePracticeSession(sessionId);
+  // Mark session as completed (conditional to avoid duplicate results under
+  // concurrent completion requests).
+  const updateResult =
+    await PracticeRepository.completePracticeSessionIfNotCompleted(sessionId);
+  if (updateResult.count === 0) {
+    throw new AppError("Session already completed", 400);
+  }
+  const updatedSession = await PracticeRepository.findSessionById(sessionId);
 
   // Calculate scores
   const attempts = await PracticeRepository.findAttemptsBySession(
     sessionId,
   );
 
-  const totalQuestion = attempts.length;
+  const sessionTotalQuestions = practiceSession.sheetId
+    ? practiceSession.sheet.sheetQuestions.length
+    : practiceSession.subtopic.questions.length;
+  const attempted = attempts.length;
   const correctAnswers = attempts.filter((attempt) => attempt.isCorrect)
     .length;
-  const wrongAnswers = totalQuestion - correctAnswers;
+  const wrongAnswers = attempted - correctAnswers;
   const accuracy =
-    totalQuestion === 0
+    attempted === 0
       ? 0
-      : Number(((correctAnswers / totalQuestion) * 100).toFixed(2));
+      : Number(((correctAnswers / attempted) * 100).toFixed(2));
 
-  // Calculate time taken
-  const timeTaken =
-    practiceSession.completedAt.getTime() - practiceSession.startedAt.getTime();
+  // Calculate time taken (capped to the test duration when auto-submitted)
+  const rawTimeTaken =
+    updatedSession.completedAt.getTime() - practiceSession.startedAt.getTime();
+  const timeTaken = cappedTimeTakenMs !== null ? cappedTimeTakenMs : rawTimeTaken;
 
   // Post-completion review: per-question breakdown WITH answers (earned by
   // finishing; the pre-completion reads never include these).
@@ -416,7 +407,8 @@ export const completePracticeSessionService = async (userId, sessionId) => {
   return {
     ...updatedSession,
     score: correctAnswers,
-    totalQuestion,
+    totalQuestion: sessionTotalQuestions,
+    attempted,
     correctAnswers,
     wrongAnswers,
     accuracy,
@@ -427,7 +419,7 @@ export const completePracticeSessionService = async (userId, sessionId) => {
 
 // Retrieves test results with full breakdown and history pagination.
 export const calculatePracticeResults = async (userId, sessionId) => {
-  const findSessionExists = await PracticeRepository.findSessionById(sessionId);
+  const findSessionExists = await PracticeRepository.findFullSessionDetails(sessionId);
 
   if (!findSessionExists) {
     throw new AppError("Session does not exists", 404);
@@ -439,21 +431,26 @@ export const calculatePracticeResults = async (userId, sessionId) => {
 
   const attempts = await PracticeRepository.findAttemptsBySession(sessionId);
 
-  const totalQuestion = attempts.length;
+  const sessionTotalQuestions = findSessionExists.sheetId
+    ? findSessionExists.sheet.sheetQuestions.length
+    : findSessionExists.subtopic.questions.length;
+  const attempted = attempts.length;
 
   const correctAnswers = attempts.filter(
     (attempt) => attempt.isCorrect,
   ).length;
 
-  const wrongAnswers = totalQuestion - correctAnswers;
+  const wrongAnswers = attempted - correctAnswers;
 
   const accuracy =
-    totalQuestion === 0
+    attempted === 0
       ? 0
-      : Number(((correctAnswers / totalQuestion) * 100).toFixed(2));
+      : Number(((correctAnswers / attempted) * 100).toFixed(2));
 
   const timeTaken =
-    findSessionExists.completedAt.getTime() - findSessionExists.startedAt.getTime();
+    findSessionExists.completedAt
+      ? findSessionExists.completedAt.getTime() - findSessionExists.startedAt.getTime()
+      : 0;
 
   // Post-completion review: per-question breakdown WITH answers (earned by
   // finishing; the pre-completion reads never include these).
@@ -489,7 +486,8 @@ export const calculatePracticeResults = async (userId, sessionId) => {
     topic: findSessionExists.subtopic.topic.title,
     subtopic: findSessionExists.subtopic.title,
     score: correctAnswers,
-    totalQuestion,
+    totalQuestion: sessionTotalQuestions,
+    attempted,
     correctAnswers,
     wrongAnswers,
     accuracy,

@@ -84,6 +84,13 @@ export const findFullSessionDetails = (sessionId) => {
           },
         },
       },
+      attempts: {
+        select: {
+          questionId: true,
+          selectedOptionId: true,
+          isCorrect: true,
+        },
+      },
       sheet: {
         include: {
           sheetQuestions: {
@@ -185,6 +192,21 @@ export const updatePracticeSession = (sessionId) => {
   return prisma.practiceSession.update({
     where: {
       id: sessionId,
+    },
+    data: {
+      completed: true,
+      completedAt: new Date(),
+    },
+  });
+};
+
+// Conditional completion: only flips a not-yet-completed session. Returns
+// the update count (0 means already completed / race lost).
+export const completePracticeSessionIfNotCompleted = (sessionId) => {
+  return prisma.practiceSession.updateMany({
+    where: {
+      id: sessionId,
+      completed: false,
     },
     data: {
       completed: true,

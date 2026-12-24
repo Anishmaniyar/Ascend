@@ -71,6 +71,7 @@ export const getSubTopicById = async (topicId, userId) => {
     title: subtopic.title,
     description: subtopic.description,
     questionCount: subtopic._count.questions,
+    _count: { questions: subtopic._count.questions },
   }));
 };
 

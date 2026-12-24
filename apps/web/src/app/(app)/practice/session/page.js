@@ -644,6 +644,21 @@ export default function PracticeSessionPage({ params, searchParams }) {
     <PracticeProvider
       sessionId={session.id}
       questions={session.questions}
+      initialAnswers={(() => {
+        const m = {};
+        for (const a of session.attempts || []) {
+          const q = session.questions.find((x) => x.id === a.questionId);
+          if (!q) continue;
+          const idx = q.options.findIndex((o) => o.id === a.selectedOptionId);
+          if (idx >= 0) m[a.questionId] = idx;
+        }
+        return m;
+      })()}
+      initialLocked={(() => {
+        const m = {};
+        for (const a of session.attempts || []) m[a.questionId] = true;
+        return m;
+      })()}
       meta={{
         sheetName: session.sheet
           ? `${session.sheet.title} — ${session.sheet.companyName}`

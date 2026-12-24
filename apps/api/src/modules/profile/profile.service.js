@@ -680,59 +680,44 @@ export const getRecommendationsService = async (userId, limit = 3) => {
 // ---------------------------------------------------------------------------
 
 export const getProgressService = async (userId) => {
-  // Cache the curriculum tree (relatively static, longer TTL)
-  const curriculumResult = await withCacheAside(
-    CACHE_KEYS.CURRICULUM_TREE,
-    async () => ProfileRepository.findCurriculumTree(),
-    CACHE_TTL.CURRICULUM_TREE
-  );
+  const tree = await ProfileRepository.findCurriculumTree();
+  const attempts = await ProfileRepository.findAttemptsForProgress(userId);
 
-  const tree = curriculumResult.data;
-
-  // Cache the user's attempted question IDs
-  const attemptedResult = await withCacheAside(
-    CACHE_KEYS.ATTEMPTED_QUESTIONS(userId),
-    async () => ProfileRepository.findAttemptedQuestionIds(userId),
-    CACHE_TTL.ATTEMPTED_QUESTIONS
-  );
-
-  const attemptedQuestionIds = attemptedResult.data;
-
-  // Per-question correctness (ever-correct) + per-attempt tallies.
   const uniqueSolved = new Set();
   const correctQuestions = new Set();
-  const subStats = new Map(); // subtopicId -> {attempted, correct, unique:Set}
   const topicStats = new Map(); // topicId -> {attempted, correct, unique:Set}
+  const subtopicStats = new Map(); // subtopicId -> {attempted, correct, unique:Set, topicId, title}
   const diffStats = {
     EASY: { attempted: 0, correct: 0 },
     MEDIUM: { attempted: 0, correct: 0 },
     HARD: { attempted: 0, correct: 0 },
   };
-  const byMonth = new Map(); // monthKey -> {unique:Set, correct, attempted}
-  const attempts = await ProfileRepository.findAttemptsForProgress(userId);
+  const byMonth = new Map();
 
   for (const a of attempts) {
     uniqueSolved.add(a.questionId);
     if (a.isCorrect) correctQuestions.add(a.questionId);
     const sub = a.question.subtopic;
     const top = sub.topic;
-    if (!subStats.has(sub.id))
-      subStats.set(sub.id, { attempted: 0, correct: 0, unique: new Set() });
     if (!topicStats.has(top.id))
       topicStats.set(top.id, { attempted: 0, correct: 0, unique: new Set() });
-    const ss = subStats.get(sub.id);
+    if (!subtopicStats.has(sub.id))
+      subtopicStats.set(sub.id, { attempted: 0, correct: 0, unique: new Set(), topicId: top.id, title: sub.title });
     const ts = topicStats.get(top.id);
-    ss.attempted++;
+    const ss = subtopicStats.get(sub.id);
     ts.attempted++;
-    ss.unique.add(a.questionId);
+    ss.attempted++;
     ts.unique.add(a.questionId);
+    ss.unique.add(a.questionId);
     if (a.isCorrect) {
-      ss.correct++;
       ts.correct++;
+      ss.correct++;
     }
     const dd = diffStats[a.question.difficulty];
-    dd.attempted++;
-    if (a.isCorrect) dd.correct++;
+    if (dd) {
+      dd.attempted++;
+      if (a.isCorrect) dd.correct++;
+    }
     const mk = monthKey(a.createdAt);
     if (!byMonth.has(mk))
       byMonth.set(mk, { unique: new Set(), correct: 0, attempted: 0 });
@@ -747,13 +732,10 @@ export const getProgressService = async (userId) => {
       ? 0
       : Number(((correctQuestions.size / uniqueSolved.size) * 100).toFixed(2));
 
-  // Last 6 calendar months (oldest → newest), zero-filled for chart continuity.
   const now = new Date();
   const monthlyTrend = [];
   for (let i = 5; i >= 0; i--) {
-    const d = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1),
-    );
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     const key = monthKey(d);
     const m = byMonth.get(key);
     const solved = m ? m.unique.size : 0;
@@ -761,66 +743,59 @@ export const getProgressService = async (userId) => {
       month: key,
       label: monthLabel(d),
       questionsSolved: solved,
-      accuracy:
-        solved === 0 ? 0 : Number(((m.correct / solved) * 100).toFixed(2)),
+      accuracy: solved === 0 ? 0 : Number(((m.correct / solved) * 100).toFixed(2)),
     });
   }
 
   const pct = (n, t) => (t === 0 ? 0 : Math.round((n / t) * 100));
 
-  const topics = [...curriculumResult.data.entries()].map(([id, t]) => {
-    const s = topicStats.get(id);
+  const totalQuestions = tree.reduce(
+    (sum, t) => sum + t.subtopics.reduce((s, sub) => s + (sub._count?.questions ?? 0), 0),
+    0,
+  );
+
+  const topics = tree.map((t) => {
+    const s = topicStats.get(t.id);
     const solved = s ? s.unique.size : 0;
     const correct = s ? s.correct : 0;
     const attempted = s ? s.attempted : 0;
+    const total = t.subtopics.reduce((sum, sub) => sum + (sub._count?.questions ?? 0), 0);
     return {
-      id,
-      name: t.name,
+      id: t.id,
+      name: t.title,
       solved,
-      total: t.total,
-      progress: pct(solved, t.total),
+      total,
+      progress: pct(solved, total),
       accuracy: attempted === 0 ? 0 : Math.round((correct / attempted) * 100),
     };
   });
 
-  const subtopics = [...curriculumResult.data.entries()].reduce((acc, t) => {
-    t.subtopics.forEach((s) => {
-      if (!acc[s.id]) {
-        acc[s.id] = {
-          topicId: t.id,
-          name: s.title,
-        };
-      }
-    });
-    return acc;
-  }, {});
+  const subtopics = tree.flatMap((t) =>
+    t.subtopics.map((sub) => {
+      const s = subtopicStats.get(sub.id);
+      const attempted = s ? s.attempted : 0;
+      const correct = s ? s.correct : 0;
+      const unique = s ? s.unique.size : 0;
+      const total = sub._count?.questions ?? 0;
+      return {
+        id: sub.id,
+        topicId: t.id,
+        name: sub.title,
+        attempted,
+        correct,
+        accuracy: attempted === 0 ? 0 : Math.round((correct / attempted) * 100),
+        solved: unique,
+        total,
+      };
+    }),
+  );
 
-  const eligibleSubtopics = Object.values(subtopics).filter((s) => {
-    const subAttempts = attempts.filter(
-      (a) => a.question.subtopic.id === s.id,
-    );
-    return eligible.includes(s.id); // This needs the eligible set - let me simplify
-    // Actually, let's compute eligibility from the attempts directly
-    const subAttemptCount = attempts.filter(
-      (a) => a.question.subtopic.id === s.id,
-    ).length;
-    return subAttemptCount >= 3;
-  });
-
-  const strengths = eligibleSubtopics
-    .sort((a, b) => {
-      const aAcc = b.attempted > 0 ? (b.correct / b.attempted) * 100 : 0;
-      const bAcc = a.attempted > 0 ? (a.correct / a.attempted) * 100 : 0;
-      return bAcc - aAcc;
-    })
+  const eligible = subtopics.filter((s) => s.attempted >= 3);
+  const strengths = [...eligible]
+    .sort((a, b) => b.accuracy - a.accuracy)
     .slice(0, 3);
-
-  const weaknesses = eligibleSubtopics
-    .sort((a, b) => {
-      const aAcc = b.attempted > 0 ? (b.correct / b.attempted) * 100 : 0;
-      const bAcc = a.attempted > 0 ? (a.correct / a.attempted) * 100 : 0;
-      return aAcc - bAcc;
-    })
+  const weaknesses = [...eligible]
+    .sort((a, b) => a.accuracy - b.accuracy)
     .slice(0, 3);
 
   let totalPracticeTimeMs = 0;
@@ -831,9 +806,7 @@ export const getProgressService = async (userId) => {
     }
   }
   const avgSessionDurationMs =
-    sessions.length === 0
-      ? 0
-      : Math.round(totalPracticeTimeMs / sessions.length);
+    sessions.length === 0 ? 0 : Math.round(totalPracticeTimeMs / sessions.length);
   const spanDays =
     sessions.length <= 1
       ? 7
@@ -842,24 +815,14 @@ export const getProgressService = async (userId) => {
             sessions[0].completedAt.getTime()) /
             86_400_000,
         );
-  const sessionsPerWeek = Number(
-    ((sessions.length / spanDays) * 7).toFixed(1),
-  );
+  const sessionsPerWeek = Number(((sessions.length / spanDays) * 7).toFixed(1));
 
-  // Cache the difficulty totals separately
-  const diffResult = await withCacheAside(
-    `cache:diff:totals`,
-    async () => ProfileRepository.countQuestionsByDifficulty(),
-    CACHE_TTL.CURRICULUM_TREE
-  );
-
-  const diffTotals = diffResult.data;
+  const diffTotals = await ProfileRepository.countQuestionsByDifficulty();
   const diffAccuracy = {};
   for (const [k, v] of Object.entries(diffStats)) {
     const key = k.toLowerCase();
     diffAccuracy[key] = {
-      accuracy:
-        v.attempted === 0 ? 0 : Math.round((v.correct / v.attempted) * 100),
+      accuracy: v.attempted === 0 ? 0 : Math.round((v.correct / v.attempted) * 100),
       attempted: v.attempted,
       total: diffTotals[k],
     };
@@ -867,23 +830,14 @@ export const getProgressService = async (userId) => {
 
   return {
     radial: {
-      questionsSolved: { solved: uniqueSolved.size, total: tree.reduce((sum, t) => sum + t.total, 0) },
+      questionsSolved: { solved: uniqueSolved.size, total: totalQuestions },
       accuracy,
       practiceSessions: { completed: sessions.length, total: await ProfileRepository.countAllSessions(userId) },
     },
     monthlyTrend,
     difficulty: { overall: accuracy, ...diffAccuracy },
     topics,
-    subtopics: Object.values(subtopics).map((s) => ({
-      id: s.id,
-      topicId: s.topicId,
-      name: s.name,
-      attempted: attempts.filter((a) => a.question.subtopic.id === s.id).length,
-      correct: attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length,
-      accuracy: attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length > 0
-        ? Math.round((attempts.filter((a) => a.question.subtopic.id === s.id && a.isCorrect).length / attempts.filter((a) => a.question.subtopic.id === s.id).length) * 100)
-        : 0,
-    })),
+    subtopics,
     strengths,
     weaknesses,
     time: {

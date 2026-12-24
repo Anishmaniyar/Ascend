@@ -88,6 +88,31 @@ export const findQuestions = async (options = {}) => {
   };
 };
 
+export const findQuestionDetailsById = async (questionId) => {
+  return await prisma.question.findUnique({
+    where: { id: questionId },
+    select: {
+      id: true,
+      title: true,
+      difficulty: true,
+      type: true,
+      solution: true,
+      companyName: true,
+      subtopicId: true,
+      subtopic: {
+        select: {
+          id: true,
+          title: true,
+          topic: { select: { id: true, title: true } },
+        },
+      },
+      options: { select: { id: true, text: true, isCorrect: true } },
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};
+
 export const findQuestionsBySubtopicId = async (subtopicId, options = {}) => {
   const {
     difficulty,
@@ -128,6 +153,7 @@ export const findQuestionsBySubtopicId = async (subtopicId, options = {}) => {
       type: true,
       companyName: true,
       createdAt: true,
+      options: { select: { id: true, text: true, isCorrect: true } },
     },
   });
 

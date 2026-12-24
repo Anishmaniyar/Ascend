@@ -140,8 +140,9 @@ export default function PracticeSessionResultPage({ searchParams }) {
     );
   }
 
+  const attempted = results.attempted ?? results.totalQuestion;
   const unanswered =
-    (session?.questions.length || results.totalQuestion) - results.totalQuestion;
+    (session?.questions.length || results.totalQuestion) - attempted;
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -215,6 +216,12 @@ export default function PracticeSessionResultPage({ searchParams }) {
             <ClockIcon className="h-4 w-4" />
             Time taken: <span className="font-polysans text-graphite">{formatDuration(results.timeTaken)}</span>
           </div>
+
+          {results.completedAt && (
+            <div className="mt-2 text-center text-13 text-slate">
+              Completed: {new Date(results.completedAt).toLocaleString()}
+            </div>
+          )
         </div>
 
         {/* Action buttons */}

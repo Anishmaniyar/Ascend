@@ -36,7 +36,7 @@ export const getQuestionDetails = asyncHandler(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "Question details fetched successfully",
-    data: response,
+    data: response?.data ?? response,
   });
 });
 

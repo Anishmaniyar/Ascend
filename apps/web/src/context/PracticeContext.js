@@ -24,6 +24,8 @@ export function PracticeProvider({
   sessionId,
   questions,
   meta, // { sheetName, topicName, subtopicName, difficulty, mode }
+  initialAnswers,
+  initialLocked,
   // Live hooks (optional — when omitted the provider is a pure local mock).
   // onAnswer(questionId, optionId): POST the attempt; 409 (already recorded)
   // is treated as success. onSubmit(): complete the session (must throw on
@@ -37,17 +39,21 @@ export function PracticeProvider({
   // ── Try restoring persisted state ────────────────────────────────────
   const persisted = typeof window !== "undefined" ? loadSessionState(sessionId) : null;
 
+  const mergedInitialAnswers = persisted?.answers ?? initialAnswers ?? {};
+  const mergedInitialLocked = {
+    ...Object.fromEntries(
+      Object.keys(mergedInitialAnswers).map((k) => [k, true]),
+    ),
+    ...(persisted?.locked ?? {}),
+    ...(initialLocked ?? {}),
+  };
+
   const [currentIndex, setCurrentIndex] = useState(persisted?.currentIndex ?? 0);
-  const [answers, setAnswers] = useState(persisted?.answers ?? {});
+  const [answers, setAnswers] = useState(mergedInitialAnswers);
   const [marks, setMarks] = useState(persisted?.marks ?? {}); // questionId → true
   // Locked = recorded server-side (backend allows one attempt per question).
   // Restored answers were posted when first selected, so they start locked.
-  const [locked, setLocked] = useState(() => ({
-    ...Object.fromEntries(
-      Object.keys(persisted?.answers ?? {}).map((k) => [k, true]),
-    ),
-    ...(persisted?.locked ?? {}),
-  }));
+  const [locked, setLocked] = useState(mergedInitialLocked);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(persisted?.elapsedSeconds ?? 0);
   const [mode, setMode] = useState(meta?.mode ?? "PRACTICE");
