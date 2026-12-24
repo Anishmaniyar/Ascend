@@ -5,7 +5,7 @@ import {
   PERMISSIONS,
   ROLE_PERMISSIONS,
   isKnownPermission,
-} from "../../apps/api/src/modules/authorization/authorization.constants.js";
+} from "../../../apps/api/src/modules/authorization/authorization.constants.js";
 
 describe("authorization permission catalog", () => {
   it("exports a non-empty permission map", () => {

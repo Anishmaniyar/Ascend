@@ -454,21 +454,25 @@ function ContestCard({ contest, busy, onToggle }) {
           <div />
         )}
 
-        {contest.status === "live" ? (
-          <p className="text-[13px] text-steel">
-            {contest.registered
-              ? "You're in — taking goes live with the contest engine."
-              : "Registration is closed while live."}
-          </p>
-        ) : contest.registered ? (
-          <Button variant="secondary" size="sm" onClick={onToggle}>
-            {busy ? "…" : "Registered — Cancel"}
-          </Button>
-        ) : (
-          <Button variant="primary" size="sm" onClick={onToggle}>
-            {busy ? "…" : "Register Now"}
-          </Button>
-        )}
+        <div className="flex items-center gap-3">
+          {contest.registered && contest.status === "live" && (
+            <a
+              href={`/contests/${contest.id}`}
+              className="text-[13px] font-medium text-ember hover:underline"
+            >
+              Take contest →
+            </a>
+          )}
+          {contest.registered ? (
+            <Button variant="secondary" size="sm" onClick={onToggle}>
+              {busy ? "…" : "Registered — Cancel"}
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" onClick={onToggle}>
+              {busy ? "…" : "Register Now"}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

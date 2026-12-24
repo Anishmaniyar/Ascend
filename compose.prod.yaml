@@ -1,0 +1,58 @@
+# Ascend production overlay.
+#
+# Use with the base stack:
+#   docker compose -f compose.yaml -f compose.prod.yaml --env-file docker/.env.prod up -d --build
+#
+# Differences from development:
+# - NODE_ENV is production for api and worker.
+# - JWT secrets, database URL and frontend origin are required (no empty defaults).
+# - Direct database/cache/observation ports are not published to the host.
+# - Only the web port is published. Put a reverse proxy or TLS terminator in front.
+# - Database driver defaults to Neon; set DB_DRIVER=pg for a self-hosted Postgres.
+name: ascend-prod
+
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+
+  api:
+    # Production applies committed migrations; never `db push`.
+    command: >
+      sh -c "
+      npx prisma migrate deploy --config ./src/config/prisma.config.js &&
+      node scripts/seed-authorization.js &&
+      exec node src/server.js
+      "
+    environment:
+      NODE_ENV: production
+      DB_DRIVER: ${DB_DRIVER:-neon}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      DIRECT_URL: ${DIRECT_URL:-}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required in production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required in production}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required in production}
+      CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN is required in production}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:?GOOGLE_CALLBACK_URL is required in production}
+    ports: !reset []
+
+  worker:
+    environment:
+      NODE_ENV: production
+      DB_DRIVER: ${DB_DRIVER:-neon}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required in production}
+      DIRECT_URL: ${DIRECT_URL:-}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required in production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required in production}
+
+  web:
+    environment:
+      NODE_ENV: production
+    ports: !override
+      - "${WEB_PORT:-3001}:3001"
+
+  prometheus:
+    ports: !reset []
+  grafana:
+    ports: !reset []

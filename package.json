@@ -14,7 +14,6 @@
     "test:api": "npm --prefix apps/api test",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --test \"tests/integration/**/*.test.js\"",
-    "test:load": "node --test \"tests/load/**/*.test.js\"",
     "test": "npm run test:unit && npm run test:integration",
     "db:push": "npm --prefix apps/api run db:push",
     "db:gen": "npm --prefix apps/api run db:gen",

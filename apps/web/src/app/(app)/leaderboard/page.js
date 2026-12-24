@@ -11,6 +11,15 @@ import {
   ZapIcon,
 } from "@/components/ui/icons";
 import { getLeaderboard } from "@/lib/api/leaderboard";
+import { getMe } from "@/lib/api/profile";
+
+const toInitials = (name = "") =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("") || "?";
 
 const LEADERBOARD_PAGE_SIZE = 10;
 
@@ -34,17 +43,23 @@ export default function LeaderboardPage() {
   const [timePeriod, setTimePeriod] = useState("weekly");
   const [activeFilter, setActiveFilter] = useState("score");
   const [page, setPage] = useState(1);
-  const [board, setBoard] = useState(null);
+  const [rows, setRows] = useState([]);
+  const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    getMe()
+      .then(setMe)
+      .catch(() => setMe(null));
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      setBoard(
-        await getLeaderboard({ period: timePeriod, sort: activeFilter }),
-      );
+      const data = await getLeaderboard({ period: timePeriod, sort: activeFilter });
+      setRows(Array.isArray(data) ? data : data?.entries || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,8 +71,19 @@ export default function LeaderboardPage() {
     load();
   }, [load]);
 
-  const entries = board?.entries || [];
-  const currentUserRank = board?.currentUserRank || null;
+  const entries = rows.map((r) => ({
+    rank: r.rank,
+    userId: r.userId,
+    name: r.name || "Learner",
+    initials: toInitials(r.name || "Learner"),
+    questionsSolved: r.solved ?? 0,
+    accuracy: r.accuracy ?? 0,
+    sessions: r.sessions ?? 0,
+    streak: r.streak ?? 0,
+    score: r.score ?? 0,
+    isCurrentUser: me?.id === r.userId,
+  }));
+  const currentUserRank = entries.find((e) => e.isCurrentUser) || null;
 
   // Pagination
   const totalPages = Math.ceil(entries.length / LEADERBOARD_PAGE_SIZE);
@@ -111,7 +137,7 @@ export default function LeaderboardPage() {
             </select>
             <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" />
           </div>
-          <p className="mt-2 text-13 text-slate">{board?.resetInfo || ""}</p>
+
         </div>
       </div>
 
@@ -321,6 +347,7 @@ export default function LeaderboardPage() {
               <div className="mt-6 flex items-center justify-center gap-2">
                 <button
                   type="button"
+                  aria-label="Previous page"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"
@@ -343,6 +370,7 @@ export default function LeaderboardPage() {
                 ))}
                 <button
                   type="button"
+                  aria-label="Next page"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"

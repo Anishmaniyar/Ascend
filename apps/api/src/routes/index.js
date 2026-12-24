@@ -14,7 +14,6 @@ import {
   contestAdminRouter,
 } from "../modules/contests/contest.routes.js";
 import adminRouter from "../modules/admin/admin.routes.js";
-import companyRouter from "../modules/company/company.routes.js";
 import companySheets from "../modules/companySheets/companySheets.routes.js";
 
 const router = express.Router();
@@ -36,7 +35,6 @@ router.use("/leaderboard", leaderboardRouter);
 router.use("/discussions", discussionRouter);
 router.use("/contests", contestRouter);
 router.use("/admin/contests", contestAdminRouter);
-router.use("/company", companyRouter);
 router.use("/admin", adminRouter);
 router.use("/admin/sheets", companySheets);
 

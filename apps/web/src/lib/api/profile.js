@@ -15,6 +15,11 @@ async function unwrap(res, what) {
   return body.data;
 }
 
+export const getMe = async () => {
+  const body = await unwrap(await apiFetch("/auth/me"), "Load user");
+  return body?.user ?? body;
+};
+
 export const getProfile = async () =>
   unwrap(await apiFetch("/profile"), "Load profile");
 

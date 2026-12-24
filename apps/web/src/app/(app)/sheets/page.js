@@ -541,6 +541,7 @@ export default function SheetsPage() {
               <div className="mt-6 flex items-center justify-center gap-2">
                 <button
                   type="button"
+                  aria-label="Previous page"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"
@@ -565,6 +566,7 @@ export default function SheetsPage() {
                 )}
                 <button
                   type="button"
+                  aria-label="Next page"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"

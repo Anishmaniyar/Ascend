@@ -85,6 +85,9 @@ export default function DiscussionsPage() {
               <input
                 id="discussion-title"
                 type="text"
+                required
+                minLength={5}
+                maxLength={255}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="What do you want to discuss?"
@@ -97,6 +100,9 @@ export default function DiscussionsPage() {
               </label>
               <textarea
                 id="discussion-content"
+                required
+                minLength={10}
+                maxLength={5000}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Share context, what you tried, where you're stuck…"

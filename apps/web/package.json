@@ -6,6 +6,7 @@
     "dev": "next dev -p 3001",
     "predev": "rimraf .next",
     "build": "next build",
+    "lint": "eslint src",
     "prebuild": "rimraf .next",
     "start": "next start -p 3001"
   },
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
+    "eslint": "^9.39.5",
     "postcss": "^8.5.0",
     "rimraf": "^6.1.3",
     "tailwindcss": "^4.1.0"

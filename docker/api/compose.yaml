@@ -16,6 +16,9 @@ services:
       PORT: 5000
       # Local Docker Postgres uses the `pg` driver adapter; production keeps Neon.
       DB_DRIVER: pg
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      QUEUES_ENABLED: ${QUEUES_ENABLED:-true}
       DATABASE_URL: postgresql://${POSTGRES_USER:-ascend}:${POSTGRES_PASSWORD:-ascend}@postgres:5432/${POSTGRES_DB:-ascend}?schema=public
       DIRECT_URL: postgresql://${POSTGRES_USER:-ascend}:${POSTGRES_PASSWORD:-ascend}@postgres:5432/${POSTGRES_DB:-ascend}?schema=public
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
@@ -28,10 +31,11 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3001}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
-    # Sync the schema, seed RBAC/badges, then start. Keep in sync with apps/api package scripts.
+    # Development: sync the disposable local schema, seed RBAC/badges, then start.
+    # Production uses `prisma migrate deploy` (see compose.prod.yaml).
     command: >
       sh -c "
-      npx prisma db push --config ./src/config/prisma.config.js &&
+      npx prisma db push --accept-data-loss --config ./src/config/prisma.config.js &&
       node scripts/seed-authorization.js &&
       exec node src/server.js
       "

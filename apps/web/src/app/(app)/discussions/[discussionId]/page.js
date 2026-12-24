@@ -122,8 +122,13 @@ export default function DiscussionDetailPage({ params }) {
         <Button
           variant="ghost"
           onClick={async () => {
-            await deleteDiscussion(discussionId);
-            window.location.href = "/discussions";
+            if (!window.confirm("Delete this discussion and all its comments?")) return;
+            try {
+              await deleteDiscussion(discussionId);
+              window.location.href = "/discussions";
+            } catch (err) {
+              setError(err.message);
+            }
           }}
         >
           Delete
@@ -135,6 +140,7 @@ export default function DiscussionDetailPage({ params }) {
         <form onSubmit={handleComment} className="mt-4 flex gap-3">
           <input
             type="text"
+            aria-label="Write a comment"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Add a comment…"
@@ -172,6 +178,7 @@ export default function DiscussionDetailPage({ params }) {
                 <form onSubmit={handleReply} className="mt-3 flex gap-3">
                   <input
                     type="text"
+                    aria-label="Write a reply"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Write a reply…"

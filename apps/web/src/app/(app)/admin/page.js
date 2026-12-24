@@ -217,6 +217,9 @@ export default function AdminPage() {
           </form>
 
           <div className="overflow-hidden rounded-2xl border border-mist bg-canvas">
+            {topics.length === 0 && (
+              <p className="px-5 py-6 text-13 text-slate">No topics yet.</p>
+            )}
             {topics.map((t) => (
               <div
                 key={t.id}
@@ -296,6 +299,9 @@ export default function AdminPage() {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-mist bg-canvas">
+            {subtopics.length === 0 && (
+              <p className="px-5 py-6 text-13 text-slate">No subtopics for this topic yet.</p>
+            )}
             {subtopics.map((s) => (
               <div
                 key={s.id}
@@ -433,7 +439,9 @@ export default function AdminPage() {
               disabled={busy}
               onClick={() => {
                 const id = document.getElementById("del-q").value.trim();
-                if (id) run(() => deleteQuestion(id));
+                if (!id) return;
+                if (!window.confirm("Delete this question and its options?")) return;
+                run(() => deleteQuestion(id));
               }}
             >
               Delete

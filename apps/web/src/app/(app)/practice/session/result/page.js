@@ -221,7 +221,7 @@ export default function PracticeSessionResultPage({ searchParams }) {
             <div className="mt-2 text-center text-13 text-slate">
               Completed: {new Date(results.completedAt).toLocaleString()}
             </div>
-          )
+          )}
         </div>
 
         {/* Action buttons */}
