@@ -40,4 +40,18 @@ router.get(
   QueueService.getFailedJobs,
 );
 
+router.get(
+  "/health",
+  authenticate,
+  requirePermission("contests:admin"),
+  QueueService.getQueueHealth,
+);
+
+router.post(
+  "/retry-failed",
+  authenticate,
+  requirePermission("contests:admin"),
+  QueueService.retryFailed,
+);
+
 export default router;

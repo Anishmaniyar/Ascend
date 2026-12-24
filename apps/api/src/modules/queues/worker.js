@@ -1,232 +1,112 @@
-import BullMQ from "bullmq";
-import { Queue } from "bullmq";
-import { badgeQueue, emailQueue, notificationQueue } from "./index.js";
-import { JOB_TYPES, QUEUE_NAMES } from "./jobs.js";
+import { Worker, UnrecoverableError } from "bullmq";
+import { getRedisConnection, isQueuesEnabled } from "./connection.js";
+import { JOB_TYPES, QUEUE_NAMES } from "./queue.constants.js";
+import {
+  validateBadgePayload,
+  validateEmailPayload,
+  validateNotificationPayload,
+} from "./job-payloads.js";
 import { evaluateAchievements } from "../badges/badge.service.js";
+import { processOutboxBatch } from "./outbox.service.js";
 import { logger } from "../../shared/logger/logger.js";
-import prisma from "../../db.js";
 
-const MAX_ATTEMPTS = 3;
+const OUTBOX_POLL_MS = Number(process.env.OUTBOX_POLL_MS) || 5000;
+let outboxTimer = null;
 
-const workers = {};
-
-const createWorker = (queueName) => {
-  const workerQueue = new Queue(`${queueName}-worker`, {
-    connection: {
-      host: process.env.REDIS_HOST || "localhost",
-      port: 6379,
-    },
-    concurrency: 4,
-    autorun: false,
-  });
-
-  workerQueue.on("failed", (job, error) => {
-    logger.error(
-      { jobId: job.id, errorMessage: error.message },
-      `Worker failed for queue ${queueName}: ${job.id}`,
-    );
-  });
-
-  return workerQueue;
+// Invalid payloads and unconfigured transports should not retry.
+const validateOrFail = (validator, data) => {
+  try {
+    return validator(data);
+  } catch (err) {
+    throw new UnrecoverableError(err.message);
+  }
 };
 
-const badgeWorker = createWorker(QUEUE_NAMES.BADGE);
-const emailWorker = createWorker(QUEUE_NAMES.EMAIL);
-const notificationWorker = createWorker(QUEUE_NAMES.NOTIFICATION);
+const processors = {
+  [QUEUE_NAMES.BADGE]: async (job) => {
+    const { userId } = validateOrFail(validateBadgePayload, job.data);
+    // Idempotent: evaluateAchievements relies on unique (userId, badgeId) and
+    // treats duplicate inserts as already earned.
+    const earned = await evaluateAchievements(userId);
+    logger.info({ jobId: job.id, userId, earned }, "Badge evaluation job done");
+    return { earned };
+  },
+  [QUEUE_NAMES.EMAIL]: async (job) => {
+    validateOrFail(validateEmailPayload, job.data);
+    // No email provider is configured yet. Fail permanently so the job is
+    // visible instead of pretending the message was sent.
+    throw new UnrecoverableError("Email transport is not configured");
+  },
+  [QUEUE_NAMES.NOTIFICATION]: async (job) => {
+    validateOrFail(validateNotificationPayload, job.data);
+    throw new UnrecoverableError("Notification delivery is not configured");
+  },
+};
 
-workers[QUEUE_NAMES.BADGE] = badgeWorker;
-workers[QUEUE_NAMES.EMAIL] = emailWorker;
-workers[QUEUE_NAMES.NOTIFICATION] = notificationWorker;
+const workers = new Map();
 
-badgeWorker.on("failed", (job, error) => {
-  logger.error(
-    { jobId: job.id, errorMessage: error.message },
-    `Badge worker failed: ${job.id}`,
-  );
-});
+export const startWorkers = async () => {
+  if (!isQueuesEnabled()) {
+    logger.info("Background queues are disabled (QUEUES_ENABLED != true)");
+    return [];
+  }
 
-emailWorker.on("failed", (job, error) => {
-  logger.error(
-    { jobId: job.id, errorMessage: error.message },
-    `Email worker failed: ${job.id}`,
-  );
-});
-
-notificationWorker.on("failed", (job, error) => {
-  logger.error(
-    { jobId: job.id, errorMessage: error.message },
-    `Notification worker failed: ${job.id}`,
-  );
-});
-
-const processWithRetry = async (job, processFn, attempt = 1) => {
-  try {
-    await processFn(job, attempt);
-    return { success: true };
-  } catch (error) {
-    if (attempt >= MAX_ATTEMPTS) {
-      throw error;
+  const started = [];
+  for (const [name, processor] of Object.entries(processors)) {
+    if (workers.has(name)) {
+      started.push(workers.get(name));
+      continue;
     }
-
-    const baseDelay = 1000 * Math.pow(2, attempt - 1);
-    const jitter = Math.random() * 1000;
-    const delay = baseDelay + jitter;
-
-    logger.warn(
-      {
-        jobId: job.id,
-        attempt,
-        errorMessage: error.message,
-        delay,
-      },
-      `Job retrying after delay ${delay}ms`,
-    );
-
-    await new Promise((resolve) => setTimeout(resolve, delay));
-
-    return processWithRetry(job, processFn, attempt + 1);
-  }
-};
-
-const handlePermanentlyFailedJob = async (job, error) => {
-  try {
-    await job.moveToFailed();
-
-    await prisma.jobFailure.create({
-      data: {
-        jobId: job.id,
-        queue: job.opts.name,
-        payload: job.data,
-        errorMessage: error.message,
-        failedAt: new Date(),
-        retryCount: job.attemptsMade || 0,
-      },
+    const worker = new Worker(name, processor, {
+      connection: getRedisConnection(),
+      concurrency: 4,
     });
-
-    logger.warn(
-      {
-        jobId: job.id,
-        queue: job.opts.name,
-        retryCount: job.attemptsMade || 0,
-        errorMessage: error.message,
-      },
-      `Job permanently failed and moved to failed queue: ${job.id}`,
-    );
-  } catch (dbError) {
-    logger.error(
-      {
-        jobId: job.id,
-        errorMessage: dbError.message,
-      },
-      `Failed to record permanently failed job: ${job.id}`,
-    );
-  }
-};
-
-const enqueueJobWithDeduplication = async (queue, jobType, data, jobIdPrefix) => {
-  const existingJob = await queue.get(jobIdPrefix);
-
-  if (existingJob && ["completed", "failed", "delayed"].includes(existingJob.status)) {
-    logger.info(
-      { jobId: existingJob.id, queue: queue.name },
-      `Job already exists in ${existingJob.status} state, skipping enqueue`,
-    );
-    return existingJob;
-  }
-
-  const jobId = `${jobIdPrefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-  return await queue.add(jobType, data, { jobId });
-};
-
-badgeWorker.process(async (job) => {
-  const { userId } = job.data;
-
-  try {
-    await processWithRetry(job, async (job, attempt) => {
-      const earned = await evaluateAchievements(userId);
-
-      if (earned.length === 0) {
-        logger.info(
-          { jobId: job.id, userId, attempt },
-          `No badges earned for user ${userId} (attempt ${attempt})`,
-        );
-      } else {
-        logger.info(
-          { jobId: job.id, userId, earned, attempt },
-          `Badges earned for user ${userId}: ${earned.join(", ")}`,
-        );
-      }
-    });
-
-    if (job.exitStatus !== "success") {
-      await handlePermanentlyFailedJob(job, new Error("Badge evaluation failed after max attempts"));
-    }
-  } catch (error) {
-    logger.error(
-      { jobId: job.id, userId, errorMessage: error.message },
-      `Badge evaluation job failed: ${job.id}`,
-    );
-    throw error;
-  }
-});
-
-emailWorker.process(async (job) => {
-  const { to, subject, template, context } = job.data;
-
-  try {
-    await processWithRetry(job, async (job, attempt) => {
-      if (!to || to.trim() === "") {
-        throw new Error("Invalid recipient email address");
-      }
-
-      logger.info(
-        { jobId: job.id, attempt, to, template },
-        `Sending email (attempt ${attempt})`,
+    worker.on("failed", (job, error) => {
+      const permanent = error?.name === "UnrecoverableError";
+      logger[permanent ? "error" : "warn"](
+        {
+          queue: name,
+          jobId: job?.id,
+          jobName: job?.name,
+          attemptsMade: job?.attemptsMade,
+          permanent,
+          errorMessage: error.message,
+        },
+        permanent ? "Background job failed permanently" : "Background job attempt failed",
       );
     });
-
-    if (job.exitStatus !== "success") {
-      await handlePermanentlyFailedJob(job, new Error("Email sending failed after max attempts"));
-    }
-  } catch (error) {
-    logger.error(
-      { jobId: job.id, errorMessage: error.message },
-      `Email job failed: ${job.id}`,
-    );
-    throw error;
-  }
-});
-
-notificationWorker.process(async (job) => {
-  const { userId, type, data } = job.data;
-
-  try {
-    await processWithRetry(job, async (job, attempt) => {
-      if (!userId) {
-        throw new Error("Invalid user ID for notification");
-      }
-
-      logger.info(
-        { jobId: job.id, userId, type, attempt },
-        `Sending notification (attempt ${attempt})`,
-      );
+    worker.on("error", (error) => {
+      logger.warn({ queue: name, errorMessage: error.message }, "Worker error");
     });
-
-    if (job.exitStatus !== "success") {
-      await handlePermanentlyFailedJob(job, new Error("Notification sending failed after max attempts"));
-    }
-  } catch (error) {
-    logger.error(
-      { jobId: job.id, errorMessage: error.message },
-      `Notification job failed: ${job.id}`,
-    );
-    throw error;
+    workers.set(name, worker);
+    started.push(worker);
   }
-});
+  // Poll the transactional outbox for pending events. Overlapping ticks are
+  // harmless because claiming is conditional per row.
+  if (!outboxTimer) {
+    outboxTimer = setInterval(() => {
+      processOutboxBatch(20).catch((err) =>
+        logger.warn({ error: err?.message }, "Outbox poll failed"),
+      );
+    }, OUTBOX_POLL_MS);
+    if (typeof outboxTimer.unref === "function") outboxTimer.unref();
+  }
 
-// Do NOT auto-run workers at module load — they are started explicitly
-// via worker.run() when the worker process is launched, not when the module
-// is imported. This prevents tests and other imports from triggering Redis connections.
+  logger.info({ queues: [...workers.keys()] }, "Background workers started");
+  return started;
+};
 
-export { badgeWorker, emailWorker, notificationWorker };
+export const stopWorkers = async () => {
+  if (outboxTimer) {
+    clearInterval(outboxTimer);
+    outboxTimer = null;
+  }
+  const all = [...workers.values()];
+  workers.clear();
+  // worker.close() waits for active jobs to finish before returning.
+  await Promise.all(all.map((w) => w.close().catch(() => {})));
+};
+
+export const getWorkers = () => workers;
+
+export { JOB_TYPES, QUEUE_NAMES };

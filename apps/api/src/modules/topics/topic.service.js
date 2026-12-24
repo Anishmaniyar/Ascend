@@ -1,9 +1,20 @@
 import AppError from "../../utils/AppError.js";
 import * as topicRepository from "./topic.repository.js";
+import {
+  withCacheAside,
+  invalidateCachePattern,
+  CACHE_KEYS,
+  CACHE_TTL,
+  CACHE_PATTERNS,
+} from "../../cache/redis.client.js";
 
 export const getAllTopics = async (userId) => {
-  const topics = await topicRepository.findAllTopics();
-  return topics;
+  const { data } = await withCacheAside(
+    CACHE_KEYS.CURRICULUM_TREE,
+    () => topicRepository.findAllTopics(),
+    CACHE_TTL.CURRICULUM_TREE,
+  );
+  return data;
 };
 
 export const getAllSheets = async (userId) => {
@@ -64,9 +75,13 @@ export const getSheetQuestions = async (sheetId, userId) => {
 };
 
 export const getSubTopicById = async (topicId, userId) => {
-  const subtopics = await topicRepository.findSubtopicById(topicId);
+  const { data } = await withCacheAside(
+    CACHE_KEYS.SUBTOPICS_BY_TOPIC(topicId),
+    () => topicRepository.findSubtopicById(topicId),
+    CACHE_TTL.CURRICULUM_TREE,
+  );
 
-  return subtopics.map((subtopic) => ({
+  return data.map((subtopic) => ({
     id: subtopic.id,
     title: subtopic.title,
     description: subtopic.description,
@@ -75,7 +90,6 @@ export const getSubTopicById = async (topicId, userId) => {
   }));
 };
 
-export const invalidateTopicCache = async (userId) => {
-  // No-op after removing cache-aside; kept for controller compatibility.
-  return;
+export const invalidateTopicCache = async () => {
+  await invalidateCachePattern(CACHE_PATTERNS.CURRICULUM);
 };

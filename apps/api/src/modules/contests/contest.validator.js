@@ -68,3 +68,11 @@ export const updateContestValidation = z.object({
 export const contestIdParamValidation = z.object({
   params: idParam,
 });
+
+export const contestAttemptValidation = z.object({
+  params: idParam,
+  body: z.object({
+    questionId: z.uuid({ error: "Invalid question ID" }),
+    selectedOptionId: z.uuid({ error: "Invalid option ID" }),
+  }),
+});

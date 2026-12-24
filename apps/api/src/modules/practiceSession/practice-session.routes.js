@@ -5,6 +5,7 @@ import { authenticate } from "../../middleware/authenticate.middleware.js";
 import { requirePermission } from "../../middleware/requirePermission.middleware.js";
 import { requirePracticeSessionOwnership } from "../../middleware/practiceOwnership.middleware.js";
 import validate from "../../middleware/validate.middleware.js";
+import { rateLimit, RATE_LIMIT_POLICIES } from "../../middleware/rateLimit.middleware.js";
 
 const router = Router();
 
@@ -30,6 +31,7 @@ router.post(
   authenticate,
   requirePermission("attempts:create"),
   requirePracticeSessionOwnership,
+  rateLimit(RATE_LIMIT_POLICIES.ANSWER_SUBMIT),
   validate(PracticeValidator.validateSubmitAttempt),
   PracticeController.submitAnswer,
 );
@@ -48,6 +50,7 @@ router.patch(
   authenticate,
   requirePermission("practice:complete"),
   requirePracticeSessionOwnership,
+  rateLimit(RATE_LIMIT_POLICIES.TEST_COMPLETE),
   validate(PracticeValidator.validateSessionIdParam),
   PracticeController.completePracticeSession,
 );

@@ -1,5 +1,6 @@
 import AppError from "../../utils/AppError.js";
 import * as SheetRepository from "./companySheets.repository.js";
+import { invalidateCachePattern, CACHE_PATTERNS } from "../../cache/redis.client.js";
 
 export const createSheetService = async (data) => {
   const {
@@ -27,7 +28,7 @@ export const createSheetService = async (data) => {
     throw new AppError("One or more questions do not exist.", 404);
   }
 
-  return await SheetRepository.createSheet(
+  const created = await SheetRepository.createSheet(
     {
       title,
       description,
@@ -37,6 +38,8 @@ export const createSheetService = async (data) => {
     },
     uniqueQuestionIds,
   );
+  await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
+  return created;
 };
 
 export const updateSheetService = async (sheetId, data) => {
@@ -63,7 +66,9 @@ export const updateSheetService = async (sheetId, data) => {
     data.questionIds = uniqueQuestionIds;
   }
 
-  return await SheetRepository.updateSheet(sheetId, data);
+  const updated = await SheetRepository.updateSheet(sheetId, data);
+  await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
+  return updated;
 };
 
 export const deleteSheetService = async (sheetId) => {
@@ -74,6 +79,6 @@ export const deleteSheetService = async (sheetId) => {
   }
 
   const deletedSheet = await SheetRepository.deleteSheet(sheetId);
-
+  await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
   return deletedSheet;
 };

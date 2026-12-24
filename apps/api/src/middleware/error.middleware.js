@@ -13,7 +13,17 @@ const PRISMA_ERROR_MAP = {
 };
 
 export const errorHandler = (err, req, res, next) => {
-  let { statusCode, message } = err;
+  let statusCode = err?.statusCode || err?.status;
+  let message = err?.message;
+
+  // Malformed JSON / oversized bodies from body-parser carry `status` + `type`.
+  if (err?.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "Malformed JSON request body";
+  } else if (err?.type === "entity.too.large") {
+    statusCode = 413;
+    message = "Request body is too large";
+  }
 
   if (err?.name === "PrismaClientKnownRequestError" && PRISMA_ERROR_MAP[err.code]) {
     const mapped = PRISMA_ERROR_MAP[err.code];

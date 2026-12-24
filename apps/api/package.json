@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "worker": "node src/worker.js",
     "db:push": "npx prisma db push --config ./src/config/prisma.config.js",
     "db:gen": "npx prisma generate --config ./src/config/prisma.config.js",
     "db:seed": "node scripts/seed-authorization.js",

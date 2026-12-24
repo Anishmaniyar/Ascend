@@ -169,7 +169,7 @@ export const completeContest = asyncHandler(async (req, res, next) => {
 export const getUserContestAttempts = asyncHandler(async (req, res, next) => {
   const response = await ContestService.getUserContestAttemptsService(
     req.user.id,
-    req.params.contestId ? req.params.contestId : null,
+    req.params.id ? req.params.id : null,
   );
 
   return res.status(200).json({

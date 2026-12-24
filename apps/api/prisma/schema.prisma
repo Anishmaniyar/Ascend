@@ -76,6 +76,10 @@ model User {
   longestStreak Int?      @map("longest_streak")
   lastSolvedDate DateTime? @map("last_solved_date")
 
+  xp              Int       @default(0)
+  totalXpEarned   Int       @default(0) @map("total_xp_earned")
+  xpLastAwardedAt DateTime? @map("xp_last_awarded_at")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -90,6 +94,8 @@ model User {
   contestRegistrations ContestRegistration[]
   contestAttempts     ContestAttempt[]
   contestResults      ContestResult[]
+  xpLedger            XPLedger[]
+  testHistory         TestHistory[]
   discussions      Discussion[]
   comments         Comment[]
   replies          Reply[]
@@ -201,7 +207,7 @@ model UserBadge {
 
 model Topic {
   id          String @id @default(uuid())
-  title       String @db.VarChar(255)
+  title       String @unique @db.VarChar(255)
   description String @db.Text
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -226,6 +232,7 @@ model Subtopic {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@unique([topicId, title])
   @@index([topicId])
   @@map("subtopics")
 }
@@ -337,6 +344,7 @@ model PracticeSession {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([userId])
+  @@index([userId, mode, completed])
   @@index([subtopicId])
   @@index([sheetId])
   @@map("practice_sessions")
@@ -382,6 +390,7 @@ model Discussion {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([userId])
+  @@index([createdAt])
   @@map("discussions")
 }
 
@@ -547,4 +556,97 @@ model ContestResult {
   @@unique([contestId, userId])
   @@index([contestId])
   @@map("contest_results")
+}
+// ---- XP ledger (source of truth for XP awards; unique key enforces idempotency)
+model XPLedger {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  delta      Int
+  reason     String @db.VarChar(50)
+  source     String @db.VarChar(50)
+  sessionId  String? @map("session_id")
+  questionId String? @map("question_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, reason, source, sessionId, questionId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("x_p_ledger")
+}
+
+// ---- Test history (per completed TEST session result snapshot)
+model TestHistory {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  sessionId String @unique @map("session_id")
+
+  score          Int
+  totalQuestions Int @map("total_questions")
+  correctAnswers Int @map("correct_answers")
+  wrongAnswers   Int @map("wrong_answers")
+  accuracy       Float
+  timeTaken      Int @map("time_taken")
+
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  @@index([userId])
+  @@map("test_history")
+}
+
+// ---- Audit log for sensitive/admin content changes
+model AuditLog {
+  id String @id @default(uuid())
+
+  entityType      String  @db.VarChar(50) @map("entity_type")
+  entityId        String  @map("entity_id")
+  action          String  @db.VarChar(50)
+  previousVersion String? @db.Text @map("previous_version")
+  newVersion      String? @db.Text @map("new_version")
+  changedById     String? @map("changed_by_id")
+  changesSummary  String? @db.Text @map("changes_summary")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ---- Leaderboard snapshots for periodic recording
+model LeaderboardSnapshot {
+  id String @id @default(uuid())
+
+  period      String @db.VarChar(20)
+  snapshotKey String @db.VarChar(100) @map("snapshot_key")
+  scoreDelta  Float  @default(0) @map("score_delta")
+  userCount   Int    @default(0) @map("user_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([period, createdAt])
+  @@map("leaderboard_snapshots")
+}
+
+// ---- Transactional outbox for reliable async side effects
+model OutboxEvent {
+  id          String   @id @default(uuid())
+  eventType   String   @db.VarChar(100) @map("event_type")
+  payload     Json
+  status      String   @default("PENDING") @db.VarChar(20)
+  attempts    Int      @default(0)
+  availableAt DateTime @default(now()) @map("available_at")
+  lastError   String?  @db.Text @map("last_error")
+  createdAt   DateTime @default(now()) @map("created_at")
+  processedAt DateTime? @map("processed_at")
+
+  @@index([status, availableAt])
+  @@index([eventType])
+  @@map("outbox_events")
 }

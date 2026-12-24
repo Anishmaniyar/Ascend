@@ -1,28 +1,29 @@
 import prisma from "../../db.js";
 
 export const findDiscussions = async ({ page = 1, limit = 20, sort = "newest" } = {}) => {
+  const select = {
+    id: true,
+    title: true,
+    content: true,
+    tag: true,
+    createdAt: true,
+    user: {
+      select: {
+        name: true,
+        profile: { select: { displayName: true } },
+      },
+    },
+    _count: { select: { comments: true, likes: true } },
+  };
   const orderBy =
     sort === "oldest"
       ? { createdAt: "asc" }
       : sort === "mostLiked"
-        ? undefined
+        ? { likes: { _count: "desc" } }
         : { createdAt: "desc" };
   const rows = await prisma.discussion.findMany({
-    select: {
-      id: true,
-      title: true,
-      content: true,
-      tag: true,
-      createdAt: true,
-      user: {
-        select: {
-          name: true,
-          profile: { select: { displayName: true } },
-        },
-      },
-      _count: { select: { comments: true, likes: true } },
-    },
-    orderBy: orderBy || { createdAt: "desc" },
+    select,
+    orderBy,
     skip: (page - 1) * limit,
     take: limit,
   });

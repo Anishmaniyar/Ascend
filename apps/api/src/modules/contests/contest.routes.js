@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate.middleware.js";
 import { requirePermission } from "../../middleware/requirePermission.middleware.js";
 import validate from "../../middleware/validate.middleware.js";
+import { rateLimit, RATE_LIMIT_POLICIES } from "../../middleware/rateLimit.middleware.js";
 import * as ContestValidator from "./contest.validator.js";
 import * as ContestController from "./contest.controller.js";
 import analyticsRouter from "./contest-analytics.routes.js";
@@ -28,6 +29,7 @@ contestRouter.post(
   "/:id/register",
   authenticate,
   requirePermission("contests:register"),
+  rateLimit(RATE_LIMIT_POLICIES.CONTEST_REGISTER),
   validate(ContestValidator.contestIdParamValidation),
   ContestController.register,
 );
@@ -44,7 +46,8 @@ contestRouter.post(
   "/:id/attempts",
   authenticate,
   requirePermission("contests:register"),
-  validate(ContestValidator.contestIdParamValidation),
+  rateLimit(RATE_LIMIT_POLICIES.CONTEST_ATTEMPT),
+  validate(ContestValidator.contestAttemptValidation),
   ContestController.submitAttempt,
 );
 

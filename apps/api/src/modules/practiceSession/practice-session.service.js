@@ -403,7 +403,7 @@ export const completePracticeSessionService = async (userId, sessionId) => {
       userId: practiceSession.userId,
       sessionId: practiceSession.id,
       score: correctAnswers,
-      totalQuestions,
+      totalQuestions: sessionTotalQuestions,
       correctAnswers,
       wrongAnswers,
       accuracy,

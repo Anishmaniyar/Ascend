@@ -1,9 +1,32 @@
-import AppError from "../../utils/AppError.js";
 import * as questionRepository from "./question.repository.js";
-import { withCacheAside, CACHE_KEYS, CACHE_TTL, getRedisClient } from "../../cache/redis.client.js";
-import { logger } from "../../shared/logger/logger.js";
+import {
+  withCacheAside,
+  invalidateCachePattern,
+  CACHE_KEYS,
+  CACHE_TTL,
+  CACHE_PATTERNS,
+} from "../../cache/redis.client.js";
 
-// Cache-aside for questions by subtopic ID with pagination
+const sanitizeList = (rows = []) =>
+  rows.map((q) => ({
+    id: q.id,
+    title: q.title,
+    difficulty: q.difficulty,
+    type: q.type,
+    companyName: q.companyName,
+    options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
+  }));
+
+const sanitizeDetail = (question) => {
+  if (!question) return null;
+  const { solution, ...rest } = question;
+  return {
+    ...rest,
+    options: (question.options || []).map((o) => ({ id: o.id, text: o.text })),
+  };
+};
+
+// Cache-aside for questions by subtopic ID with pagination.
 export const getQuestions = async (subtopicId, options = {}) => {
   const {
     difficulty,
@@ -11,151 +34,66 @@ export const getQuestions = async (subtopicId, options = {}) => {
     search,
     limit = 1000,
     cursor,
+    sortBy,
+    sortOrder,
   } = options;
 
-  const cacheKey = CACHE_KEYS.QUESTIONS_BY_SUBTOPIC(subtopicId, { difficulty, companyName, search, cursor });
+  const cacheKey = CACHE_KEYS.QUESTIONS_BY_SUBTOPIC(subtopicId, {
+    difficulty,
+    companyName,
+    search,
+    cursor,
+    limit,
+    sortBy,
+    sortOrder,
+  });
 
-  const redis = await getRedisClient();
-
-  try {
-    // Check cache first
-    const cached = await redis.get(cacheKey);
-
-    if (cached !== null) {
-      const questions = JSON.parse(cached);
-      const sanitized = (Array.isArray(questions) ? questions : []).map((q) => ({
-        ...q,
-        options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
-      }));
+  const { data } = await withCacheAside(
+    cacheKey,
+    async () => {
+      const { data: rows, hasMore, nextCursor } =
+        await questionRepository.findQuestionsBySubtopicId(subtopicId, {
+          difficulty,
+          companyName,
+          search,
+          limit,
+          cursor,
+        });
       return {
-        data: sanitized,
-        fromCache: true,
-        hit: true,
+        questions: sanitizeList(rows),
+        hasMore: hasMore ?? false,
+        nextCursor: nextCursor ?? null,
       };
-    }
+    },
+    CACHE_TTL.QUESTIONS_BY_SUBTOPIC,
+  );
 
-    // Cache miss - execute fetch function
-    const { data, hasMore, nextCursor } = await questionRepository.findQuestionsBySubtopicId(
-      subtopicId,
-      { difficulty, companyName, search, limit, cursor }
-    );
-
-    // Store in cache (exclude options to save space, they can be fetched separately)
-    const questionsData = data.map((q) => ({
-      id: q.id,
-      title: q.title,
-      difficulty: q.difficulty,
-      type: q.type,
-      companyName: q.companyName,
-      options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
-    }));
-
-    await redis.set(cacheKey, JSON.stringify(questionsData), "EX", CACHE_TTL.QUESTIONS_BY_SUBTOPIC);
-
-    return {
-      data: questionsData,
-      fromCache: false,
-      hit: false,
-      hasMore,
-      nextCursor,
-    };
-  } catch (error) {
-    logger.warn({ error: error.message, cacheKey }, "Redis error in questions cache-aside, falling back to DB");
-    const { data, hasMore, nextCursor } = await questionRepository.findQuestionsBySubtopicId(
-      subtopicId,
-      { difficulty, companyName, search, limit, cursor }
-    );
-
-    const questionsData = data.map((q) => ({
-      id: q.id,
-      title: q.title,
-      difficulty: q.difficulty,
-      type: q.type,
-      companyName: q.companyName,
-      options: (q.options || []).map((o) => ({ id: o.id, text: o.text })),
-    }));
-
-    return {
-      data: questionsData,
-      fromCache: false,
-      hit: false,
-      redisError: true,
-      hasMore,
-      nextCursor,
-    };
-  }
+  return {
+    data: data.questions,
+    hasMore: data.hasMore,
+    nextCursor: data.nextCursor,
+    fromCache: false,
+  };
 };
 
-// Cache-aside for question details
+// Cache-aside for question details (never exposes the solution).
 export const getQuestionDetails = async (questionId) => {
-  const cacheKey = `cache:question:detail:${questionId}`;
+  const cacheKey = CACHE_KEYS.QUESTION_DETAIL(questionId);
 
-  const redis = await getRedisClient();
+  const { data } = await withCacheAside(
+    cacheKey,
+    async () => sanitizeDetail(await questionRepository.findQuestionDetailsById(questionId)),
+    CACHE_TTL.QUESTION_DETAIL,
+  );
 
-  try {
-    // Check cache first
-    const cached = await redis.get(cacheKey);
-
-    if (cached !== null) {
-      const question = JSON.parse(cached);
-      const sanitized = question
-        ? { ...question, options: (question.options || []).map((o) => ({ id: o.id, text: o.text })) }
-        : question;
-      if (sanitized) delete sanitized.solution;
-      return {
-        data: sanitized,
-        fromCache: true,
-        hit: true,
-      };
-    }
-
-    // Cache miss - execute fetch function
-    const question = await questionRepository.findQuestionDetailsById(questionId);
-
-    if (!question) {
-      return null;
-    }
-
-    const sanitized = {
-      ...question,
-      solution: undefined,
-      options: (question.options || []).map((o) => ({ id: o.id, text: o.text })),
-    };
-    delete sanitized.solution;
-
-    // Store sanitized question data in cache
-    await redis.set(cacheKey, JSON.stringify(sanitized), "EX", CACHE_TTL.USER_PROFILE);
-
-    return {
-      data: sanitized,
-      fromCache: false,
-      hit: false,
-    };
-  } catch (error) {
-    logger.warn({ error: error.message, cacheKey }, "Redis error in question details cache-aside, falling back to DB");
-    const question = await questionRepository.findQuestionDetailsById(questionId);
-
-    if (!question) {
-      return null;
-    }
-
-    const sanitized = {
-      ...question,
-      options: (question.options || []).map((o) => ({ id: o.id, text: o.text })),
-    };
-    delete sanitized.solution;
-
-    return {
-      data: sanitized,
-      fromCache: false,
-      hit: false,
-      redisError: true,
-    };
-  }
+  if (!data) return null;
+  return { data };
 };
 
-// Invalidate question-related cache
+// Invalidate all question-related cache entries.
 export const invalidateQuestionCache = async (questionId) => {
-  const redis = await getRedisClient();
-  await redis.del(`cache:question:detail:${questionId}`);
+  if (questionId) {
+    await invalidateCachePattern(`${CACHE_KEYS.QUESTION_DETAIL(questionId)}*`);
+  }
+  await invalidateCachePattern(CACHE_PATTERNS.QUESTIONS);
 };

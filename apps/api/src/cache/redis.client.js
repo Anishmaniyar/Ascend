@@ -11,7 +11,14 @@ const metrics = {
   misses: 0,
   errors: 0,
   stampedeEvents: 0,
+  sets: 0,
+  invalidations: 0,
 };
+
+// Bump this string when the cached shape changes to avoid reading stale
+// rows serialized by an older code version.
+export const CACHE_VERSION = "v1";
+const vkey = (suffix) => `cache:${CACHE_VERSION}:${suffix}`;
 
 // ---------------------------------------------------------------------------
 // Cache key + TTL definitions (named exports so `import { CACHE_KEYS }` works)
@@ -24,6 +31,9 @@ export const CACHE_TTL = Object.freeze({
   ATTEMPTED_QUESTIONS: 300,
   CURRICULUM_TREE: 3600,
   QUESTIONS_BY_SUBTOPIC: 300,
+  QUESTION_DETAIL: 300,
+  LEADERBOARD: 30,
+  COMPANY_SHEETS: 600,
 });
 
 export const CACHE_STAMPEDE = Object.freeze({
@@ -31,15 +41,20 @@ export const CACHE_STAMPEDE = Object.freeze({
 });
 
 export const CACHE_KEYS = Object.freeze({
-  USER_PROFILE: (userId) => `cache:user:profile:${userId}`,
-  USER_STATS: (userId) => `cache:user:stats:${userId}`,
-  PRACTICE_HISTORY: (userId) => `cache:user:practice-history:${userId}`,
-  ATTEMPTED_QUESTIONS: (userId) => `cache:user:attempted:${userId}`,
-  CURRICULUM_TREE: "cache:curriculum:tree",
+  USER_PROFILE: (userId) => vkey(`user:profile:${userId}`),
+  USER_STATS: (userId) => vkey(`user:stats:${userId}`),
+  PRACTICE_HISTORY: (userId) => vkey(`user:practice-history:${userId}`),
+  ATTEMPTED_QUESTIONS: (userId) => vkey(`user:attempted:${userId}`),
+  CURRICULUM_TREE: vkey("curriculum:tree"),
+  SUBTOPICS_BY_TOPIC: (topicId) => vkey(`curriculum:subtopics:${topicId}`),
+  QUESTION_DETAIL: (questionId) => vkey(`questions:detail:${questionId}`),
+  LEADERBOARD: (period = "alltime", sort = "score") =>
+    vkey(`leaderboard:${period}:${sort}`),
+  COMPANY_SHEETS: vkey("sheets:list"),
   QUESTIONS_BY_SUBTOPIC: (subtopicId, filters = {}) => {
     const { difficulty, companyName, search, cursor, limit, sortBy, sortOrder } =
       filters || {};
-    const parts = [`cache:questions:subtopic:${subtopicId}`];
+    const parts = [vkey(`questions:subtopic:${subtopicId}`)];
     if (difficulty) parts.push(`d:${difficulty}`);
     if (companyName) parts.push(`c:${companyName}`);
     if (search) parts.push(`s:${search}`);
@@ -49,6 +64,14 @@ export const CACHE_KEYS = Object.freeze({
     if (sortOrder) parts.push(`so:${sortOrder}`);
     return parts.join(":");
   },
+});
+
+// Prefixes used for pattern invalidation (keep in sync with CACHE_KEYS).
+export const CACHE_PATTERNS = Object.freeze({
+  CURRICULUM: `cache:${CACHE_VERSION}:curriculum:*`,
+  QUESTIONS: `cache:${CACHE_VERSION}:questions:*`,
+  LEADERBOARD: `cache:${CACHE_VERSION}:leaderboard:*`,
+  SHEETS: `cache:${CACHE_VERSION}:sheets:*`,
 });
 
 // ---------------------------------------------------------------------------
@@ -143,11 +166,18 @@ const getFallbackClient = () => {
 // ---------------------------------------------------------------------------
 
 const buildRedisOptions = () => {
+  const socketBase = {
+    connectTimeout: 2000,
+    // Bounded exponential backoff; keeps trying so a transient Redis restart
+    // recovers without a process restart.
+    reconnectStrategy: (retries) => Math.min(retries * 100, 2000),
+  };
   if (process.env.REDIS_URL) {
-    return { url: process.env.REDIS_URL };
+    return { url: process.env.REDIS_URL, socket: socketBase };
   }
   return {
     socket: {
+      ...socketBase,
       host: process.env.REDIS_HOST || "localhost",
       port: Number(process.env.REDIS_PORT) || 6379,
     },
@@ -233,7 +263,9 @@ export const disconnectRedis = async () => {
 // Cache-aside helpers
 // ---------------------------------------------------------------------------
 
-// Decorator-style cache-aside wrapper for async functions
+// Decorator-style cache-aside wrapper for async functions.
+// Redis failures never fail the request: they fall back to the source of truth.
+// Errors from fetchFn propagate unchanged (they are not retried here).
 export const withCacheAside = async (
   cacheKey,
   fetchFn,
@@ -241,26 +273,27 @@ export const withCacheAside = async (
   stampedeProtection = true,
 ) => {
   const redis = await getRedisClient();
+  let redisError = false;
 
   try {
-    // Check cache first
     const cached = await redis.get(cacheKey);
-
     if (cached !== null) {
       metrics.hits++;
-      const data = JSON.parse(cached);
-      return { data, fromCache: true, hit: true };
+      return { data: JSON.parse(cached), fromCache: true, hit: true };
     }
-
     metrics.misses++;
+  } catch (error) {
+    redisError = true;
+    metrics.errors++;
+    logger.warn({ error: error.message, cacheKey }, "Redis read failed; using DB");
+  }
 
-    // Cache stampede protection: use a mutex/lock key to prevent
-    // concurrent requests all hitting the DB at once after a cache miss
-    if (stampedeProtection) {
-      const lockKey = `${cacheKey}:lock`;
-      const lockId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-      // Try to acquire the lock
+  let lockKey = null;
+  let lockId = null;
+  if (stampedeProtection && !redisError) {
+    lockKey = `${cacheKey}:lock`;
+    lockId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    try {
       const acquired = await redis.set(
         lockKey,
         lockId,
@@ -268,57 +301,46 @@ export const withCacheAside = async (
         CACHE_STAMPEDE.LOCK_TTL,
         "NX",
       );
-
       if (!acquired) {
-        // Another request is fetching; wait briefly and return stale value
-        // if it becomes available, otherwise fall through to fetch.
         metrics.stampedeEvents++;
         await new Promise((resolve) => setTimeout(resolve, 50));
         const retryCached = await redis.get(cacheKey);
         if (retryCached !== null) {
           metrics.hits++;
-          const data = JSON.parse(retryCached);
-          return { data, fromCache: true, hit: true };
+          return { data: JSON.parse(retryCached), fromCache: true, hit: true };
         }
       }
-
-      try {
-        // Execute fetch function
-        const data = await fetchFn();
-
-        // Store in cache
-        await redis.set(cacheKey, JSON.stringify(data), "EX", ttl);
-
-        return { data, fromCache: false, hit: false };
-      } finally {
-        // Always try to release lock even if fetch failed
-        try {
-          const currentLock = await redis.get(lockKey);
-          if (currentLock === lockId) {
-            await redis.del(lockKey);
-          }
-        } catch {
-          // Ignore lock release errors
-        }
-      }
-    } else {
-      // No stampede protection - just fetch directly
-      const data = await fetchFn();
-
-      // Store in cache
-      await redis.set(cacheKey, JSON.stringify(data), "EX", ttl);
-
-      return { data, fromCache: false, hit: false };
+    } catch (error) {
+      redisError = true;
+      metrics.errors++;
+      logger.warn({ error: error.message, cacheKey }, "Redis lock failed; using DB");
+      lockKey = null;
     }
-  } catch (error) {
-    metrics.errors++;
-    logger.warn(
-      { error: error.message, cacheKey },
-      "Redis error, falling back to DB",
-    );
-    const data = await fetchFn();
-    return { data, fromCache: false, hit: false, redisError: true };
   }
+
+  // Source of truth. Errors here are real request errors and must propagate.
+  const data = await fetchFn();
+
+  if (!redisError) {
+    try {
+      await redis.set(cacheKey, JSON.stringify(data), "EX", ttl);
+      metrics.sets++;
+    } catch (error) {
+      metrics.errors++;
+      logger.warn({ error: error.message, cacheKey }, "Redis write failed");
+    }
+  }
+
+  if (lockKey) {
+    try {
+      const currentLock = await redis.get(lockKey);
+      if (currentLock === lockId) await redis.del(lockKey);
+    } catch {
+      // Ignore lock release errors; TTL will clear it.
+    }
+  }
+
+  return { data, fromCache: false, hit: false, ...(redisError ? { redisError: true } : {}) };
 };
 
 // Batch cache-aside for multiple keys
@@ -404,10 +426,17 @@ export const invalidateCacheKeys = async (keys) => {
 
 // Invalidate pattern (keys matching glob pattern)
 export const invalidateCachePattern = async (pattern) => {
-  const redis = await getRedisClient();
-  const keys = await redis.keys(pattern);
-  if (keys.length > 0) {
-    await redis.del(...keys);
+  try {
+    const redis = await getRedisClient();
+    const keys = await redis.keys(pattern);
+    if (keys.length > 0) {
+      await redis.del(...keys);
+      metrics.invalidations += keys.length;
+    }
+  } catch (error) {
+    // Invalidation failure is non-fatal: TTL bounds staleness.
+    metrics.errors++;
+    logger.warn({ error: error.message, pattern }, "Cache invalidation failed");
   }
 };
 
@@ -447,9 +476,11 @@ export const resetCacheMetrics = () => {
 export default {
   getRedisClient,
   disconnectRedis,
+  CACHE_VERSION,
   CACHE_KEYS,
   CACHE_TTL,
   CACHE_STAMPEDE,
+  CACHE_PATTERNS,
   withCacheAside,
   withBatchCacheAside,
   invalidateCacheKey,

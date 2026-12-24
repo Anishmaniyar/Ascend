@@ -3,9 +3,14 @@ import * as DiscussionService from "./discussion.service.js";
 import { logger } from "../../shared/logger/logger.js";
 
 export const getDiscussions = asyncHandler(async (req, res, next) => {
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 20;
-  const sort = req.query.sort || "newest";
+  const parsedPage = Number.parseInt(req.query.page, 10);
+  const parsedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const limit = Number.isFinite(parsedLimit)
+    ? Math.min(Math.max(parsedLimit, 1), 100)
+    : 20;
+  const allowedSorts = new Set(["newest", "oldest", "mostLiked"]);
+  const sort = allowedSorts.has(req.query.sort) ? req.query.sort : "newest";
   const response = await DiscussionService.listDiscussionsService({ page, limit, sort });
 
   return res.status(200).json({

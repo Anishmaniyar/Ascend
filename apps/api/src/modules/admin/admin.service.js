@@ -1,5 +1,14 @@
 import AppError from "../../utils/AppError.js";
 import * as AdminRepository from "./admin.repository.js";
+import { invalidateCachePattern, CACHE_PATTERNS } from "../../cache/redis.client.js";
+
+const invalidateContentCaches = async () => {
+  await Promise.all([
+    invalidateCachePattern(CACHE_PATTERNS.CURRICULUM),
+    invalidateCachePattern(CACHE_PATTERNS.QUESTIONS),
+    invalidateCachePattern(CACHE_PATTERNS.SHEETS),
+  ]);
+};
 
 export const createTopicService = async (title, description) => {
   const findTopicByTitle = await AdminRepository.findTopicByTitle(title);
@@ -9,7 +18,7 @@ export const createTopicService = async (title, description) => {
   }
 
   const createTopic = await AdminRepository.createTopic(title, description);
-
+  await invalidateContentCaches();
   return createTopic;
 };
 
@@ -31,7 +40,7 @@ export const updateTopicService = async (id, updatedData) => {
   }
 
   const updatedTopic = await AdminRepository.updateTopic(id, updatedData);
-
+  await invalidateContentCaches();
   return updatedTopic;
 };
 
@@ -43,7 +52,7 @@ export const deleteTopicService = async (id) => {
   }
 
   const deleteTopic = await AdminRepository.deleteTopicById(id);
-
+  await invalidateContentCaches();
   return deleteTopic;
 };
 
@@ -68,7 +77,7 @@ export const createSubTopicService = async (title, description, topicId) => {
     description,
     topicId,
   );
-
+  await invalidateContentCaches();
   return createSubtopic;
 };
 
@@ -113,6 +122,7 @@ export const updateSubTopicService = async (id, updatedData) => {
   }
 
   const updatedResult = await AdminRepository.updateSubTopic(id, updatedData);
+  await invalidateContentCaches();
   return updatedResult;
 };
 
@@ -124,7 +134,7 @@ export const deleteSubTopicService = async (id) => {
   }
 
   const deleteSubTopic = await AdminRepository.deleteSubTopicById(id);
-
+  await invalidateContentCaches();
   return deleteSubTopic;
 };
 
@@ -168,7 +178,7 @@ export const createQuestionService = async (
     subtopicId,
     options,
   );
-
+  await invalidateContentCaches();
   return createQuestion;
 };
 
@@ -266,6 +276,7 @@ export const updateQuestionService = async (questionId, updateData) => {
     questionFields,
     optionPlan,
   );
+  await invalidateContentCaches();
   return updatedQuestion;
 };
 
@@ -280,5 +291,6 @@ export const deleteQuestionService = async (id) => {
 
   // 2. Perform the database deletion
   const deletedQuestion = await AdminRepository.deleteQuestionById(id);
+  await invalidateContentCaches();
   return deletedQuestion;
 };

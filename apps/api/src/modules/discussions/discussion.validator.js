@@ -1,6 +1,22 @@
 import { z } from "zod";
 
+export const discussionIdParamValidation = z.object({
+  params: z.object({ id: z.uuid({ error: "Invalid ID format" }) }),
+});
+
+const contentBody = z.object({
+  content: z
+    .string({ error: "Content is required" })
+    .trim()
+    .min(1, { error: "Content cannot be empty" })
+    .max(2000, { error: "Content cannot exceed 2000 characters" }),
+});
+
+export const createCommentValidation = z.object({ body: contentBody });
+export const createReplyValidation = z.object({ body: contentBody });
+
 export const updateDiscussionValidation = z.object({
+  params: z.object({ id: z.uuid({ error: "Invalid ID format" }) }),
   body: z.object({
     title: z.string().trim().min(5).max(255).optional(),
     content: z.string().trim().min(10).max(5000).optional(),
