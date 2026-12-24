@@ -75,6 +75,29 @@ export const revokeAuthSession = async (sessionId) => {
   });
 };
 
+// Conditional revoke: only revokes if the session is still active.
+// Returns { count } so callers can detect a lost race or reuse.
+export const revokeAuthSessionIfActive = async (sessionId) => {
+  return await prisma.authSession.updateMany({
+    where: { id: sessionId, revokedAt: null },
+    data: {
+      revokedAt: new Date(),
+      lastUsedAt: new Date(),
+    },
+  });
+};
+
+// Revoke every active session for a user (reuse detection).
+export const revokeAllAuthSessionsByUserId = async (userId) => {
+  return await prisma.authSession.updateMany({
+    where: { userId, revokedAt: null },
+    data: {
+      revokedAt: new Date(),
+      lastUsedAt: new Date(),
+    },
+  });
+};
+
 export const findUserById = async (userId) => {
   return await prisma.user.findUnique({
     where: {

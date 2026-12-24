@@ -8,9 +8,9 @@ import { MenuIcon, XIcon } from "@/components/ui/icons";
 import Button from "@/components/ui/Button";
 
 const NAV_LINKS = [
-  { href: "#overview", label: "Overview" },
   { href: "#features", label: "Features" },
-  { href: "#showcase", label: "Product Tour" },
+  { href: "#tour", label: "Product Tour" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 function Wordmark() {

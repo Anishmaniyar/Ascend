@@ -265,6 +265,14 @@ export const countAllSessions = async (userId) => {
 };
 
 // Most recently started incomplete session (resume target for continue).
+export const findAttemptedQuestionIds = async (userId) => {
+  const groups = await prisma.attempt.groupBy({
+    by: ["questionId"],
+    where: { userId },
+  });
+  return groups.map((g) => g.questionId);
+};
+
 export const findMostRecentActiveSession = async (userId) => {
   return await prisma.practiceSession.findFirst({
     where: { userId, completed: false },

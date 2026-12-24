@@ -31,7 +31,7 @@ services:
     # Sync the schema, seed RBAC/badges, then start. Keep in sync with apps/api package scripts.
     command: >
       sh -c "
-      npx prisma db push --config ./src/config/prisma.config.js --skip-generate &&
+      npx prisma db push --config ./src/config/prisma.config.js &&
       node scripts/seed-authorization.js &&
       exec node src/server.js
       "

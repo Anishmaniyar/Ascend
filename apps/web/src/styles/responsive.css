@@ -20,12 +20,6 @@
   }
 }
 
-@media (max-width: 1080px) {
-  .hero__mock {
-    max-width: 100%;
-  }
-}
-
 @media (max-width: 960px) {
   .demo-card__body {
     grid-template-columns: 1fr;
@@ -37,9 +31,6 @@
 }
 
 @media (max-width: 820px) {
-  .hero {
-    padding: 96px 20px 0;
-  }
   .showcase__stage {
     padding: 18px;
   }
@@ -69,9 +60,6 @@
   .public-header__mobile {
     padding-left: 18px;
     padding-right: 18px;
-  }
-  .hero__title {
-    letter-spacing: -0.04em;
   }
   .site-footer__inner {
     padding: 44px 18px 0;

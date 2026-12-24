@@ -1,57 +1,36 @@
 import Link from "next/link";
-import Button from "@/components/ui/Button";
 import Reveal from "./Reveal";
-import { HeroPreview, HeroThumbnails } from "./HeroPreview";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 export default function Hero() {
   return (
-    <section className="hero">
-      <div className="hero__glow" aria-hidden="true" />
+    <section className="hero hero--editorial">
       <div className="hero__inner">
         <Reveal>
-          <p className="eyebrow">Built for placement preparation</p>
-        </Reveal>
-
-        <Reveal delay={80}>
           <h1 className="hero__title">
             Practice with purpose.
             <span className="hero__title-muted">Prepare with confidence.</span>
           </h1>
         </Reveal>
 
-        <Reveal delay={140}>
+        <Reveal delay={90}>
           <p className="hero__sub">
             A focused aptitude practice platform for mastering topics, company
             tests, and the skills that matter.
           </p>
         </Reveal>
 
-        <Reveal delay={200}>
+        <Reveal delay={170}>
           <div className="hero__actions">
-            <Button render={<Link href="/register" />} variant="primary" size="lg">
+            <Link href="/register" className="hero__cta">
               Start Practicing
-            </Button>
-            <Button render={<Link href="#features" />} variant="secondary" size="lg">
-              Explore Features
-            </Button>
+              <ArrowRightIcon className="hero__cta-arrow" />
+            </Link>
+            <Link href="#features" className="hero__link">
+              Explore features
+              <ArrowRightIcon className="hero__link-arrow" />
+            </Link>
           </div>
-        </Reveal>
-
-        <Reveal delay={260}>
-          <div className="hero__mock">
-            <div className="hero__guides" aria-hidden="true" />
-            <span className="hero__corner hero__corner--tl" aria-hidden="true">
-              + 01
-            </span>
-            <span className="hero__corner hero__corner--tr" aria-hidden="true">
-              + 02
-            </span>
-            <HeroPreview />
-            <HeroThumbnails />
-          </div>
-          <p className="mt-5 text-center font-inter text-[11px] tracking-[0.04em] text-slate">
-            Topics · Practice sessions · Company sheets · Progress · History
-          </p>
         </Reveal>
       </div>
     </section>

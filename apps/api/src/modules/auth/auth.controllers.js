@@ -26,7 +26,9 @@ const setRefreshCookie = (res, refreshToken) => {
 };
 
 const clearRefreshCookie = (res) => {
-  res.clearCookie(REFRESH_COOKIE_NAME, { path: "/" });
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    ...baseCookieOptions(),
+  });
 };
 
 // GET /api/v1/auth/google — start Google auth, redirect to Google.
@@ -56,7 +58,9 @@ export const googleCallback = asyncHandler(async (req, res) => {
   const stateCookie = req.cookies?.[STATE_COOKIE_NAME];
 
   // Single-use: clear immediately.
-  res.clearCookie(STATE_COOKIE_NAME, { path: "/" });
+  res.clearCookie(STATE_COOKIE_NAME, {
+    ...baseCookieOptions(),
+  });
 
   // State must match what we issued — mitigates CSRF.
   if (!state || !stateCookie || state !== stateCookie) {

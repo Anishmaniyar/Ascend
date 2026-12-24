@@ -61,6 +61,14 @@ export const PERMISSIONS = {
   "contests:create": "Create a contest",
   "contests:update": "Update a contest",
   "contests:delete": "Delete a contest",
+  "contests:admin": "Administer contests and company collections",
+
+  // Practice updates (self-scoped, ownership enforced separately).
+  "practice:update": "Update own practice session (review marks, etc.)",
+
+  // XP / leaderboard administration.
+  "xp:award": "Award XP to a user",
+  "xp:rebuild": "Rebuild leaderboard aggregates",
 };
 
 // `users:*` and `discussions:*` are absent: no such APIs exist yet.

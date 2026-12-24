@@ -1,11 +1,10 @@
 import Link from "next/link";
 
 const PRODUCT_LINKS = [
-  { href: "#practice", label: "Practice" },
-  { href: "#topics", label: "Topics" },
-  { href: "#companies", label: "Companies" },
-  { href: "#progress", label: "Progress" },
-  { href: "#discussions", label: "Discussions" },
+  { href: "#features", label: "Features" },
+  { href: "#tour", label: "Product Tour" },
+  { href: "#faq", label: "FAQ" },
+  { href: "/register", label: "Get started" },
 ];
 
 const LEGAL_LINKS = [

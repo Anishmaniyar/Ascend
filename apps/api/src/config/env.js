@@ -48,6 +48,13 @@ if (!parsed.success) {
 
 const e = parsed.data;
 
+if (e.NODE_ENV === "production" && e.CORS_ORIGIN === "*") {
+  console.error(
+    "Invalid environment configuration: CORS_ORIGIN must not be '*' when credentials are enabled",
+  );
+  process.exit(1);
+}
+
 export const env = Object.freeze({
   nodeEnv: e.NODE_ENV,
   logLevel: e.LOG_LEVEL,

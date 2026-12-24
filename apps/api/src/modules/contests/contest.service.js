@@ -325,6 +325,10 @@ export const registerService = async (contestId, userId) => {
     throw new AppError("Contest not found", 404);
   }
 
+  if (contestStatus(contest) === "ended") {
+    throw new AppError("Contest has ended; registration is closed", 400);
+  }
+
   const existing = await ContestRepository.findRegistration(contestId, userId);
   if (existing) {
     throw new AppError("Already registered for this contest", 409);

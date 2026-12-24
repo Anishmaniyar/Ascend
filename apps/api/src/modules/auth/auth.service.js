@@ -159,7 +159,18 @@ const getActiveSessionOrThrow = async (refreshToken) => {
     hashRefreshToken(refreshToken),
   );
 
-  if (!session || session.revokedAt || session.expiresAt < new Date()) {
+  if (!session) {
+    throw new AppError("Session expired or token is invalid", 401);
+  }
+
+  // Reuse detection: a revoked refresh token presented again means the
+  // token may have been stolen. Revoke all active sessions for the user.
+  if (session.revokedAt) {
+    await authRepository.revokeAllAuthSessionsByUserId(session.userId);
+    throw new AppError("Session expired or token is invalid", 401);
+  }
+
+  if (session.expiresAt < new Date()) {
     throw new AppError("Session expired or token is invalid", 401);
   }
 
@@ -170,7 +181,12 @@ const getActiveSessionOrThrow = async (refreshToken) => {
 export const refreshSession = async (refreshToken) => {
   const session = await getActiveSessionOrThrow(refreshToken);
 
-  await authRepository.revokeAuthSession(session.id);
+  // Atomic revoke: only the first concurrent caller succeeds.
+  const revoked = await authRepository.revokeAuthSessionIfActive(session.id);
+  if (revoked.count === 0) {
+    await authRepository.revokeAllAuthSessionsByUserId(session.userId);
+    throw new AppError("Session expired or token is invalid", 401);
+  }
 
   const refresh = generateRefreshToken();
   await authRepository.createAuthSession({
