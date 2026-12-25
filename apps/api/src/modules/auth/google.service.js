@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { google } from "googleapis";
 import AppError from "../../utils/AppError.js";
 import { env } from "../../config/env.js";
+import { logger } from "../../shared/logger/logger.js";
 
 // Scopes: minimal identity only. No Gmail / Drive / Calendar.
 const GOOGLE_SCOPES = ["openid", "email", "profile"];
@@ -44,7 +45,21 @@ export const exchangeAuthorizationCode = async (code) => {
   try {
     const { tokens } = await client.getToken(code);
     return tokens;
-  } catch {
+  } catch (error) {
+    const response = error?.response;
+    const data = response?.data || {};
+
+    // Safe diagnostics only: no code, secret, or tokens are logged.
+    logger.error(
+      {
+        event: "auth.google.token_exchange.failed",
+        statusCode: response?.status || error?.code,
+        googleError: data.error,
+        googleErrorDescription: data.error_description,
+      },
+      "GOOGLE TOKEN EXCHANGE FAILED",
+    );
+
     throw new AppError("Failed to exchange Google authorization code", 401);
   }
 };
