@@ -293,42 +293,6 @@ paths:
           description: Forbidden
         "404":
           description: Not Found
-  /api/v1/auth/google:
-    get:
-      summary: "Google OAuth start"
-      tags: ["Auth"]
-      description: "Redirects (302) to Google's consent screen. Disable \"Automatically follow redirects\" in Postman to assert the 302."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/auth/google/callback:
-    get:
-      summary: "Google OAuth callback"
-      tags: ["Auth"]
-      description: "Google redirects here after consent. Requires a live OAuth flow (state + code); cannot be exercised standalone. Kept for documentation."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
   /api/v1/auth/logout:
     post:
       summary: "Logout"

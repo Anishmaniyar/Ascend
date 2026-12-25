@@ -25,12 +25,6 @@ const envSchema = z.object({
   METRICS_ENABLED: z.enum(["true", "false"]).default("true"),
   // When set, /metrics requires `Authorization: Bearer <token>`.
   METRICS_TOKEN: z.string().optional().default(""),
-  GOOGLE_CLIENT_ID: z.string().optional().default(""),
-  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
-  GOOGLE_CALLBACK_URL: z
-    .string()
-    .optional()
-    .default("http://localhost:5000/api/v1/auth/google/callback"),
   JWT_ACCESS_SECRET: z.string().optional().default(""),
   JWT_REFRESH_SECRET: z.string().optional().default(""),
   JWT_ACCESS_EXPIRES_IN: z.string().optional().default("15m"),
@@ -48,6 +42,15 @@ if (!parsed.success) {
 
 const e = parsed.data;
 
+if (e.NODE_ENV === "production") {
+  if (!e.JWT_ACCESS_SECRET || !e.JWT_REFRESH_SECRET) {
+    console.error(
+      "Invalid environment configuration: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET are required in production",
+    );
+    process.exit(1);
+  }
+}
+
 if (e.NODE_ENV === "production" && e.CORS_ORIGIN === "*") {
   console.error(
     "Invalid environment configuration: CORS_ORIGIN must not be '*' when credentials are enabled",
@@ -60,21 +63,13 @@ export const env = Object.freeze({
   logLevel: e.LOG_LEVEL,
   port: e.PORT,
   host: e.HOST,
-  google: Object.freeze({
-    // OAuth client credentials (NOT "API keys").
-    // clientSecret must stay server-side, never expose to the frontend.
-    clientId: e.GOOGLE_CLIENT_ID,
-    clientSecret: e.GOOGLE_CLIENT_SECRET,
-    callbackUrl: e.GOOGLE_CALLBACK_URL,
-  }),
   jwt: Object.freeze({
     accessSecret: e.JWT_ACCESS_SECRET,
     refreshSecret: e.JWT_REFRESH_SECRET,
     accessExpiresIn: e.JWT_ACCESS_EXPIRES_IN,
     refreshExpiresIn: e.JWT_REFRESH_EXPIRES_IN,
   }),
-  // Where the Google callback redirects after issuing the session.
-  // No tokens are ever placed in this URL.
+  // Where the frontend is hosted. No tokens are ever placed in this URL.
   frontendUrl: e.FRONTEND_URL.replace(/\/$/, ""),
   corsOrigin: e.CORS_ORIGIN,
   dbDriver: e.DB_DRIVER,
@@ -84,6 +79,4 @@ export const env = Object.freeze({
   metricsToken: e.METRICS_TOKEN,
 });
 
-export const isGoogleConfigured = () => {
-  return Boolean(env.google.clientId && env.google.clientSecret);
-};
+

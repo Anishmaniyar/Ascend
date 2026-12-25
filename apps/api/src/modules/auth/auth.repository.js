@@ -1,6 +1,6 @@
 import prisma from "../../db.js";
 
-// Authoritative lookup: provider + providerUserId (Google `sub`).
+// Authoritative lookup: provider + providerUserId.
 // Do NOT auto-merge on email alone; account linking is a separate decision.
 export const findAuthAccountByProviderId = async (
   provider,
@@ -14,14 +14,22 @@ export const findAuthAccountByProviderId = async (
   });
 };
 
-export const createUser = async ({ name, email, avatar, roleId }) => {
+export const createUser = async ({ name, email, avatar, roleId, passwordHash }) => {
   return await prisma.user.create({
     data: {
       name,
       email,
       avatar: avatar || undefined,
       roleId,
+      passwordHash: passwordHash || undefined,
     },
+  });
+};
+
+export const updateUserPasswordHash = async (userId, passwordHash) => {
+  return await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
   });
 };
 
@@ -108,8 +116,7 @@ export const findUserById = async (userId) => {
 
 // ---- Profile (Phase 3: User 1 ── 1 Profile) ----
 // Find-or-create lives in the service layer; these stay thin Prisma calls.
-// Existing rows are never overwritten by callers (Google must not clobber
-// user-customized displayName/avatarUrl on later logins).
+// Existing rows are never overwritten by callers.
 export const findProfileByUserId = async (userId) => {
   return await prisma.profile.findUnique({
     where: { userId },

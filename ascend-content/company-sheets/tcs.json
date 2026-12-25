@@ -1,7 +1,612 @@
 {
   "company": "TCS",
   "sheetTitle": "TCS Aptitude Practice",
-  "description": "Company-oriented practice questions. These are not actual company examination questions.",
-  "assessmentSections": [],
-  "questions": []
+  "description": "Company-oriented practice questions. These are not actual TCS examination questions.",
+  "assessmentSections": [
+    "Numerical Ability",
+    "Logical Reasoning",
+    "Verbal Ability"
+  ],
+  "questions": [
+    {
+      "externalId": "TCS-001",
+      "assessmentSection": "Numerical Ability",
+      "title": "A train travels 120 km at 40 km/h and 180 km at 60 km/h. What is the average speed for the whole journey?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "48 km/h", "isCorrect": false },
+        { "id": "b", "text": "50 km/h", "isCorrect": true },
+        { "id": "c", "text": "52 km/h", "isCorrect": false },
+        { "id": "d", "text": "55 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 300 km. Total time = 120/40 + 180/60 = 3 + 3 = 6 hours. Average speed = 300/6 = 50 km/h.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["average speed", "time"],
+      "questionPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-002",
+      "assessmentSection": "Numerical Ability",
+      "title": "If 40% of a number is 80, what is 25% of that number?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "40", "isCorrect": false },
+        { "id": "b", "text": "50", "isCorrect": true },
+        { "id": "c", "text": "60", "isCorrect": false },
+        { "id": "d", "text": "75", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Number = 80 / 0.40 = 200. 25% of 200 = 50.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["percentage", "reverse percentage"],
+      "questionPattern": "Find number then take percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-003",
+      "assessmentSection": "Numerical Ability",
+      "title": "A and B can complete a work in 12 days and 18 days respectively. How many days will they take together?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "6.5", "isCorrect": false },
+        { "id": "b", "text": "7.2", "isCorrect": true },
+        { "id": "c", "text": "8", "isCorrect": false },
+        { "id": "d", "text": "9", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Combined rate = 1/12 + 1/18 = 5/36 per day. Time = 36/5 = 7.2 days.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["time and work", "combined rate"],
+      "questionPattern": "Add work rates",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-004",
+      "assessmentSection": "Numerical Ability",
+      "title": "The simple interest on 5000 at 8% per year for 3 years is:",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1000", "isCorrect": false },
+        { "id": "b", "text": "1200", "isCorrect": true },
+        { "id": "c", "text": "1500", "isCorrect": false },
+        { "id": "d", "text": "1800", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "SI = P * R * T / 100 = 5000 * 8 * 3 / 100 = 1200.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["simple interest", "interest"],
+      "questionPattern": "Apply SI formula",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-005",
+      "assessmentSection": "Numerical Ability",
+      "title": "A price is increased by 20% and then decreased by 20%. What is the net change?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "No change", "isCorrect": false },
+        { "id": "b", "text": "4% decrease", "isCorrect": true },
+        { "id": "c", "text": "4% increase", "isCorrect": false },
+        { "id": "d", "text": "2% decrease", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Final factor = 1.20 * 0.80 = 0.96. Net change = 4% decrease.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["successive percentage", "net change"],
+      "questionPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-006",
+      "assessmentSection": "Logical Reasoning",
+      "title": "If CODING is written as DPEJOH, how is LOGIC written?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "MPHJD", "isCorrect": true },
+        { "id": "b", "text": "MPHID", "isCorrect": false },
+        { "id": "c", "text": "NQIJE", "isCorrect": false },
+        { "id": "d", "text": "MPJHD", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Each letter is shifted one place forward. LOGIC becomes MPHJD.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["coding decoding", "letter shift"],
+      "questionPattern": "Shift each letter by one",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-007",
+      "assessmentSection": "Logical Reasoning",
+      "title": "A is B's brother. C is A's mother. D is C's father. How is D related to B?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "Grandfather", "isCorrect": true },
+        { "id": "b", "text": "Father", "isCorrect": false },
+        { "id": "c", "text": "Uncle", "isCorrect": false },
+        { "id": "d", "text": "Brother", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "D is C's father and C is A's mother, so D is A's grandfather. A is B's brother, so D is B's grandfather.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["blood relations", "family tree"],
+      "questionPattern": "Trace family relationships",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-008",
+      "assessmentSection": "Logical Reasoning",
+      "title": "In a row, A is 7th from the left and B is 9th from the right. If they swap positions, A becomes 11th from the left. How many people are in the row?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "18", "isCorrect": false },
+        { "id": "b", "text": "19", "isCorrect": true },
+        { "id": "c", "text": "20", "isCorrect": false },
+        { "id": "d", "text": "21", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "After swap, A's position from left is B's original position from left. B's original position from left = total - 9 + 1 = total - 8. This equals 11, so total = 19.",
+      "estimatedTime": "2:30",
+      "testedConcepts": ["ranking", "position"],
+      "questionPattern": "Use position swap",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-009",
+      "assessmentSection": "Logical Reasoning",
+      "title": "All roses are flowers. Some flowers are red. Which conclusion follows?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "All roses are red", "isCorrect": false },
+        { "id": "b", "text": "Some roses are red", "isCorrect": false },
+        { "id": "c", "text": "No conclusion follows", "isCorrect": true },
+        { "id": "d", "text": "All flowers are roses", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "The premises do not guarantee any of the given conclusions.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["syllogism", "conclusion"],
+      "questionPattern": "Evaluate syllogism",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-010",
+      "assessmentSection": "Logical Reasoning",
+      "title": "Find the next term: 2, 6, 12, 20, 30, ?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "40", "isCorrect": false },
+        { "id": "b", "text": "42", "isCorrect": true },
+        { "id": "c", "text": "44", "isCorrect": false },
+        { "id": "d", "text": "46", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Differences are 4, 6, 8, 10, so next difference is 12. 30 + 12 = 42.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["series", "differences"],
+      "questionPattern": "Find next difference",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-011",
+      "assessmentSection": "Verbal Ability",
+      "title": "Choose the synonym of 'rapid'.",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "slow", "isCorrect": false },
+        { "id": "b", "text": "quick", "isCorrect": true },
+        { "id": "c", "text": "late", "isCorrect": false },
+        { "id": "d", "text": "weak", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Rapid means quick.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["vocabulary", "synonym"],
+      "questionPattern": "Synonym identification",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-012",
+      "assessmentSection": "Verbal Ability",
+      "title": "Choose the antonym of 'expand'.",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "grow", "isCorrect": false },
+        { "id": "b", "text": "increase", "isCorrect": false },
+        { "id": "c", "text": "shrink", "isCorrect": true },
+        { "id": "d", "text": "spread", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "The opposite of expand is shrink.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["vocabulary", "antonym"],
+      "questionPattern": "Antonym identification",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-013",
+      "assessmentSection": "Verbal Ability",
+      "title": "Fill in the blank: She has been working here ___ 2019.",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "since", "isCorrect": true },
+        { "id": "b", "text": "for", "isCorrect": false },
+        { "id": "c", "text": "from", "isCorrect": false },
+        { "id": "d", "text": "during", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Use 'since' with a starting point in time.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["grammar", "preposition"],
+      "questionPattern": "Fill in the blank",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-014",
+      "assessmentSection": "Verbal Ability",
+      "title": "Identify the error: 'He don't like apples.'",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "He", "isCorrect": false },
+        { "id": "b", "text": "don't", "isCorrect": true },
+        { "id": "c", "text": "like", "isCorrect": false },
+        { "id": "d", "text": "apples", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "The correct form is 'doesn't' with a singular subject.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["grammar", "subject verb agreement"],
+      "questionPattern": "Error spotting",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-015",
+      "assessmentSection": "Numerical Ability",
+      "title": "What is 12% of 1500?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "150", "isCorrect": false },
+        { "id": "b", "text": "180", "isCorrect": true },
+        { "id": "c", "text": "200", "isCorrect": false },
+        { "id": "d", "text": "220", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "12% of 1500 = 0.12 * 1500 = 180.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["percentage", "basic calculation"],
+      "questionPattern": "Direct percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-016",
+      "assessmentSection": "Numerical Ability",
+      "title": "If a product's price rises from 250 to 300, what is the percentage increase?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15%", "isCorrect": false },
+        { "id": "b", "text": "20%", "isCorrect": true },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "30%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Increase = 50. Percentage = 50/250 * 100 = 20%.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["percentage change", "increase"],
+      "questionPattern": "Change divided by original",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-017",
+      "assessmentSection": "Logical Reasoning",
+      "title": "Find the odd one out: 3, 5, 7, 9, 11, 14.",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "3", "isCorrect": false },
+        { "id": "b", "text": "7", "isCorrect": false },
+        { "id": "c", "text": "9", "isCorrect": false },
+        { "id": "d", "text": "14", "isCorrect": true }
+      ],
+      "correctOptionId": "d",
+      "solution": "All except 14 are odd numbers.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["classification", "odd one out"],
+      "questionPattern": "Identify the different item",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-018",
+      "assessmentSection": "Logical Reasoning",
+      "title": "If SOUTH is coded as UQVJF, how is NORTH coded?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "PQTIJ", "isCorrect": true },
+        { "id": "b", "text": "PQTJK", "isCorrect": false },
+        { "id": "c", "text": "OQTIJ", "isCorrect": false },
+        { "id": "d", "text": "PRTIJ", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Each letter is shifted two places forward. NORTH becomes PQTIJ.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["coding decoding", "letter shift"],
+      "questionPattern": "Shift each letter by two",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-019",
+      "assessmentSection": "Numerical Ability",
+      "title": "What is the compound interest on 10000 at 10% per year for 2 years?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2000", "isCorrect": false },
+        { "id": "b", "text": "2100", "isCorrect": true },
+        { "id": "c", "text": "2200", "isCorrect": false },
+        { "id": "d", "text": "2500", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Amount = 10000 * (1.10)^2 = 12100. CI = 12100 - 10000 = 2100.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["compound interest", "interest"],
+      "questionPattern": "Apply CI formula",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-020",
+      "assessmentSection": "Verbal Ability",
+      "title": "Choose the correctly spelled word.",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "accomodate", "isCorrect": false },
+        { "id": "b", "text": "accommodate", "isCorrect": true },
+        { "id": "c", "text": "acommodate", "isCorrect": false },
+        { "id": "d", "text": "accomadate", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "The correct spelling is accommodate.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["spelling", "vocabulary"],
+      "questionPattern": "Spelling identification",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-021",
+      "assessmentSection": "Numerical Ability",
+      "title": "The ratio of two numbers is 3:4 and their sum is 56. What is the larger number?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "24", "isCorrect": false },
+        { "id": "b", "text": "32", "isCorrect": true },
+        { "id": "c", "text": "28", "isCorrect": false },
+        { "id": "d", "text": "36", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total parts = 7. Larger number = 4/7 * 56 = 32.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["ratio", "sum"],
+      "questionPattern": "Find part from total parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-022",
+      "assessmentSection": "Logical Reasoning",
+      "title": "If 1st January is Monday, what day is 1st February in a non-leap year?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "Wednesday", "isCorrect": false },
+        { "id": "b", "text": "Thursday", "isCorrect": true },
+        { "id": "c", "text": "Friday", "isCorrect": false },
+        { "id": "d", "text": "Saturday", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "January has 31 days. 31 mod 7 = 3. Monday + 3 days = Thursday.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["calendar", "day calculation"],
+      "questionPattern": "Use odd days",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-023",
+      "assessmentSection": "Verbal Ability",
+      "title": "Choose the one word for 'a person who writes dictionaries'.",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "Lexicographer", "isCorrect": true },
+        { "id": "b", "text": "Linguist", "isCorrect": false },
+        { "id": "c", "text": "Grammarian", "isCorrect": false },
+        { "id": "d", "text": "Philologist", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "A lexicographer writes dictionaries.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["one word substitution", "vocabulary"],
+      "questionPattern": "One word substitution",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-024",
+      "assessmentSection": "Numerical Ability",
+      "title": "A man buys an article for 600 and sells it for 750. What is his profit percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "35%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 150. Profit percentage = 150/600 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "testedConcepts": ["profit percentage", "cost price"],
+      "questionPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-025",
+      "assessmentSection": "Logical Reasoning",
+      "title": "If 3 cats catch 3 mice in 3 minutes, how many cats are needed to catch 100 mice in 100 minutes?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1", "isCorrect": false },
+        { "id": "b", "text": "3", "isCorrect": true },
+        { "id": "c", "text": "33", "isCorrect": false },
+        { "id": "d", "text": "100", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "One cat catches one mouse in 3 minutes. In 100 minutes, one cat catches 100/3 mice, but 3 cats catch 100 mice in 100 minutes.",
+      "estimatedTime": "2:30",
+      "testedConcepts": ["work rate", "proportion"],
+      "questionPattern": "Scale work rate",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-026",
+      "assessmentSection": "Numerical Ability",
+      "title": "What is the HCF of 24 and 36?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "6", "isCorrect": false },
+        { "id": "b", "text": "8", "isCorrect": false },
+        { "id": "c", "text": "12", "isCorrect": true },
+        { "id": "d", "text": "18", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "Factors of 24: 1,2,3,4,6,8,12,24. Factors of 36: 1,2,3,4,6,9,12,18,36. HCF = 12.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["hcf", "number system"],
+      "questionPattern": "Find greatest common factor",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-027",
+      "assessmentSection": "Logical Reasoning",
+      "title": "If A is taller than B and B is taller than C, who is the shortest?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "A", "isCorrect": false },
+        { "id": "b", "text": "B", "isCorrect": false },
+        { "id": "c", "text": "C", "isCorrect": true },
+        { "id": "d", "text": "Cannot be determined", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "C is shorter than B and B is shorter than A, so C is shortest.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["ranking", "comparison"],
+      "questionPattern": "Order by height",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-028",
+      "assessmentSection": "Verbal Ability",
+      "title": "Choose the word most similar in meaning to 'abundant'.",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "scarce", "isCorrect": false },
+        { "id": "b", "text": "plentiful", "isCorrect": true },
+        { "id": "c", "text": "rare", "isCorrect": false },
+        { "id": "d", "text": "limited", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Abundant means plentiful.",
+      "estimatedTime": "1:00",
+      "testedConcepts": ["vocabulary", "synonym"],
+      "questionPattern": "Synonym identification",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-029",
+      "assessmentSection": "Numerical Ability",
+      "title": "A shopkeeper sells an item at 20% discount and still makes 25% profit. If cost price is 400, what is the marked price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "500", "isCorrect": false },
+        { "id": "b", "text": "600", "isCorrect": false },
+        { "id": "c", "text": "625", "isCorrect": true },
+        { "id": "d", "text": "650", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "Selling price = 400 * 1.25 = 500. Marked price = 500 / 0.80 = 625.",
+      "estimatedTime": "2:30",
+      "testedConcepts": ["discount", "profit", "marked price"],
+      "questionPattern": "Combine profit and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "TCS-030",
+      "assessmentSection": "Logical Reasoning",
+      "title": "In a certain code, CAT is written as 3120. How is DOG written?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "4157", "isCorrect": true },
+        { "id": "b", "text": "4156", "isCorrect": false },
+        { "id": "c", "text": "4167", "isCorrect": false },
+        { "id": "d", "text": "4257", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "C=3, A=1, T=20, so DOG = D(4) O(15) G(7) = 4157.",
+      "estimatedTime": "2:00",
+      "testedConcepts": ["coding decoding", "letter positions"],
+      "questionPattern": "Map letters to positions",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    }
+  ]
 }

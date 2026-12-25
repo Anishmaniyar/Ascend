@@ -23,16 +23,24 @@ jobs:
 
     steps:
       - name: Trigger API deployment
-        if: ${{ secrets.RENDER_DEPLOY_HOOK_API != '' }}
         env:
           RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_API"
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_API" ]; then
+            echo "RENDER_DEPLOY_HOOK_API is not set; skipping"
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_API"
 
       - name: Trigger web deployment
-        if: ${{ secrets.VERCEL_DEPLOY_HOOK_WEB != '' }}
         env:
           VERCEL_DEPLOY_HOOK_WEB: ${{ secrets.VERCEL_DEPLOY_HOOK_WEB }}
-        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_WEB"
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_WEB" ]; then
+            echo "VERCEL_DEPLOY_HOOK_WEB is not set; skipping"
+            exit 0
+          fi
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_WEB"
 
       - name: Wait for API health
         env:

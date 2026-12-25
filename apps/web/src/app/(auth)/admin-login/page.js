@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
+  const router = useRouter();
+
   useEffect(() => {
-    window.location.href = `${API_URL.replace(/\/api\/v1$/, "")}/api/v1/auth/google`;
-  }, []);
+    router.replace("/login");
+  }, [router]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas">
-      <p className="text-13 text-steel">Redirecting to Google sign-in…</p>
+      <p className="text-13 text-steel">Redirecting to sign in…</p>
     </div>
   );
 }

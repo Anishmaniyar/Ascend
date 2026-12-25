@@ -1,29 +1,34 @@
 import { Router } from "express";
 import {
   getCurrentUser,
-  googleAuthStart,
-  googleCallback,
+  login,
   logout,
   refresh,
+  register,
 } from "./auth.controllers.js";
 import { authenticate } from "../../middleware/authenticate.middleware.js";
 import { rateLimit, RATE_LIMIT_POLICIES } from "../../middleware/rateLimit.middleware.js";
+import validate from "../../middleware/validate.middleware.js";
+import { loginSchema, registerSchema } from "./auth.validation.js";
 
 const router = Router();
 
-// NOTE: POST /register and POST /login (email/password) removed for V1.
-// Google is the only way in; the callback completes login AND signup.
+router.post(
+  "/register",
+  rateLimit(RATE_LIMIT_POLICIES.AUTH_REGISTER || RATE_LIMIT_POLICIES.AUTH_LOGIN),
+  validate(registerSchema),
+  register,
+);
 
-// Start Google OAuth flow -> redirects to Google
-router.get("/google", rateLimit(RATE_LIMIT_POLICIES.OAUTH_START), googleAuthStart);
+router.post(
+  "/login",
+  rateLimit(RATE_LIMIT_POLICIES.AUTH_LOGIN),
+  validate(loginSchema),
+  login,
+);
 
-// Google redirect URI -> session creation -> refresh cookie -> frontend redirect
-router.get("/google/callback", rateLimit(RATE_LIMIT_POLICIES.OAUTH_CALLBACK), googleCallback);
-
-// Rotate refresh token -> new access token + new refresh cookie
 router.post("/refresh", rateLimit(RATE_LIMIT_POLICIES.AUTH_REFRESH), refresh);
 
-// Revoke session -> clear refresh cookie
 router.post("/logout", rateLimit(RATE_LIMIT_POLICIES.AUTH_LOGOUT), logout);
 
 router.get("/me", authenticate, getCurrentUser);

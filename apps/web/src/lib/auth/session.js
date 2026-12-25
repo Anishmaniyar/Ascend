@@ -1,15 +1,21 @@
-// Application session handling for the Google-OAuth flow.
+// Application session handling for the email/password auth flow.
 //
-// After Google redirects back, the backend sets an httpOnly `refresh_token`
-// cookie and lands the browser on /dashboard — no tokens in the URL.
-// The short-lived access token lives ONLY in memory here and is obtained
-// by calling POST /auth/refresh (the cookie is sent automatically).
+// The short-lived access token lives ONLY in memory here. The refresh token
+// is stored in an httpOnly cookie by the backend.
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 let accessToken = null;
 let refreshInFlight = null;
+
+export function setAccessToken(token) {
+  accessToken = token || null;
+}
+
+export function clearAccessToken() {
+  accessToken = null;
+}
 
 async function requestRefresh() {
   const res = await fetch(`${API_URL}/auth/refresh`, {
@@ -26,8 +32,6 @@ async function requestRefresh() {
   return accessToken;
 }
 
-// Returns a valid access token, refreshing via the cookie when needed.
-// Concurrent callers share a single refresh request.
 export function getAccessToken() {
   if (accessToken) return Promise.resolve(accessToken);
   if (!refreshInFlight) {
@@ -38,7 +42,6 @@ export function getAccessToken() {
   return refreshInFlight;
 }
 
-// Authenticated fetch: Bearer access token, one retry after a refresh on 401.
 export async function apiFetch(path, options = {}) {
   const token = await getAccessToken();
 
@@ -67,6 +70,39 @@ export async function apiFetch(path, options = {}) {
   }
 
   return res;
+}
+
+export async function loginRequest(email, password) {
+  const res = await fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.message || "Login failed");
+  }
+
+  setAccessToken(body.data.accessToken);
+  return body.data;
+}
+
+export async function registerRequest(name, email, password) {
+  const res = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.message || "Registration failed");
+  }
+
+  return body.data;
 }
 
 export async function logout() {

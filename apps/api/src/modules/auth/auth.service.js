@@ -1,23 +1,17 @@
 import AppError from "../../utils/AppError.js";
 import * as authRepository from "./auth.repository.js";
 import { findRoleByName } from "../authorization/permission.repository.js";
-import {
-  exchangeAuthorizationCode,
-  verifyGoogleIdentity,
-} from "./google.service.js";
+import bcrypt from "bcrypt";
 import {
   generateAccessToken,
   generateRefreshToken,
   hashRefreshToken,
 } from "./token.service.js";
 
-// NOTE: email/password registration & login were intentionally removed.
-// Google authentication is the only way in. It yields either a new user
-// (signup) or an existing user (login) — both continue into the same
-// application session below.
+const SALT_ROUNDS = 12;
 
-// Handle must be unique when present. Derived from the email prefix so it is
-// stable per user; collisions get a numeric suffix (anish, anish1, ...).
+const normalizeEmail = (email) => email.trim().toLowerCase();
+
 const buildHandleBase = (email, fallbackName) => {
   const raw = (email?.split("@")[0] || fallbackName || "user")
     .toLowerCase()
@@ -36,101 +30,72 @@ const generateUniqueHandle = async (email, fallbackName) => {
     candidate = `${base}${attempt + 1}`.slice(0, 50);
   }
 
-  // Vanishingly unlikely: fall back to a time-suffixed handle.
   return `${base}${Date.now().toString(36)}`.slice(0, 50);
 };
 
-// Ensures a Profile row exists without touching an existing one.
-// Google name/picture seed the profile ONLY at creation time.
-const ensureProfileForUser = async (user, { name, picture, email }) => {
+const ensureProfileForUser = async (user, { name, email }) => {
   const existing = await authRepository.findProfileByUserId(user.id);
   if (existing) return existing;
 
   return await authRepository.createProfile({
     userId: user.id,
     displayName: name || user.name,
-    avatarUrl: picture || user.avatar || undefined,
+    avatarUrl: user.avatar || undefined,
     handle: await generateUniqueHandle(email || user.email, name || user.name),
   });
 };
 
-// Find-or-create by (provider + providerUserId).
-export const handleGoogleSignup = async (googleIdentity) => {
-  const { provider, providerUserId, email, name, picture } = googleIdentity;
+const toSafeUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  avatar: user.avatar,
+});
 
-  if (!providerUserId || !email) {
-    throw new AppError("Incomplete Google identity", 400);
-  }
+export const registerUser = async ({ name, email, password }) => {
+  const normalizedEmail = normalizeEmail(email);
 
-  const existing = await authRepository.findAuthAccountByProviderId(
-    provider,
-    providerUserId,
-  );
-
+  const existing = await authRepository.findUserByEmail(normalizedEmail);
   if (existing) {
-    const { user } = existing;
-    // Legacy users (pre-Profile) get backfilled once; everyone else is left
-    // alone so Google never overwrites customized displayName/avatarUrl.
-    await ensureProfileForUser(user, { name, picture, email });
-    return {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-      },
-      isNewUser: false,
-    };
+    throw new AppError("An account with this email already exists", 409);
   }
 
-  // New Google identities always start as USER. Role elevation happens
-  // out-of-band (direct DB) until a user-management API exists.
   const userRole = await findRoleByName("USER");
   if (!userRole) {
     throw new AppError("Authorization is not seeded", 500);
   }
 
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
   const newUser = await authRepository.createUser({
     name,
-    email,
-    avatar: picture,
+    email: normalizedEmail,
     roleId: userRole.id,
+    passwordHash,
   });
 
-  await authRepository.createAuthAccount({
-    userId: newUser.id,
-    provider,
-    providerUserId,
-  });
-
-  // First Google login → seed Profile from Google identity (Phase 3).
-  // NOTE: sequential, not transactional — a crash between User and Profile
-  // creation self-heals via ensureProfileForUser on the next login + the
-  // seed backfill. Promote to prisma.$transaction when touching this again.
-  await ensureProfileForUser(newUser, { name, picture, email });
+  await ensureProfileForUser(newUser, { name, email: normalizedEmail });
 
   return {
-    user: {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      avatar: newUser.avatar,
-    },
-    isNewUser: true,
+    user: toSafeUser(newUser),
   };
 };
 
-// One operation: Google authentication -> app session.
-// code -> Google tokens -> verified identity -> find/create user ->
-// create AuthSession -> access + refresh tokens.
-export const handleGoogleAuthentication = async (code) => {
-  if (!code) {
-    throw new AppError("Missing authorization code", 400);
+export const loginUser = async ({ email, password }) => {
+  const normalizedEmail = normalizeEmail(email);
+
+  const user = await authRepository.findUserByEmail(normalizedEmail);
+
+  if (!user || !user.passwordHash) {
+    throw new AppError("Invalid email or password", 401);
   }
 
-  const tokens = await exchangeAuthorizationCode(code);
-  const identity = await verifyGoogleIdentity(tokens.id_token);
-  const { user, isNewUser } = await handleGoogleSignup(identity);
+  const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+  if (!passwordMatches) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  await ensureProfileForUser(user, { name: user.name, email: user.email });
 
   const refresh = generateRefreshToken();
   await authRepository.createAuthSession({
@@ -142,8 +107,7 @@ export const handleGoogleAuthentication = async (code) => {
   const accessToken = generateAccessToken(user);
 
   return {
-    user,
-    isNewUser,
+    user: toSafeUser(user),
     accessToken,
     refreshToken: refresh.token,
     refreshExpiresAt: refresh.expiresAt,
@@ -163,8 +127,6 @@ const getActiveSessionOrThrow = async (refreshToken) => {
     throw new AppError("Session expired or token is invalid", 401);
   }
 
-  // Reuse detection: a revoked refresh token presented again means the
-  // token may have been stolen. Revoke all active sessions for the user.
   if (session.revokedAt) {
     await authRepository.revokeAllAuthSessionsByUserId(session.userId);
     throw new AppError("Session expired or token is invalid", 401);
@@ -177,11 +139,9 @@ const getActiveSessionOrThrow = async (refreshToken) => {
   return session;
 };
 
-// Refresh rotation: validate old -> revoke old -> issue new pair.
 export const refreshSession = async (refreshToken) => {
   const session = await getActiveSessionOrThrow(refreshToken);
 
-  // Atomic revoke: only the first concurrent caller succeeds.
   const revoked = await authRepository.revokeAuthSessionIfActive(session.id);
   if (revoked.count === 0) {
     await authRepository.revokeAllAuthSessionsByUserId(session.userId);
@@ -204,7 +164,6 @@ export const refreshSession = async (refreshToken) => {
   };
 };
 
-// Logout: revoke the session behind the refresh cookie. Idempotent.
 export const logoutSession = async (refreshToken) => {
   if (!refreshToken) return;
 

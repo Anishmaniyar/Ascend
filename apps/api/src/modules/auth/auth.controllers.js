@@ -1,14 +1,9 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as authService from "./auth.service.js";
-import {
-  createGoogleAuthorizationUrl,
-  generateState,
-} from "./google.service.js";
 import { getRefreshLifetimeMs } from "./token.service.js";
 import { env } from "../../config/env.js";
 import { logger } from "../../shared/logger/logger.js";
 
-const STATE_COOKIE_NAME = "oauth_state";
 const REFRESH_COOKIE_NAME = "refresh_token";
 
 const baseCookieOptions = () => ({
@@ -21,7 +16,7 @@ const baseCookieOptions = () => ({
 const setRefreshCookie = (res, refreshToken) => {
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
     ...baseCookieOptions(),
-    maxAge: getRefreshLifetimeMs(), // 7 days, matches AuthSession.expiresAt
+    maxAge: getRefreshLifetimeMs(),
   });
 };
 
@@ -31,90 +26,53 @@ const clearRefreshCookie = (res) => {
   });
 };
 
-// GET /api/v1/auth/google — start Google auth, redirect to Google.
-export const googleAuthStart = asyncHandler(async (req, res) => {
-  const state = generateState();
+export const register = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
 
-  // Short-lived httpOnly cookie so callback can verify request integrity.
-  res.cookie(STATE_COOKIE_NAME, state, {
-    ...baseCookieOptions(),
-    maxAge: 5 * 60 * 1000, // 5 minutes
+  const result = await authService.registerUser({ name, email, password });
+
+  logger.info(
+    {
+      event: "auth.register.success",
+      requestId: res.locals?.requestId,
+      userId: result.user.id,
+    },
+    "REGISTER SUCCESS",
+  );
+
+  return res.status(201).json({
+    success: true,
+    message: "Account created successfully",
+    data: result,
   });
-
-  const authorizationUrl = createGoogleAuthorizationUrl(state);
-
-  return res.redirect(authorizationUrl);
 });
 
-// GET /api/v1/auth/google/callback — Google redirects here with ?code=&state=
-// Completion point: verify state -> authenticate -> create AuthSession ->
-// set refresh cookie -> redirect to frontend. No tokens in the URL.
-//
-// This endpoint is always hit by browser navigation, so failures redirect
-// to the frontend with a generic error code instead of returning JSON.
-// (No failure details in the URL — they would leak via history/logs.)
-export const googleCallback = asyncHandler(async (req, res) => {
-  const { code, state } = req.query;
-  const stateCookie = req.cookies?.[STATE_COOKIE_NAME];
+export const login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
 
-  // Single-use: clear immediately.
-  res.clearCookie(STATE_COOKIE_NAME, {
-    ...baseCookieOptions(),
+  const result = await authService.loginUser({ email, password });
+
+  setRefreshCookie(res, result.refreshToken);
+
+  logger.info(
+    {
+      event: "auth.login.success",
+      requestId: res.locals?.requestId,
+      userId: result.user.id,
+    },
+    "LOGIN SUCCESS",
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Logged in successfully",
+    data: {
+      user: result.user,
+      accessToken: result.accessToken,
+    },
   });
-
-  // State must match what we issued — mitigates CSRF.
-  if (!state || !stateCookie || state !== stateCookie) {
-    logger.warn(
-      {
-        event: "auth.google.state_mismatch",
-        requestId: res.locals?.requestId,
-        hasCode: Boolean(code),
-        hasState: Boolean(state),
-      },
-      "OAUTH STATE MISMATCH",
-    );
-    return res.redirect(`${env.frontendUrl}/register?error=oauth_state`);
-  }
-
-  try {
-    const { refreshToken, user, isNewUser } =
-      await authService.handleGoogleAuthentication(code);
-
-    setRefreshCookie(res, refreshToken);
-
-    // Business state-change: login vs signup matters for funnel + audit.
-    logger.info(
-      {
-        event: isNewUser ? "auth.signup.success" : "auth.login.success",
-        requestId: res.locals?.requestId,
-        userId: user.id,
-        isNewUser,
-        provider: "GOOGLE",
-      },
-      isNewUser ? "SIGNUP SUCCESS" : "LOGIN SUCCESS",
-    );
-
-    return res.redirect(`${env.frontendUrl}/dashboard`);
-  } catch (error) {
-    // Logged server-side only; the browser gets a generic code.
-    // NOTE: log error.message + statusCode explicitly — pino does not
-    // serialize Error.message/stack from `error` object itself.
-    logger.error(
-      {
-        event: "auth.google.callback.failed",
-        requestId: res.locals?.requestId,
-        statusCode: error?.statusCode,
-        errorMessage: error?.message,
-      },
-      "GOOGLE CALLBACK FAILED",
-    );
-    return res.redirect(`${env.frontendUrl}/register?error=oauth_failed`);
-  }
 });
 
-// POST /api/v1/auth/refresh — rotate refresh token, return fresh access token.
-// The frontend calls this after the OAuth redirect (and whenever the
-// access token expires), keeping the access token in memory.
 export const refresh = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
 
@@ -129,7 +87,6 @@ export const refresh = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/v1/auth/logout — revoke session, clear cookie. Always 200.
 export const logout = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
 
@@ -137,11 +94,10 @@ export const logout = asyncHandler(async (req, res) => {
 
   clearRefreshCookie(res);
 
-  // Session revocation is a state-change — audit it. Idempotent, always 200.
   logger.info(
     {
       event: "auth.session.revoked",
-      requestId: res.locals.requestId,
+      requestId: res.locals?.requestId,
       userId: req.user?.id,
       sessionFound: Boolean(refreshToken),
     },

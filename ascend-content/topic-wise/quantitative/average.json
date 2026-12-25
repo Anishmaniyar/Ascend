@@ -7,5 +7,606 @@
     "Average Speed",
     "Average of Series"
   ],
-  "questions": []
+  "questions": [
+    {
+      "externalId": "AVG-001",
+      "subtopic": "Simple Average",
+      "title": "What is the average of 10, 20, and 30?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15", "isCorrect": false },
+        { "id": "b", "text": "20", "isCorrect": true },
+        { "id": "c", "text": "25", "isCorrect": false },
+        { "id": "d", "text": "30", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 60. Average = 60 / 3 = 20.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["average", "sum"],
+      "reasoningPattern": "Sum divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-002",
+      "subtopic": "Simple Average",
+      "title": "What is the average of 5, 10, 15, and 20?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10", "isCorrect": false },
+        { "id": "b", "text": "12.5", "isCorrect": true },
+        { "id": "c", "text": "15", "isCorrect": false },
+        { "id": "d", "text": "17.5", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 50. Average = 50 / 4 = 12.5.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["average", "sum"],
+      "reasoningPattern": "Sum divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-003",
+      "subtopic": "Simple Average",
+      "title": "The average of three numbers is 12. What is their sum?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "30", "isCorrect": false },
+        { "id": "b", "text": "36", "isCorrect": true },
+        { "id": "c", "text": "42", "isCorrect": false },
+        { "id": "d", "text": "48", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = Average * Count = 12 * 3 = 36.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["average", "sum"],
+      "reasoningPattern": "Multiply average by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-004",
+      "subtopic": "Weighted Average",
+      "title": "A class has 20 boys with average marks 60 and 30 girls with average marks 70. What is the overall average?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "64", "isCorrect": false },
+        { "id": "b", "text": "66", "isCorrect": true },
+        { "id": "c", "text": "68", "isCorrect": false },
+        { "id": "d", "text": "70", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total marks = 20*60 + 30*70 = 1200 + 2100 = 3300. Students = 50. Average = 3300/50 = 66.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["weighted average", "groups"],
+      "reasoningPattern": "Total divided by total count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-005",
+      "subtopic": "Average Speed",
+      "title": "A car travels 60 km at 30 km/h and 60 km at 60 km/h. What is the average speed?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "36 km/h", "isCorrect": false },
+        { "id": "b", "text": "40 km/h", "isCorrect": true },
+        { "id": "c", "text": "45 km/h", "isCorrect": false },
+        { "id": "d", "text": "50 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 120 km. Total time = 60/30 + 60/60 = 2 + 1 = 3 hours. Average speed = 120/3 = 40 km/h.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["average speed", "time"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-006",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the first 5 natural numbers?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2", "isCorrect": false },
+        { "id": "b", "text": "3", "isCorrect": true },
+        { "id": "c", "text": "4", "isCorrect": false },
+        { "id": "d", "text": "5", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 1+2+3+4+5 = 15. Average = 15/5 = 3.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["average", "series"],
+      "reasoningPattern": "Sum of series divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-007",
+      "subtopic": "Simple Average",
+      "title": "The average of 5 numbers is 18. If one number is removed, the average becomes 16. What was the removed number?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "24", "isCorrect": false },
+        { "id": "b", "text": "26", "isCorrect": true },
+        { "id": "c", "text": "28", "isCorrect": false },
+        { "id": "d", "text": "30", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Original sum = 5 * 18 = 90. New sum = 4 * 16 = 64. Removed number = 90 - 64 = 26.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "removed value"],
+      "reasoningPattern": "Compare sums",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-008",
+      "subtopic": "Simple Average",
+      "title": "The average of 8 numbers is 15. If 2 is added to each number, what is the new average?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15", "isCorrect": false },
+        { "id": "b", "text": "17", "isCorrect": true },
+        { "id": "c", "text": "19", "isCorrect": false },
+        { "id": "d", "text": "20", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Adding 2 to each number increases the average by 2. New average = 15 + 2 = 17.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "shift"],
+      "reasoningPattern": "Constant shift changes average by same amount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-009",
+      "subtopic": "Weighted Average",
+      "title": "A mixture contains 40 kg of rice at 50 per kg and 60 kg at 60 per kg. What is the average price per kg?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "54", "isCorrect": false },
+        { "id": "b", "text": "56", "isCorrect": true },
+        { "id": "c", "text": "58", "isCorrect": false },
+        { "id": "d", "text": "60", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total cost = 40*50 + 60*60 = 2000 + 3600 = 5600. Total quantity = 100. Average = 5600/100 = 56.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["weighted average", "mixture"],
+      "reasoningPattern": "Total cost divided by total quantity",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-010",
+      "subtopic": "Average Speed",
+      "title": "A person travels 120 km at 40 km/h and returns 120 km at 60 km/h. What is the average speed for the whole journey?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "48 km/h", "isCorrect": true },
+        { "id": "b", "text": "50 km/h", "isCorrect": false },
+        { "id": "c", "text": "52 km/h", "isCorrect": false },
+        { "id": "d", "text": "55 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Total distance = 240 km. Total time = 120/40 + 120/60 = 3 + 2 = 5 hours. Average speed = 240/5 = 48 km/h.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["average speed", "round trip"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-011",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the first 10 natural numbers?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "5", "isCorrect": false },
+        { "id": "b", "text": "5.5", "isCorrect": true },
+        { "id": "c", "text": "6", "isCorrect": false },
+        { "id": "d", "text": "6.5", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 10*11/2 = 55. Average = 55/10 = 5.5.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "arithmetic series"],
+      "reasoningPattern": "Sum of series divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-012",
+      "subtopic": "Simple Average",
+      "title": "The average of 6 numbers is 14. If 4 is added to each, what is the new average?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "16", "isCorrect": false },
+        { "id": "b", "text": "18", "isCorrect": true },
+        { "id": "c", "text": "20", "isCorrect": false },
+        { "id": "d", "text": "22", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "New average = 14 + 4 = 18.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "shift"],
+      "reasoningPattern": "Constant shift changes average",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-013",
+      "subtopic": "Weighted Average",
+      "title": "A student scores 70 in a subject with weight 2 and 80 in a subject with weight 3. What is the weighted average?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "74", "isCorrect": false },
+        { "id": "b", "text": "76", "isCorrect": true },
+        { "id": "c", "text": "78", "isCorrect": false },
+        { "id": "d", "text": "80", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Weighted sum = 70*2 + 80*3 = 140 + 240 = 380. Total weight = 5. Average = 380/5 = 76.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["weighted average", "weights"],
+      "reasoningPattern": "Weighted sum divided by total weight",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-014",
+      "subtopic": "Average Speed",
+      "title": "A train travels 100 km at 50 km/h and 150 km at 75 km/h. What is the average speed?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "60 km/h", "isCorrect": false },
+        { "id": "b", "text": "62.5 km/h", "isCorrect": true },
+        { "id": "c", "text": "64 km/h", "isCorrect": false },
+        { "id": "d", "text": "66.67 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 250 km. Total time = 100/50 + 150/75 = 2 + 2 = 4 hours. Average speed = 250/4 = 62.5 km/h.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["average speed", "mixed distances"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-015",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the first 20 natural numbers?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10", "isCorrect": false },
+        { "id": "b", "text": "10.5", "isCorrect": true },
+        { "id": "c", "text": "11", "isCorrect": false },
+        { "id": "d", "text": "11.5", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 20*21/2 = 210. Average = 210/20 = 10.5.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "arithmetic series"],
+      "reasoningPattern": "Sum of series divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-016",
+      "subtopic": "Simple Average",
+      "title": "The average of 10 numbers is 25. If 5 is subtracted from each, what is the new average?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15", "isCorrect": false },
+        { "id": "b", "text": "20", "isCorrect": true },
+        { "id": "c", "text": "25", "isCorrect": false },
+        { "id": "d", "text": "30", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "New average = 25 - 5 = 20.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "shift"],
+      "reasoningPattern": "Constant shift changes average",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-017",
+      "subtopic": "Weighted Average",
+      "title": "A mixture has 30 kg at 40 per kg and 70 kg at 60 per kg. What is the average price per kg?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "50", "isCorrect": false },
+        { "id": "b", "text": "54", "isCorrect": true },
+        { "id": "c", "text": "56", "isCorrect": false },
+        { "id": "d", "text": "58", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total cost = 30*40 + 70*60 = 1200 + 4200 = 5400. Total quantity = 100. Average = 5400/100 = 54.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["weighted average", "mixture"],
+      "reasoningPattern": "Total cost divided by total quantity",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-018",
+      "subtopic": "Average Speed",
+      "title": "A car travels 150 km at 50 km/h and returns 150 km at 75 km/h. What is the average speed?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "58.33 km/h", "isCorrect": false },
+        { "id": "b", "text": "60 km/h", "isCorrect": true },
+        { "id": "c", "text": "62.5 km/h", "isCorrect": false },
+        { "id": "d", "text": "65 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 300 km. Total time = 150/50 + 150/75 = 3 + 2 = 5 hours. Average speed = 300/5 = 60 km/h.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["average speed", "round trip"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-019",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the squares of the first 5 natural numbers?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10", "isCorrect": false },
+        { "id": "b", "text": "11", "isCorrect": true },
+        { "id": "c", "text": "12", "isCorrect": false },
+        { "id": "d", "text": "13", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Squares: 1, 4, 9, 16, 25. Sum = 55. Average = 55/5 = 11.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["average", "squares"],
+      "reasoningPattern": "Sum of squares divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-020",
+      "subtopic": "Simple Average",
+      "title": "The average of 5 numbers is 20. If one number is 30, what is the average of the remaining four?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15", "isCorrect": false },
+        { "id": "b", "text": "17.5", "isCorrect": true },
+        { "id": "c", "text": "18", "isCorrect": false },
+        { "id": "d", "text": "20", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total sum = 5 * 20 = 100. Remaining sum = 100 - 30 = 70. Average = 70/4 = 17.5.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["average", "removed value"],
+      "reasoningPattern": "Compare sums",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-021",
+      "subtopic": "Simple Average",
+      "title": "What is the average of 2, 4, 6, 8, and 10?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "5", "isCorrect": false },
+        { "id": "b", "text": "6", "isCorrect": true },
+        { "id": "c", "text": "7", "isCorrect": false },
+        { "id": "d", "text": "8", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Sum = 30. Average = 30/5 = 6.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["average", "sum"],
+      "reasoningPattern": "Sum divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-022",
+      "subtopic": "Weighted Average",
+      "title": "A mixture has 50 kg at 30 per kg and 50 kg at 50 per kg. What is the average price per kg?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "35", "isCorrect": false },
+        { "id": "b", "text": "40", "isCorrect": true },
+        { "id": "c", "text": "45", "isCorrect": false },
+        { "id": "d", "text": "50", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total cost = 50*30 + 50*50 = 1500 + 2500 = 4000. Total quantity = 100. Average = 4000/100 = 40.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["weighted average", "mixture"],
+      "reasoningPattern": "Total cost divided by total quantity",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-023",
+      "subtopic": "Average Speed",
+      "title": "A cyclist rides 30 km at 15 km/h and 30 km at 30 km/h. What is the average speed?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "18 km/h", "isCorrect": false },
+        { "id": "b", "text": "20 km/h", "isCorrect": true },
+        { "id": "c", "text": "22 km/h", "isCorrect": false },
+        { "id": "d", "text": "25 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 60 km. Total time = 30/15 + 30/30 = 2 + 1 = 3 hours. Average speed = 60/3 = 20 km/h.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["average speed", "round trip"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-024",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the first 8 odd numbers?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "6", "isCorrect": false },
+        { "id": "b", "text": "8", "isCorrect": true },
+        { "id": "c", "text": "10", "isCorrect": false },
+        { "id": "d", "text": "12", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "First 8 odd numbers sum to 8^2 = 64. Average = 64/8 = 8.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "odd series"],
+      "reasoningPattern": "Sum of odd numbers divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-025",
+      "subtopic": "Simple Average",
+      "title": "The average of 4 numbers is 15. If one number is 20, what is the sum of the other three?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "30", "isCorrect": false },
+        { "id": "b", "text": "40", "isCorrect": true },
+        { "id": "c", "text": "50", "isCorrect": false },
+        { "id": "d", "text": "60", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total sum = 4 * 15 = 60. Other sum = 60 - 20 = 40.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "sum"],
+      "reasoningPattern": "Compare sums",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-026",
+      "subtopic": "Weighted Average",
+      "title": "A student scores 60 in a 2-credit subject and 90 in a 3-credit subject. What is the weighted average?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "72", "isCorrect": false },
+        { "id": "b", "text": "78", "isCorrect": true },
+        { "id": "c", "text": "80", "isCorrect": false },
+        { "id": "d", "text": "84", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Weighted sum = 60*2 + 90*3 = 120 + 270 = 390. Total credits = 5. Average = 390/5 = 78.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["weighted average", "credits"],
+      "reasoningPattern": "Weighted sum divided by total weight",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-027",
+      "subtopic": "Average Speed",
+      "title": "A person walks 6 km at 3 km/h and runs 6 km at 6 km/h. What is the average speed?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "3.6 km/h", "isCorrect": false },
+        { "id": "b", "text": "4 km/h", "isCorrect": true },
+        { "id": "c", "text": "4.5 km/h", "isCorrect": false },
+        { "id": "d", "text": "5 km/h", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total distance = 12 km. Total time = 6/3 + 6/6 = 2 + 1 = 3 hours. Average speed = 12/3 = 4 km/h.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["average speed", "mixed modes"],
+      "reasoningPattern": "Total distance divided by total time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-028",
+      "subtopic": "Average of Series",
+      "title": "What is the average of the cubes of the first 3 natural numbers?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": true },
+        { "id": "b", "text": "13", "isCorrect": false },
+        { "id": "c", "text": "14", "isCorrect": false },
+        { "id": "d", "text": "15", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Cubes: 1, 8, 27. Sum = 36. Average = 36/3 = 12.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["average", "cubes"],
+      "reasoningPattern": "Sum of cubes divided by count",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-029",
+      "subtopic": "Simple Average",
+      "title": "The average of 8 numbers is 12. If 4 is added to each, what is the new average?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": false },
+        { "id": "b", "text": "16", "isCorrect": true },
+        { "id": "c", "text": "20", "isCorrect": false },
+        { "id": "d", "text": "24", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "New average = 12 + 4 = 16.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["average", "shift"],
+      "reasoningPattern": "Constant shift changes average",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "AVG-030",
+      "subtopic": "Weighted Average",
+      "title": "A mixture has 20 kg at 25 per kg and 80 kg at 45 per kg. What is the average price per kg?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "35", "isCorrect": false },
+        { "id": "b", "text": "41", "isCorrect": true },
+        { "id": "c", "text": "45", "isCorrect": false },
+        { "id": "d", "text": "50", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total cost = 20*25 + 80*45 = 500 + 3600 = 4100. Total quantity = 100. Average = 4100/100 = 41.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["weighted average", "mixture"],
+      "reasoningPattern": "Total cost divided by total quantity",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    }
+  ]
 }

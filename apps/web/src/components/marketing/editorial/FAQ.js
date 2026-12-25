@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: "Do I need to create an account?",
-    a: "Yes. Ascend uses Google sign-in, so you can create your account in one click with no password to remember. Signing in keeps your practice, progress, and history in one place.",
+    a: "Yes. Ascend uses secure email and password sign-in. Signing in keeps your practice, progress, and history in one place.",
   },
 ];
 
