@@ -7,5 +7,606 @@
     "Marked Price",
     "Successive Discounts"
   ],
-  "questions": []
+  "questions": [
+    {
+      "externalId": "PL-001",
+      "subtopic": "Profit and Loss Basics",
+      "title": "An item is bought for 400 and sold for 500. What is the profit?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "50", "isCorrect": false },
+        { "id": "b", "text": "100", "isCorrect": true },
+        { "id": "c", "text": "150", "isCorrect": false },
+        { "id": "d", "text": "200", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = Selling price - Cost price = 500 - 400 = 100.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["profit", "cost price", "selling price"],
+      "reasoningPattern": "Subtract cost from selling price",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-002",
+      "subtopic": "Profit and Loss Basics",
+      "title": "An item is bought for 500 and sold for 400. What is the loss?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "50", "isCorrect": false },
+        { "id": "b", "text": "100", "isCorrect": true },
+        { "id": "c", "text": "150", "isCorrect": false },
+        { "id": "d", "text": "200", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Loss = Cost price - Selling price = 500 - 400 = 100.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["loss", "cost price", "selling price"],
+      "reasoningPattern": "Subtract selling price from cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-003",
+      "subtopic": "Profit and Loss Basics",
+      "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "40%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 100. Profit percentage = 100/400 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["profit percentage", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-004",
+      "subtopic": "Profit and Loss Basics",
+      "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10%", "isCorrect": false },
+        { "id": "b", "text": "20%", "isCorrect": true },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "30%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Loss = 100. Loss percentage = 100/500 * 100 = 20%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["loss percentage", "cost price"],
+      "reasoningPattern": "Loss divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-005",
+      "subtopic": "Discount",
+      "title": "A marked price is 500 and a discount of 20% is given. What is the selling price?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "380", "isCorrect": false },
+        { "id": "b", "text": "400", "isCorrect": true },
+        { "id": "c", "text": "420", "isCorrect": false },
+        { "id": "d", "text": "450", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Discount = 20% of 500 = 100. Selling price = 500 - 100 = 400.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["discount", "selling price"],
+      "reasoningPattern": "Subtract discount from marked price",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-006",
+      "subtopic": "Discount",
+      "title": "A selling price is 400 after a 20% discount. What was the marked price?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "480", "isCorrect": false },
+        { "id": "b", "text": "500", "isCorrect": true },
+        { "id": "c", "text": "520", "isCorrect": false },
+        { "id": "d", "text": "600", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "If selling price is 80% of marked price, then marked price = 400 / 0.8 = 500.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["discount", "marked price"],
+      "reasoningPattern": "Reverse percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-007",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 400 and profit is 25%. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "480", "isCorrect": false },
+        { "id": "b", "text": "500", "isCorrect": true },
+        { "id": "c", "text": "520", "isCorrect": false },
+        { "id": "d", "text": "550", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 25% of 400 = 100. Selling price = 400 + 100 = 500.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["cost price", "profit", "selling price"],
+      "reasoningPattern": "Add profit to cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-008",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 500 and loss is 20%. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "380", "isCorrect": false },
+        { "id": "b", "text": "400", "isCorrect": true },
+        { "id": "c", "text": "420", "isCorrect": false },
+        { "id": "d", "text": "450", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Loss = 20% of 500 = 100. Selling price = 500 - 100 = 400.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["cost price", "loss", "selling price"],
+      "reasoningPattern": "Subtract loss from cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-009",
+      "subtopic": "Discount",
+      "title": "Marked price is 1000 and selling price is 850. What is the discount percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10%", "isCorrect": false },
+        { "id": "b", "text": "15%", "isCorrect": true },
+        { "id": "c", "text": "20%", "isCorrect": false },
+        { "id": "d", "text": "25%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Discount = 1000 - 850 = 150. Discount percentage = 150/1000 * 100 = 15%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["discount percentage", "marked price"],
+      "reasoningPattern": "Discount divided by marked price",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-010",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 600, profit is 20%, and discount is 10%. What is the marked price if selling price equals cost plus profit?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "720", "isCorrect": false },
+        { "id": "b", "text": "800", "isCorrect": true },
+        { "id": "c", "text": "750", "isCorrect": false },
+        { "id": "d", "text": "900", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Selling price = 600 * 1.20 = 720. Marked price = 720 / 0.90 = 800.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["marked price", "profit", "discount"],
+      "reasoningPattern": "Reverse discount to find marked price",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-011",
+      "subtopic": "Successive Discounts",
+      "title": "A marked price of 1000 is discounted by 10% and then by 20%. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "680", "isCorrect": false },
+        { "id": "b", "text": "720", "isCorrect": true },
+        { "id": "c", "text": "700", "isCorrect": false },
+        { "id": "d", "text": "750", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "After first discount, price is 900. After second, price is 900 * 0.80 = 720.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive discount", "selling price"],
+      "reasoningPattern": "Apply discounts in sequence",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-012",
+      "subtopic": "Successive Discounts",
+      "title": "Two successive discounts of 10% and 20% are equivalent to a single discount of what percent?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "26%", "isCorrect": false },
+        { "id": "b", "text": "28%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "32%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Final factor = 0.90 * 0.80 = 0.72. Single discount = 1 - 0.72 = 0.28 = 28%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive discount", "equivalent discount"],
+      "reasoningPattern": "Multiply discount factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-013",
+      "subtopic": "Discount",
+      "title": "A shop gives a 10% discount and still makes 20% profit. If cost price is 500, what is the marked price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "600", "isCorrect": false },
+        { "id": "b", "text": "666.67", "isCorrect": true },
+        { "id": "c", "text": "750", "isCorrect": false },
+        { "id": "d", "text": "600", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Selling price = 500 * 1.20 = 600. Marked price = 600 / 0.90 = 666.67.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["discount", "profit", "marked price"],
+      "reasoningPattern": "Find selling price then reverse discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-014",
+      "subtopic": "Profit and Loss Basics",
+      "title": "If cost price is 800 and selling price is 1000, what is the profit percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "35%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 200. Profit percentage = 200/800 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["profit percentage", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-015",
+      "subtopic": "Profit and Loss Basics",
+      "title": "If selling price is 900 and loss is 10%, what is the cost price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "990", "isCorrect": false },
+        { "id": "b", "text": "1000", "isCorrect": true },
+        { "id": "c", "text": "1100", "isCorrect": false },
+        { "id": "d", "text": "950", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Selling price = 90% of cost price. Cost price = 900 / 0.90 = 1000.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["loss percentage", "cost price"],
+      "reasoningPattern": "Reverse percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-016",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 500, profit is 20%, and discount is 10%. What is the marked price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "600", "isCorrect": false },
+        { "id": "b", "text": "666.67", "isCorrect": true },
+        { "id": "c", "text": "700", "isCorrect": false },
+        { "id": "d", "text": "750", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Selling price = 500 * 1.20 = 600. Marked price = 600 / 0.90 = 666.67.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["marked price", "profit", "discount"],
+      "reasoningPattern": "Combine profit and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-017",
+      "subtopic": "Successive Discounts",
+      "title": "A marked price of 2000 is discounted by 25% and then by 20%. What is the selling price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1100", "isCorrect": false },
+        { "id": "b", "text": "1200", "isCorrect": true },
+        { "id": "c", "text": "1250", "isCorrect": false },
+        { "id": "d", "text": "1300", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "After first discount: 2000 * 0.75 = 1500. After second: 1500 * 0.80 = 1200.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["successive discount", "selling price"],
+      "reasoningPattern": "Apply discounts in sequence",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-018",
+      "subtopic": "Discount",
+      "title": "A shopkeeper marks an item 40% above cost and gives a 20% discount. What is the profit percentage?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10%", "isCorrect": false },
+        { "id": "b", "text": "12%", "isCorrect": true },
+        { "id": "c", "text": "15%", "isCorrect": false },
+        { "id": "d", "text": "20%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Marked factor = 1.40. Discount factor = 0.80. Final factor = 1.40 * 0.80 = 1.12. Profit = 12%.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["marked price", "discount", "profit"],
+      "reasoningPattern": "Combine markup and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-019",
+      "subtopic": "Profit and Loss Basics",
+      "title": "If cost price is 750 and selling price is 900, what is the profit percentage?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15%", "isCorrect": false },
+        { "id": "b", "text": "20%", "isCorrect": true },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "30%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 150. Profit percentage = 150/750 * 100 = 20%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["profit percentage", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-020",
+      "subtopic": "Profit and Loss Basics",
+      "title": "If selling price is 800 and loss is 20%, what is the cost price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "960", "isCorrect": false },
+        { "id": "b", "text": "1000", "isCorrect": true },
+        { "id": "c", "text": "1040", "isCorrect": false },
+        { "id": "d", "text": "1080", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Selling price = 80% of cost price. Cost price = 800 / 0.80 = 1000.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["loss percentage", "cost price"],
+      "reasoningPattern": "Reverse percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-021",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 600 and selling price is 750. What is the profit percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "35%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 150. Profit percentage = 150/600 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["profit percentage", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-022",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 800 and selling price is 680. What is the loss percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10%", "isCorrect": false },
+        { "id": "b", "text": "15%", "isCorrect": true },
+        { "id": "c", "text": "20%", "isCorrect": false },
+        { "id": "d", "text": "25%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Loss = 120. Loss percentage = 120/800 * 100 = 15%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["loss percentage", "cost price"],
+      "reasoningPattern": "Loss divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-023",
+      "subtopic": "Discount",
+      "title": "Marked price is 1200 and discount is 15%. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "980", "isCorrect": false },
+        { "id": "b", "text": "1020", "isCorrect": true },
+        { "id": "c", "text": "1050", "isCorrect": false },
+        { "id": "d", "text": "1080", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Discount = 15% of 1200 = 180. Selling price = 1200 - 180 = 1020.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["discount", "selling price"],
+      "reasoningPattern": "Subtract discount from marked price",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-024",
+      "subtopic": "Discount",
+      "title": "Selling price is 850 after a 15% discount. What was the marked price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "950", "isCorrect": false },
+        { "id": "b", "text": "1000", "isCorrect": true },
+        { "id": "c", "text": "1050", "isCorrect": false },
+        { "id": "d", "text": "1100", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Marked price = 850 / 0.85 = 1000.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["discount", "marked price"],
+      "reasoningPattern": "Reverse percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-025",
+      "subtopic": "Successive Discounts",
+      "title": "A marked price of 1000 is discounted by 10% and then by 10% again. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "800", "isCorrect": false },
+        { "id": "b", "text": "810", "isCorrect": true },
+        { "id": "c", "text": "820", "isCorrect": false },
+        { "id": "d", "text": "850", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "After first discount: 900. After second: 900 * 0.90 = 810.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive discount", "selling price"],
+      "reasoningPattern": "Apply discounts in sequence",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-026",
+      "subtopic": "Successive Discounts",
+      "title": "Two successive discounts of 20% and 10% are equivalent to a single discount of what percent?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "26%", "isCorrect": false },
+        { "id": "b", "text": "28%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "32%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Final factor = 0.80 * 0.90 = 0.72. Single discount = 1 - 0.72 = 0.28 = 28%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive discount", "equivalent discount"],
+      "reasoningPattern": "Multiply discount factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-027",
+      "subtopic": "Marked Price",
+      "title": "Cost price is 400, profit is 25%, and discount is 10%. What is the marked price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "555.56", "isCorrect": true },
+        { "id": "b", "text": "500", "isCorrect": false },
+        { "id": "c", "text": "600", "isCorrect": false },
+        { "id": "d", "text": "625", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Selling price = 400 * 1.25 = 500. Marked price = 500 / 0.90 = 555.56.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["marked price", "profit", "discount"],
+      "reasoningPattern": "Combine profit and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-028",
+      "subtopic": "Successive Discounts",
+      "title": "A marked price of 2500 is discounted by 20% and then by 25%. What is the selling price?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1500", "isCorrect": true },
+        { "id": "b", "text": "1600", "isCorrect": false },
+        { "id": "c", "text": "1700", "isCorrect": false },
+        { "id": "d", "text": "1800", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "After first discount: 2500 * 0.80 = 2000. After second: 2000 * 0.75 = 1500.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["successive discount", "selling price"],
+      "reasoningPattern": "Apply discounts in sequence",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-029",
+      "subtopic": "Discount",
+      "title": "A shopkeeper marks an item 50% above cost and gives a 20% discount. What is the profit percentage?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": true },
+        { "id": "b", "text": "25%", "isCorrect": false },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "15%", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Marked factor = 1.50. Discount factor = 0.80. Final factor = 1.50 * 0.80 = 1.20. Profit = 20%.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["marked price", "discount", "profit"],
+      "reasoningPattern": "Combine markup and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PL-030",
+      "subtopic": "Profit and Loss Basics",
+      "title": "If cost price is 900 and selling price is 1080, what is the profit percentage?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15%", "isCorrect": false },
+        { "id": "b", "text": "18%", "isCorrect": false },
+        { "id": "c", "text": "20%", "isCorrect": true },
+        { "id": "d", "text": "25%", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "Profit = 180. Profit percentage = 180/900 * 100 = 20%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["profit percentage", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    }
+  ]
 }
