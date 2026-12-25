@@ -7,5 +7,606 @@
     "Mean Proportional",
     "Partnership Ratios"
   ],
-  "questions": []
+  "questions": [
+    {
+      "externalId": "RP-001",
+      "subtopic": "Ratio Basics",
+      "title": "What is the ratio of 12 to 18 in simplest form?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2:3", "isCorrect": true },
+        { "id": "b", "text": "3:2", "isCorrect": false },
+        { "id": "c", "text": "4:6", "isCorrect": false },
+        { "id": "d", "text": "6:9", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Divide both terms by 6: 12:18 = 2:3.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["ratio", "simplification"],
+      "reasoningPattern": "Divide by greatest common divisor",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-002",
+      "subtopic": "Ratio Basics",
+      "title": "If A:B = 2:3 and B:C = 3:4, what is A:C?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1:2", "isCorrect": true },
+        { "id": "b", "text": "2:4", "isCorrect": false },
+        { "id": "c", "text": "3:4", "isCorrect": false },
+        { "id": "d", "text": "1:3", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "A:B:C = 2:3:4, so A:C = 2:4 = 1:2.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "compound ratio"],
+      "reasoningPattern": "Combine ratios",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-003",
+      "subtopic": "Ratio Basics",
+      "title": "Divide 120 in the ratio 3:5. What is the smaller part?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "45", "isCorrect": true },
+        { "id": "b", "text": "75", "isCorrect": false },
+        { "id": "c", "text": "60", "isCorrect": false },
+        { "id": "d", "text": "30", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Total parts = 8. Smaller part = 3/8 * 120 = 45.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "division"],
+      "reasoningPattern": "Find part from total parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-004",
+      "subtopic": "Proportion",
+      "title": "If 4:5 :: 8:x, what is x?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "9", "isCorrect": false },
+        { "id": "b", "text": "10", "isCorrect": true },
+        { "id": "c", "text": "12", "isCorrect": false },
+        { "id": "d", "text": "16", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "4/5 = 8/x. Cross multiply: 4x = 40, so x = 10.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-005",
+      "subtopic": "Proportion",
+      "title": "Which pair is in proportion: 2:3 and 4:6?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "Yes", "isCorrect": true },
+        { "id": "b", "text": "No", "isCorrect": false },
+        { "id": "c", "text": "Cannot be determined", "isCorrect": false },
+        { "id": "d", "text": "Only if x = 6", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "2/3 = 4/6, so the pairs are in proportion.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["proportion", "equality"],
+      "reasoningPattern": "Compare ratios",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-006",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 4 and 16?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "6", "isCorrect": false },
+        { "id": "b", "text": "8", "isCorrect": true },
+        { "id": "c", "text": "10", "isCorrect": false },
+        { "id": "d", "text": "12", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(4 * 16) = sqrt(64) = 8.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-007",
+      "subtopic": "Ratio Basics",
+      "title": "If A:B = 4:7, what is B:A?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "4:7", "isCorrect": false },
+        { "id": "b", "text": "7:4", "isCorrect": true },
+        { "id": "c", "text": "11:4", "isCorrect": false },
+        { "id": "d", "text": "7:11", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Reverse the ratio: B:A = 7:4.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["ratio", "reverse"],
+      "reasoningPattern": "Swap ratio terms",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-008",
+      "subtopic": "Proportion",
+      "title": "If 5:8 :: x:24, what is x?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": false },
+        { "id": "b", "text": "15", "isCorrect": true },
+        { "id": "c", "text": "18", "isCorrect": false },
+        { "id": "d", "text": "20", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "5/8 = x/24. Cross multiply: 8x = 120, so x = 15.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-009",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 9 and 25?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": false },
+        { "id": "b", "text": "15", "isCorrect": true },
+        { "id": "c", "text": "18", "isCorrect": false },
+        { "id": "d", "text": "20", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(9 * 25) = sqrt(225) = 15.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-010",
+      "subtopic": "Partnership Ratios",
+      "title": "A and B invest 2000 and 3000. What is their profit ratio?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2:3", "isCorrect": true },
+        { "id": "b", "text": "3:2", "isCorrect": false },
+        { "id": "c", "text": "1:2", "isCorrect": false },
+        { "id": "d", "text": "5:3", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Profit ratio equals investment ratio: 2000:3000 = 2:3.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["partnership", "profit ratio"],
+      "reasoningPattern": "Investment ratio equals profit ratio",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-011",
+      "subtopic": "Partnership Ratios",
+      "title": "A invests for 6 months and B for 12 months. A invests 4000 and B invests 3000. What is their profit ratio?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2:3", "isCorrect": true },
+        { "id": "b", "text": "4:3", "isCorrect": false },
+        { "id": "c", "text": "3:2", "isCorrect": false },
+        { "id": "d", "text": "1:1", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "A's equivalent = 4000 * 6 = 24000. B's equivalent = 3000 * 12 = 36000. Ratio = 24000:36000 = 2:3.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["partnership", "time", "investment"],
+      "reasoningPattern": "Multiply investment by time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-012",
+      "subtopic": "Ratio Basics",
+      "title": "Divide 200 in the ratio 2:3. What is the larger part?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "80", "isCorrect": false },
+        { "id": "b", "text": "120", "isCorrect": true },
+        { "id": "c", "text": "100", "isCorrect": false },
+        { "id": "d", "text": "150", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total parts = 5. Larger part = 3/5 * 200 = 120.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "division"],
+      "reasoningPattern": "Find part from total parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-013",
+      "subtopic": "Proportion",
+      "title": "If 3:4 :: 9:x, what is x?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10", "isCorrect": false },
+        { "id": "b", "text": "12", "isCorrect": true },
+        { "id": "c", "text": "15", "isCorrect": false },
+        { "id": "d", "text": "18", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "3/4 = 9/x. Cross multiply: 3x = 36, so x = 12.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-014",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 16 and 36?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20", "isCorrect": false },
+        { "id": "b", "text": "24", "isCorrect": true },
+        { "id": "c", "text": "28", "isCorrect": false },
+        { "id": "d", "text": "30", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(16 * 36) = sqrt(576) = 24.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-015",
+      "subtopic": "Partnership Ratios",
+      "title": "A and B invest 5000 and 8000 for the same time. If total profit is 3900, what is A's share?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1500", "isCorrect": true },
+        { "id": "b", "text": "2400", "isCorrect": false },
+        { "id": "c", "text": "1800", "isCorrect": false },
+        { "id": "d", "text": "2100", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Ratio = 5:8. Total parts = 13. A's share = 5/13 * 3900 = 1500.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["partnership", "profit share"],
+      "reasoningPattern": "Divide profit by ratio parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-016",
+      "subtopic": "Ratio Basics",
+      "title": "If x:y = 3:4 and x + y = 35, what is x?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": false },
+        { "id": "b", "text": "15", "isCorrect": true },
+        { "id": "c", "text": "18", "isCorrect": false },
+        { "id": "d", "text": "20", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "x = 3/7 * 35 = 15. Divide 35 by 7 to get 5, then multiply by 3.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["ratio", "sum constraint"],
+      "reasoningPattern": "Use total parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-017",
+      "subtopic": "Proportion",
+      "title": "If 2:3 :: 4:x and x is increased by 2, what is the new value?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "6", "isCorrect": false },
+        { "id": "b", "text": "7", "isCorrect": false },
+        { "id": "c", "text": "8", "isCorrect": true },
+        { "id": "d", "text": "9", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "2/3 = 4/x gives x = 6. Increased by 2 gives 8.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["proportion", "increase"],
+      "reasoningPattern": "Solve then adjust",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-018",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 25 and 49?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "30", "isCorrect": false },
+        { "id": "b", "text": "35", "isCorrect": true },
+        { "id": "c", "text": "40", "isCorrect": false },
+        { "id": "d", "text": "45", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(25 * 49) = sqrt(1225) = 35.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-019",
+      "subtopic": "Partnership Ratios",
+      "title": "A, B, and C invest 2000, 3000, and 4000. Total profit is 1800. What is B's share?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "500", "isCorrect": false },
+        { "id": "b", "text": "600", "isCorrect": true },
+        { "id": "c", "text": "700", "isCorrect": false },
+        { "id": "d", "text": "800", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Ratio = 2:3:4. Total parts = 9. B's share = 3/9 * 1800 = 600.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["partnership", "profit share"],
+      "reasoningPattern": "Divide profit by ratio parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-020",
+      "subtopic": "Ratio Basics",
+      "title": "If the ratio of boys to girls is 5:3 and there are 40 students, how many girls are there?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "12", "isCorrect": false },
+        { "id": "b", "text": "15", "isCorrect": true },
+        { "id": "c", "text": "20", "isCorrect": false },
+        { "id": "d", "text": "25", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Total parts = 8. Girls = 3/8 * 40 = 15.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["ratio", "total count"],
+      "reasoningPattern": "Find part from total parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-021",
+      "subtopic": "Ratio Basics",
+      "title": "What is the ratio of 0.4 to 0.6 in simplest form?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2:3", "isCorrect": true },
+        { "id": "b", "text": "3:2", "isCorrect": false },
+        { "id": "c", "text": "4:6", "isCorrect": false },
+        { "id": "d", "text": "2:5", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "0.4:0.6 = 4:6 = 2:3.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "decimals"],
+      "reasoningPattern": "Convert decimals to integers",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-022",
+      "subtopic": "Proportion",
+      "title": "If 7:9 :: 28:x, what is x?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "32", "isCorrect": false },
+        { "id": "b", "text": "36", "isCorrect": true },
+        { "id": "c", "text": "40", "isCorrect": false },
+        { "id": "d", "text": "42", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "7/9 = 28/x. Cross multiply: 7x = 252, so x = 36.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-023",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 1 and 64?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "4", "isCorrect": false },
+        { "id": "b", "text": "8", "isCorrect": true },
+        { "id": "c", "text": "16", "isCorrect": false },
+        { "id": "d", "text": "32", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(1 * 64) = 8.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-024",
+      "subtopic": "Partnership Ratios",
+      "title": "A and B invest 3000 and 5000. Total profit is 4000. What is B's share?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "1500", "isCorrect": false },
+        { "id": "b", "text": "2500", "isCorrect": true },
+        { "id": "c", "text": "2000", "isCorrect": false },
+        { "id": "d", "text": "3000", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Ratio = 3:5. Total parts = 8. B's share = 5/8 * 4000 = 2500.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["partnership", "profit share"],
+      "reasoningPattern": "Divide profit by ratio parts",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-025",
+      "subtopic": "Ratio Basics",
+      "title": "If A:B = 2:3, what is (A+B):B?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "5:3", "isCorrect": true },
+        { "id": "b", "text": "2:5", "isCorrect": false },
+        { "id": "c", "text": "3:5", "isCorrect": false },
+        { "id": "d", "text": "5:2", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "A+B = 2+3 = 5 parts. B = 3 parts. Ratio = 5:3.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "sum"],
+      "reasoningPattern": "Add ratio terms",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-026",
+      "subtopic": "Proportion",
+      "title": "If 4:7 :: 12:x, what is x?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "18", "isCorrect": false },
+        { "id": "b", "text": "21", "isCorrect": true },
+        { "id": "c", "text": "24", "isCorrect": false },
+        { "id": "d", "text": "28", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "4/7 = 12/x. Cross multiply: 4x = 84, so x = 21.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-027",
+      "subtopic": "Mean Proportional",
+      "title": "What is the mean proportional between 4 and 9?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "5", "isCorrect": false },
+        { "id": "b", "text": "6", "isCorrect": true },
+        { "id": "c", "text": "7", "isCorrect": false },
+        { "id": "d", "text": "8", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Mean proportional = sqrt(4 * 9) = sqrt(36) = 6.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["mean proportional", "geometric mean"],
+      "reasoningPattern": "Square root of product",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-028",
+      "subtopic": "Partnership Ratios",
+      "title": "A and B invest 4000 and 6000 for 12 and 6 months respectively. What is their profit ratio?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "2:1", "isCorrect": false },
+        { "id": "b", "text": "3:2", "isCorrect": true },
+        { "id": "c", "text": "4:3", "isCorrect": false },
+        { "id": "d", "text": "3:4", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "A's equivalent = 4000 * 12 = 48000. B's equivalent = 6000 * 6 = 36000. Ratio = 48000:36000 = 4:3.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["partnership", "time", "investment"],
+      "reasoningPattern": "Multiply investment by time",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-029",
+      "subtopic": "Ratio Basics",
+      "title": "If x:y = 2:3 and y:z = 4:5, what is x:z?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "8:15", "isCorrect": true },
+        { "id": "b", "text": "3:5", "isCorrect": false },
+        { "id": "c", "text": "5:8", "isCorrect": false },
+        { "id": "d", "text": "2:5", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "x:y = 2:3 = 8:12. y:z = 4:5 = 12:15. So x:z = 8:15.",
+      "estimatedTime": "2:30",
+      "conceptTags": ["compound ratio", "chain ratio"],
+      "reasoningPattern": "Make middle term equal",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "RP-030",
+      "subtopic": "Proportion",
+      "title": "If 5:8 :: 15:x, what is x?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20", "isCorrect": false },
+        { "id": "b", "text": "24", "isCorrect": true },
+        { "id": "c", "text": "30", "isCorrect": false },
+        { "id": "d", "text": "32", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "5/8 = 15/x. Cross multiply: 5x = 120, so x = 24.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["proportion", "cross multiplication"],
+      "reasoningPattern": "Solve proportion",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    }
+  ]
 }
