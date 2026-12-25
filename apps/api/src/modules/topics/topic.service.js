@@ -8,13 +8,13 @@ import {
   CACHE_PATTERNS,
 } from "../../cache/redis.client.js";
 
-export const getAllTopics = async (userId) => {
+export const getAllTopics = async (_userId) => {
   const { data } = await withCacheAside(
     CACHE_KEYS.CURRICULUM_TREE,
     () => topicRepository.findAllTopics(),
     CACHE_TTL.CURRICULUM_TREE,
   );
-  return data;
+  return [...data].sort((a, b) => a.title.localeCompare(b.title));
 };
 
 export const getAllSheets = async (userId) => {
@@ -74,7 +74,7 @@ export const getSheetQuestions = async (sheetId, userId) => {
   };
 };
 
-export const getSubTopicById = async (topicId, userId) => {
+export const getSubTopicById = async (topicId, _userId) => {
   const { data } = await withCacheAside(
     CACHE_KEYS.SUBTOPICS_BY_TOPIC(topicId),
     () => topicRepository.findSubtopicById(topicId),

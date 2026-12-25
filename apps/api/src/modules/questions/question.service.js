@@ -58,6 +58,8 @@ export const getQuestions = async (subtopicId, options = {}) => {
           search,
           limit,
           cursor,
+          sortBy,
+          sortOrder,
         });
       return {
         questions: sanitizeList(rows),

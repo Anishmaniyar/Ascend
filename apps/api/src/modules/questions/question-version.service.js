@@ -1,7 +1,6 @@
 import prisma from "../../db.js";
 import { logger } from "../../shared/logger/logger.js";
 
-const VERSION_BATCH_SIZE = 100;
 
 // Track question content versions using the existing schema
 // This service manages version history without adding new Prisma models

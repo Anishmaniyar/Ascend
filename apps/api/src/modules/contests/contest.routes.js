@@ -10,6 +10,8 @@ import analyticsRouter from "./contest-analytics.routes.js";
 // Public (authenticated) contest browsing + registration.
 export const contestRouter = Router();
 
+contestRouter.use("/analytics", analyticsRouter);
+
 contestRouter.get(
   "/",
   authenticate,

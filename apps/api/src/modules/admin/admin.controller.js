@@ -1,7 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as AdminService from "./admin.service.js";
 
-export const createTopic = asyncHandler(async (req, res, next) => {
+export const createTopic = asyncHandler(async (req, res, _next) => {
   const { title, description } = req.body;
 
   const response = await AdminService.createTopicService(title, description);
@@ -13,7 +13,7 @@ export const createTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateTopic = asyncHandler(async (req, res, next) => {
+export const updateTopic = asyncHandler(async (req, res, _next) => {
   const topicId = req.params.id;
   const updateData = req.body;
 
@@ -26,7 +26,7 @@ export const updateTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteTopic = asyncHandler(async (req, res, next) => {
+export const deleteTopic = asyncHandler(async (req, res, _next) => {
   const topicId = req.params.id;
 
   const response = await AdminService.deleteTopicService(topicId);
@@ -38,7 +38,7 @@ export const deleteTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createSubTopic = asyncHandler(async (req, res, next) => {
+export const createSubTopic = asyncHandler(async (req, res, _next) => {
   const { title, description, topicId } = req.body;
 
   const response = await AdminService.createSubTopicService(
@@ -54,7 +54,7 @@ export const createSubTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateSubTopic = asyncHandler(async (req, res, next) => {
+export const updateSubTopic = asyncHandler(async (req, res, _next) => {
   const subtopicId = req.params.id;
   const updateData = req.body;
 
@@ -70,7 +70,7 @@ export const updateSubTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteSubTopic = asyncHandler(async (req, res, next) => {
+export const deleteSubTopic = asyncHandler(async (req, res, _next) => {
   const subtopicId = req.params.id;
 
   const response = await AdminService.deleteSubTopicService(subtopicId);
@@ -82,7 +82,7 @@ export const deleteSubTopic = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createQuestion = asyncHandler(async (req, res, next) => {
+export const createQuestion = asyncHandler(async (req, res, _next) => {
   const { title, difficulty, type, solution, subtopicId, options } = req.body;
 
   const response = await AdminService.createQuestionService(
@@ -101,7 +101,7 @@ export const createQuestion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateQuestion = asyncHandler(async (req, res, next) => {
+export const updateQuestion = asyncHandler(async (req, res, _next) => {
   const updatedData = req.body;
   const questionId = req.params.id;
 
@@ -117,7 +117,7 @@ export const updateQuestion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteQuestion = asyncHandler(async (req, res, next) => {
+export const deleteQuestion = asyncHandler(async (req, res, _next) => {
   const questionId = req.params.id;
 
   const response = await AdminService.deleteQuestionService(questionId);

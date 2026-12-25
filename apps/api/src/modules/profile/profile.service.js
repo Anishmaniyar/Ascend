@@ -1,6 +1,6 @@
 import AppError from "../../utils/AppError.js";
 import * as ProfileRepository from "./profile.repository.js";
-import { getRedisClient, CACHE_KEYS, CACHE_TTL, withCacheAside, invalidateCacheKey } from "../../cache/redis.client.js";
+import { getRedisClient, CACHE_KEYS, CACHE_TTL, } from "../../cache/redis.client.js";
 import { logger } from "../../shared/logger/logger.js";
 
 // ---------------------------------------------------------------------------

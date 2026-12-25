@@ -1,0 +1,487 @@
+{
+  "generatedAt": "2026-12-25T13:16:39.277Z",
+  "totals": {
+    "topicFiles": 50,
+    "companyFiles": 10,
+    "topicQuestions": 140,
+    "companyQuestions": 30,
+    "totalQuestions": 170
+  },
+  "status": {
+    "topic": {
+      "APPROVED": 132,
+      "DRAFT": 8
+    },
+    "company": {
+      "APPROVED": 28,
+      "DRAFT": 2
+    },
+    "combined": {
+      "APPROVED": 160,
+      "DRAFT": 10
+    }
+  },
+  "difficulty": {
+    "topic": {
+      "EASY": 28,
+      "MEDIUM": 68,
+      "HARD": 44
+    },
+    "company": {
+      "MEDIUM": 16,
+      "EASY": 10,
+      "HARD": 4
+    },
+    "combined": {
+      "EASY": 38,
+      "MEDIUM": 84,
+      "HARD": 48
+    }
+  },
+  "questionsByTopic": {
+    "Simplification": {
+      "questions": 30,
+      "byDifficulty": {
+        "EASY": 6,
+        "MEDIUM": 13,
+        "HARD": 11
+      }
+    },
+    "Percentage": {
+      "questions": 20,
+      "byDifficulty": {
+        "EASY": 4,
+        "MEDIUM": 10,
+        "HARD": 6
+      }
+    },
+    "Profit and Loss": {
+      "questions": 30,
+      "byDifficulty": {
+        "EASY": 6,
+        "MEDIUM": 15,
+        "HARD": 9
+      }
+    },
+    "Ratio and Proportion": {
+      "questions": 30,
+      "byDifficulty": {
+        "EASY": 6,
+        "MEDIUM": 16,
+        "HARD": 8
+      }
+    },
+    "Average": {
+      "questions": 30,
+      "byDifficulty": {
+        "EASY": 6,
+        "MEDIUM": 14,
+        "HARD": 10
+      }
+    }
+  },
+  "questionsByCompany": {
+    "TCS": {
+      "questions": 30,
+      "byDifficulty": {
+        "MEDIUM": 16,
+        "EASY": 10,
+        "HARD": 4
+      },
+      "bySection": {
+        "Numerical Ability": 12,
+        "Logical Reasoning": 11,
+        "Verbal Ability": 7
+      }
+    }
+  },
+  "structuralIssues": {
+    "topic": {
+      "duplicate-option-text": [
+        "PL-013"
+      ]
+    },
+    "company": {
+      "missing-explanation": [
+        "TCS-011"
+      ]
+    }
+  },
+  "exactDuplicates": [
+    {
+      "normalizedTitle": "a marked price is 500 and a discount of 20 is given what is the selling price",
+      "count": 2,
+      "externalIds": [
+        "PCT-008",
+        "PL-005"
+      ],
+      "sourceFiles": [
+        "topic-wise/quantitative/percentage.json",
+        "topic-wise/quantitative/profit-and-loss.json"
+      ],
+      "groups": [
+        "Percentage",
+        "Profit and Loss"
+      ]
+    },
+    {
+      "normalizedTitle": "an item costs 400 and is sold for 500 what is the profit percentage",
+      "count": 2,
+      "externalIds": [
+        "PCT-009",
+        "PL-003"
+      ],
+      "sourceFiles": [
+        "topic-wise/quantitative/percentage.json",
+        "topic-wise/quantitative/profit-and-loss.json"
+      ],
+      "groups": [
+        "Percentage",
+        "Profit and Loss"
+      ]
+    },
+    {
+      "normalizedTitle": "an item costs 500 and is sold for 400 what is the loss percentage",
+      "count": 2,
+      "externalIds": [
+        "PCT-010",
+        "PL-004"
+      ],
+      "sourceFiles": [
+        "topic-wise/quantitative/percentage.json",
+        "topic-wise/quantitative/profit-and-loss.json"
+      ],
+      "groups": [
+        "Percentage",
+        "Profit and Loss"
+      ]
+    },
+    {
+      "normalizedTitle": "a price is increased by 20 and then decreased by 20 what is the net change",
+      "count": 2,
+      "externalIds": [
+        "PCT-017",
+        "TCS-005"
+      ],
+      "sourceFiles": [
+        "topic-wise/quantitative/percentage.json",
+        "company-sheets/tcs.json"
+      ],
+      "groups": [
+        "Percentage",
+        "TCS"
+      ]
+    }
+  ],
+  "nearDuplicates": [
+    {
+      "score": 1,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PL-012",
+        "title": "Two successive discounts of 10% and 20% are equivalent to a single discount of what percent?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-026",
+        "title": "Two successive discounts of 20% and 10% are equivalent to a single discount of what percent?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.976,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-019",
+        "title": "A shopkeeper marks an item 40% above cost and then gives a 20% discount. What is the profit percentage?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-018",
+        "title": "A shopkeeper marks an item 40% above cost and gives a 20% discount. What is the profit percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.95,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-003",
+        "title": "A price is decreased by 10% and then by 20%. What is the total percentage decrease?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PCT-012",
+        "title": "A value is decreased by 20% and then by 10%. What is the total percentage decrease?",
+        "group": "Percentage",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.945,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "AVG-006",
+        "title": "What is the average of the first 5 natural numbers?",
+        "group": "Average",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "AVG-019",
+        "title": "What is the average of the squares of the first 5 natural numbers?",
+        "group": "Average",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.944,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PL-001",
+        "title": "An item is bought for 400 and sold for 500. What is the profit?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-002",
+        "title": "An item is bought for 500 and sold for 400. What is the loss?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.938,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-009",
+        "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PCT-010",
+        "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+        "group": "Percentage",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.938,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-009",
+        "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-004",
+        "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.938,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-010",
+        "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-003",
+        "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.938,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PL-003",
+        "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-004",
+        "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.9,
+      "method": "same-numbers + bag cosine",
+      "a": {
+        "externalId": "PCT-011",
+        "title": "A value is increased by 10% and then by 20%. What is the total percentage increase?",
+        "group": "Percentage",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PCT-012",
+        "title": "A value is decreased by 20% and then by 10%. What is the total percentage decrease?",
+        "group": "Percentage",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.789,
+      "method": "word-bigram Jaccard",
+      "a": {
+        "externalId": "PL-011",
+        "title": "A marked price of 1000 is discounted by 10% and then by 20%. What is the selling price?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-025",
+        "title": "A marked price of 1000 is discounted by 10% and then by 10% again. What is the selling price?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.789,
+      "method": "word-bigram Jaccard",
+      "a": {
+        "externalId": "PL-018",
+        "title": "A shopkeeper marks an item 40% above cost and gives a 20% discount. What is the profit percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "PL-029",
+        "title": "A shopkeeper marks an item 50% above cost and gives a 20% discount. What is the profit percentage?",
+        "group": "Profit and Loss",
+        "kind": "topic"
+      }
+    },
+    {
+      "score": 0.778,
+      "method": "word-bigram Jaccard",
+      "a": {
+        "externalId": "RP-006",
+        "title": "What is the mean proportional between 4 and 16?",
+        "group": "Ratio and Proportion",
+        "kind": "topic"
+      },
+      "b": {
+        "externalId": "RP-027",
+        "title": "What is the mean proportional between 4 and 9?",
+        "group": "Ratio and Proportion",
+        "kind": "topic"
+      }
+    }
+  ],
+  "manualReviewCount": 10,
+  "manualReview": [
+    {
+      "externalId": "PCT-008",
+      "kind": "topic",
+      "group": "Percentage",
+      "section": "Percentage Change",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/percentage.json"
+    },
+    {
+      "externalId": "PCT-009",
+      "kind": "topic",
+      "group": "Percentage",
+      "section": "Percentage Change",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/percentage.json"
+    },
+    {
+      "externalId": "PCT-010",
+      "kind": "topic",
+      "group": "Percentage",
+      "section": "Percentage Change",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/percentage.json"
+    },
+    {
+      "externalId": "PCT-017",
+      "kind": "topic",
+      "group": "Percentage",
+      "section": "Successive Percentage",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/percentage.json"
+    },
+    {
+      "externalId": "PL-003",
+      "kind": "topic",
+      "group": "Profit and Loss",
+      "section": "Profit and Loss Basics",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/profit-and-loss.json"
+    },
+    {
+      "externalId": "PL-004",
+      "kind": "topic",
+      "group": "Profit and Loss",
+      "section": "Profit and Loss Basics",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/profit-and-loss.json"
+    },
+    {
+      "externalId": "PL-005",
+      "kind": "topic",
+      "group": "Profit and Loss",
+      "section": "Discount",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "topic-wise/quantitative/profit-and-loss.json"
+    },
+    {
+      "externalId": "PL-013",
+      "kind": "topic",
+      "group": "Profit and Loss",
+      "section": "Discount",
+      "status": "DRAFT",
+      "issues": [
+        "duplicate-option-text"
+      ],
+      "sourceFile": "topic-wise/quantitative/profit-and-loss.json"
+    },
+    {
+      "externalId": "TCS-005",
+      "kind": "company",
+      "group": "TCS",
+      "section": "Numerical Ability",
+      "status": "DRAFT",
+      "issues": [],
+      "sourceFile": "company-sheets/tcs.json"
+    },
+    {
+      "externalId": "TCS-011",
+      "kind": "company",
+      "group": "TCS",
+      "section": "Verbal Ability",
+      "status": "DRAFT",
+      "issues": [
+        "missing-explanation"
+      ],
+      "sourceFile": "company-sheets/tcs.json"
+    }
+  ],
+  "approvalPolicy": {
+    "automaticApproval": false,
+    "recommendation": "Review questions individually in source files, set status to REVIEWED after content review, then APPROVED only after sign-off. Importers must continue to import only APPROVED records. All records are currently DRAFT; none should be bulk-approved."
+  }
+}

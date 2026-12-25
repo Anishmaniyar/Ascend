@@ -20,6 +20,7 @@ FROM deps AS build
 COPY prisma ./prisma
 COPY src ./src
 COPY scripts ./scripts
+COPY swagger ./swagger
 RUN npx prisma generate --config ./src/config/prisma.config.js
 
 # --- runtime ---
@@ -29,8 +30,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/src ./src
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/swagger ./swagger
 COPY package.json ./
 EXPOSE 5000
 # In production apply committed migrations before booting so the database
 # schema never drifts behind the Prisma client baked into the image.
-CMD ["sh", "-c", "if [ \"$NODE_ENV\" = \"production\" ]; then npx prisma migrate deploy --config ./src/config/prisma.config.js; fi; exec node src/server.js"]
+CMD ["sh", "-c", "if [ \"$NODE_ENV\" = \"production\" ]; then npx prisma migrate deploy --config ./src/config/prisma.config.js || exit 1; fi; exec node src/server.js"]

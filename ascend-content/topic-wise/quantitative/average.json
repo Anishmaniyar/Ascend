@@ -15,18 +15,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15", "isCorrect": false },
-        { "id": "b", "text": "20", "isCorrect": true },
-        { "id": "c", "text": "25", "isCorrect": false },
-        { "id": "d", "text": "30", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "20",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "25",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "30",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 60. Average = 60 / 3 = 20.",
       "estimatedTime": "1:00",
-      "conceptTags": ["average", "sum"],
+      "conceptTags": [
+        "average",
+        "sum"
+      ],
       "reasoningPattern": "Sum divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-002",
@@ -35,18 +54,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10", "isCorrect": false },
-        { "id": "b", "text": "12.5", "isCorrect": true },
-        { "id": "c", "text": "15", "isCorrect": false },
-        { "id": "d", "text": "17.5", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "12.5",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "15",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "17.5",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 50. Average = 50 / 4 = 12.5.",
       "estimatedTime": "1:00",
-      "conceptTags": ["average", "sum"],
+      "conceptTags": [
+        "average",
+        "sum"
+      ],
       "reasoningPattern": "Sum divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-003",
@@ -55,18 +93,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "30", "isCorrect": false },
-        { "id": "b", "text": "36", "isCorrect": true },
-        { "id": "c", "text": "42", "isCorrect": false },
-        { "id": "d", "text": "48", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "30",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "36",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "42",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "48",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = Average * Count = 12 * 3 = 36.",
       "estimatedTime": "1:00",
-      "conceptTags": ["average", "sum"],
+      "conceptTags": [
+        "average",
+        "sum"
+      ],
       "reasoningPattern": "Multiply average by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-004",
@@ -75,18 +132,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "64", "isCorrect": false },
-        { "id": "b", "text": "66", "isCorrect": true },
-        { "id": "c", "text": "68", "isCorrect": false },
-        { "id": "d", "text": "70", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "64",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "66",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "68",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "70",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total marks = 20*60 + 30*70 = 1200 + 2100 = 3300. Students = 50. Average = 3300/50 = 66.",
       "estimatedTime": "2:00",
-      "conceptTags": ["weighted average", "groups"],
+      "conceptTags": [
+        "weighted average",
+        "groups"
+      ],
       "reasoningPattern": "Total divided by total count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-005",
@@ -95,18 +171,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "36 km/h", "isCorrect": false },
-        { "id": "b", "text": "40 km/h", "isCorrect": true },
-        { "id": "c", "text": "45 km/h", "isCorrect": false },
-        { "id": "d", "text": "50 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "36 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "40 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "45 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "50 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total distance = 120 km. Total time = 60/30 + 60/60 = 2 + 1 = 3 hours. Average speed = 120/3 = 40 km/h.",
       "estimatedTime": "2:00",
-      "conceptTags": ["average speed", "time"],
+      "conceptTags": [
+        "average speed",
+        "time"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-006",
@@ -115,18 +210,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "2", "isCorrect": false },
-        { "id": "b", "text": "3", "isCorrect": true },
-        { "id": "c", "text": "4", "isCorrect": false },
-        { "id": "d", "text": "5", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "2",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "3",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "4",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "5",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 1+2+3+4+5 = 15. Average = 15/5 = 3.",
       "estimatedTime": "1:00",
-      "conceptTags": ["average", "series"],
+      "conceptTags": [
+        "average",
+        "series"
+      ],
       "reasoningPattern": "Sum of series divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-007",
@@ -135,18 +249,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "24", "isCorrect": false },
-        { "id": "b", "text": "26", "isCorrect": true },
-        { "id": "c", "text": "28", "isCorrect": false },
-        { "id": "d", "text": "30", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "24",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "26",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "28",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "30",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Original sum = 5 * 18 = 90. New sum = 4 * 16 = 64. Removed number = 90 - 64 = 26.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "removed value"],
+      "conceptTags": [
+        "average",
+        "removed value"
+      ],
       "reasoningPattern": "Compare sums",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-008",
@@ -155,18 +288,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15", "isCorrect": false },
-        { "id": "b", "text": "17", "isCorrect": true },
-        { "id": "c", "text": "19", "isCorrect": false },
-        { "id": "d", "text": "20", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "17",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "19",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "20",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Adding 2 to each number increases the average by 2. New average = 15 + 2 = 17.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "shift"],
+      "conceptTags": [
+        "average",
+        "shift"
+      ],
       "reasoningPattern": "Constant shift changes average by same amount",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-009",
@@ -175,18 +327,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "54", "isCorrect": false },
-        { "id": "b", "text": "56", "isCorrect": true },
-        { "id": "c", "text": "58", "isCorrect": false },
-        { "id": "d", "text": "60", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "54",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "56",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "58",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "60",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total cost = 40*50 + 60*60 = 2000 + 3600 = 5600. Total quantity = 100. Average = 5600/100 = 56.",
       "estimatedTime": "2:00",
-      "conceptTags": ["weighted average", "mixture"],
+      "conceptTags": [
+        "weighted average",
+        "mixture"
+      ],
       "reasoningPattern": "Total cost divided by total quantity",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-010",
@@ -195,18 +366,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "48 km/h", "isCorrect": true },
-        { "id": "b", "text": "50 km/h", "isCorrect": false },
-        { "id": "c", "text": "52 km/h", "isCorrect": false },
-        { "id": "d", "text": "55 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "48 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "50 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "52 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "55 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "a",
       "solution": "Total distance = 240 km. Total time = 120/40 + 120/60 = 3 + 2 = 5 hours. Average speed = 240/5 = 48 km/h.",
       "estimatedTime": "2:00",
-      "conceptTags": ["average speed", "round trip"],
+      "conceptTags": [
+        "average speed",
+        "round trip"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-011",
@@ -215,18 +405,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "5", "isCorrect": false },
-        { "id": "b", "text": "5.5", "isCorrect": true },
-        { "id": "c", "text": "6", "isCorrect": false },
-        { "id": "d", "text": "6.5", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "5",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "5.5",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "6",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "6.5",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 10*11/2 = 55. Average = 55/10 = 5.5.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "arithmetic series"],
+      "conceptTags": [
+        "average",
+        "arithmetic series"
+      ],
       "reasoningPattern": "Sum of series divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-012",
@@ -235,18 +444,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "16", "isCorrect": false },
-        { "id": "b", "text": "18", "isCorrect": true },
-        { "id": "c", "text": "20", "isCorrect": false },
-        { "id": "d", "text": "22", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "16",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "18",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "20",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "22",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "New average = 14 + 4 = 18.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "shift"],
+      "conceptTags": [
+        "average",
+        "shift"
+      ],
       "reasoningPattern": "Constant shift changes average",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-013",
@@ -255,18 +483,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "74", "isCorrect": false },
-        { "id": "b", "text": "76", "isCorrect": true },
-        { "id": "c", "text": "78", "isCorrect": false },
-        { "id": "d", "text": "80", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "74",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "76",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "78",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "80",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Weighted sum = 70*2 + 80*3 = 140 + 240 = 380. Total weight = 5. Average = 380/5 = 76.",
       "estimatedTime": "2:00",
-      "conceptTags": ["weighted average", "weights"],
+      "conceptTags": [
+        "weighted average",
+        "weights"
+      ],
       "reasoningPattern": "Weighted sum divided by total weight",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-014",
@@ -275,18 +522,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "60 km/h", "isCorrect": false },
-        { "id": "b", "text": "62.5 km/h", "isCorrect": true },
-        { "id": "c", "text": "64 km/h", "isCorrect": false },
-        { "id": "d", "text": "66.67 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "60 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "62.5 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "64 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "66.67 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total distance = 250 km. Total time = 100/50 + 150/75 = 2 + 2 = 4 hours. Average speed = 250/4 = 62.5 km/h.",
       "estimatedTime": "2:00",
-      "conceptTags": ["average speed", "mixed distances"],
+      "conceptTags": [
+        "average speed",
+        "mixed distances"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-015",
@@ -295,18 +561,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10", "isCorrect": false },
-        { "id": "b", "text": "10.5", "isCorrect": true },
-        { "id": "c", "text": "11", "isCorrect": false },
-        { "id": "d", "text": "11.5", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "10.5",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "11",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "11.5",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 20*21/2 = 210. Average = 210/20 = 10.5.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "arithmetic series"],
+      "conceptTags": [
+        "average",
+        "arithmetic series"
+      ],
       "reasoningPattern": "Sum of series divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-016",
@@ -315,18 +600,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15", "isCorrect": false },
-        { "id": "b", "text": "20", "isCorrect": true },
-        { "id": "c", "text": "25", "isCorrect": false },
-        { "id": "d", "text": "30", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "20",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "25",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "30",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "New average = 25 - 5 = 20.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "shift"],
+      "conceptTags": [
+        "average",
+        "shift"
+      ],
       "reasoningPattern": "Constant shift changes average",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-017",
@@ -335,18 +639,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "50", "isCorrect": false },
-        { "id": "b", "text": "54", "isCorrect": true },
-        { "id": "c", "text": "56", "isCorrect": false },
-        { "id": "d", "text": "58", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "50",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "54",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "56",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "58",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total cost = 30*40 + 70*60 = 1200 + 4200 = 5400. Total quantity = 100. Average = 5400/100 = 54.",
       "estimatedTime": "2:30",
-      "conceptTags": ["weighted average", "mixture"],
+      "conceptTags": [
+        "weighted average",
+        "mixture"
+      ],
       "reasoningPattern": "Total cost divided by total quantity",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-018",
@@ -355,18 +678,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "58.33 km/h", "isCorrect": false },
-        { "id": "b", "text": "60 km/h", "isCorrect": true },
-        { "id": "c", "text": "62.5 km/h", "isCorrect": false },
-        { "id": "d", "text": "65 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "58.33 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "60 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "62.5 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "65 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total distance = 300 km. Total time = 150/50 + 150/75 = 3 + 2 = 5 hours. Average speed = 300/5 = 60 km/h.",
       "estimatedTime": "2:30",
-      "conceptTags": ["average speed", "round trip"],
+      "conceptTags": [
+        "average speed",
+        "round trip"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-019",
@@ -375,18 +717,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10", "isCorrect": false },
-        { "id": "b", "text": "11", "isCorrect": true },
-        { "id": "c", "text": "12", "isCorrect": false },
-        { "id": "d", "text": "13", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "11",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "12",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "13",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Squares: 1, 4, 9, 16, 25. Sum = 55. Average = 55/5 = 11.",
       "estimatedTime": "2:30",
-      "conceptTags": ["average", "squares"],
+      "conceptTags": [
+        "average",
+        "squares"
+      ],
       "reasoningPattern": "Sum of squares divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-020",
@@ -395,18 +756,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15", "isCorrect": false },
-        { "id": "b", "text": "17.5", "isCorrect": true },
-        { "id": "c", "text": "18", "isCorrect": false },
-        { "id": "d", "text": "20", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "17.5",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "18",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "20",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total sum = 5 * 20 = 100. Remaining sum = 100 - 30 = 70. Average = 70/4 = 17.5.",
       "estimatedTime": "2:00",
-      "conceptTags": ["average", "removed value"],
+      "conceptTags": [
+        "average",
+        "removed value"
+      ],
       "reasoningPattern": "Compare sums",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-021",
@@ -415,18 +795,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "5", "isCorrect": false },
-        { "id": "b", "text": "6", "isCorrect": true },
-        { "id": "c", "text": "7", "isCorrect": false },
-        { "id": "d", "text": "8", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "5",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "6",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "7",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "8",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Sum = 30. Average = 30/5 = 6.",
       "estimatedTime": "1:00",
-      "conceptTags": ["average", "sum"],
+      "conceptTags": [
+        "average",
+        "sum"
+      ],
       "reasoningPattern": "Sum divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-022",
@@ -435,18 +834,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "35", "isCorrect": false },
-        { "id": "b", "text": "40", "isCorrect": true },
-        { "id": "c", "text": "45", "isCorrect": false },
-        { "id": "d", "text": "50", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "35",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "40",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "45",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "50",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total cost = 50*30 + 50*50 = 1500 + 2500 = 4000. Total quantity = 100. Average = 4000/100 = 40.",
       "estimatedTime": "2:00",
-      "conceptTags": ["weighted average", "mixture"],
+      "conceptTags": [
+        "weighted average",
+        "mixture"
+      ],
       "reasoningPattern": "Total cost divided by total quantity",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-023",
@@ -455,18 +873,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "18 km/h", "isCorrect": false },
-        { "id": "b", "text": "20 km/h", "isCorrect": true },
-        { "id": "c", "text": "22 km/h", "isCorrect": false },
-        { "id": "d", "text": "25 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "18 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "20 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "22 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "25 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total distance = 60 km. Total time = 30/15 + 30/30 = 2 + 1 = 3 hours. Average speed = 60/3 = 20 km/h.",
       "estimatedTime": "2:00",
-      "conceptTags": ["average speed", "round trip"],
+      "conceptTags": [
+        "average speed",
+        "round trip"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-024",
@@ -475,18 +912,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "6", "isCorrect": false },
-        { "id": "b", "text": "8", "isCorrect": true },
-        { "id": "c", "text": "10", "isCorrect": false },
-        { "id": "d", "text": "12", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "6",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "8",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "10",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "12",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "First 8 odd numbers sum to 8^2 = 64. Average = 64/8 = 8.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "odd series"],
+      "conceptTags": [
+        "average",
+        "odd series"
+      ],
       "reasoningPattern": "Sum of odd numbers divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-025",
@@ -495,18 +951,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "30", "isCorrect": false },
-        { "id": "b", "text": "40", "isCorrect": true },
-        { "id": "c", "text": "50", "isCorrect": false },
-        { "id": "d", "text": "60", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "30",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "40",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "50",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "60",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total sum = 4 * 15 = 60. Other sum = 60 - 20 = 40.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "sum"],
+      "conceptTags": [
+        "average",
+        "sum"
+      ],
       "reasoningPattern": "Compare sums",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-026",
@@ -515,18 +990,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "72", "isCorrect": false },
-        { "id": "b", "text": "78", "isCorrect": true },
-        { "id": "c", "text": "80", "isCorrect": false },
-        { "id": "d", "text": "84", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "72",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "78",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "80",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "84",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Weighted sum = 60*2 + 90*3 = 120 + 270 = 390. Total credits = 5. Average = 390/5 = 78.",
       "estimatedTime": "2:00",
-      "conceptTags": ["weighted average", "credits"],
+      "conceptTags": [
+        "weighted average",
+        "credits"
+      ],
       "reasoningPattern": "Weighted sum divided by total weight",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-027",
@@ -535,18 +1029,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "3.6 km/h", "isCorrect": false },
-        { "id": "b", "text": "4 km/h", "isCorrect": true },
-        { "id": "c", "text": "4.5 km/h", "isCorrect": false },
-        { "id": "d", "text": "5 km/h", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "3.6 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "4 km/h",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "4.5 km/h",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "5 km/h",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total distance = 12 km. Total time = 6/3 + 6/6 = 2 + 1 = 3 hours. Average speed = 12/3 = 4 km/h.",
       "estimatedTime": "2:30",
-      "conceptTags": ["average speed", "mixed modes"],
+      "conceptTags": [
+        "average speed",
+        "mixed modes"
+      ],
       "reasoningPattern": "Total distance divided by total time",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-028",
@@ -555,18 +1068,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "12", "isCorrect": true },
-        { "id": "b", "text": "13", "isCorrect": false },
-        { "id": "c", "text": "14", "isCorrect": false },
-        { "id": "d", "text": "15", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "12",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "13",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "14",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "15",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "a",
       "solution": "Cubes: 1, 8, 27. Sum = 36. Average = 36/3 = 12.",
       "estimatedTime": "2:30",
-      "conceptTags": ["average", "cubes"],
+      "conceptTags": [
+        "average",
+        "cubes"
+      ],
       "reasoningPattern": "Sum of cubes divided by count",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-029",
@@ -575,18 +1107,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "12", "isCorrect": false },
-        { "id": "b", "text": "16", "isCorrect": true },
-        { "id": "c", "text": "20", "isCorrect": false },
-        { "id": "d", "text": "24", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "12",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "16",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "20",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "24",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "New average = 12 + 4 = 16.",
       "estimatedTime": "1:30",
-      "conceptTags": ["average", "shift"],
+      "conceptTags": [
+        "average",
+        "shift"
+      ],
       "reasoningPattern": "Constant shift changes average",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "AVG-030",
@@ -595,18 +1146,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "35", "isCorrect": false },
-        { "id": "b", "text": "41", "isCorrect": true },
-        { "id": "c", "text": "45", "isCorrect": false },
-        { "id": "d", "text": "50", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "35",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "41",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "45",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "50",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Total cost = 20*25 + 80*45 = 500 + 3600 = 4100. Total quantity = 100. Average = 4100/100 = 41.",
       "estimatedTime": "2:30",
-      "conceptTags": ["weighted average", "mixture"],
+      "conceptTags": [
+        "weighted average",
+        "mixture"
+      ],
       "reasoningPattern": "Total cost divided by total quantity",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     }
   ]
 }

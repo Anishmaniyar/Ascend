@@ -3,7 +3,7 @@ import * as ProfileService from "./profile.service.js";
 import { logger } from "../../shared/logger/logger.js";
 import AppError from "../../utils/AppError.js";
 
-export const getProfile = asyncHandler(async (req, res, next) => {
+export const getProfile = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getProfileService(userId);
@@ -15,7 +15,7 @@ export const getProfile = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getProfileStats = asyncHandler(async (req, res, next) => {
+export const getProfileStats = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getProfileStatsService(userId);
@@ -27,7 +27,7 @@ export const getProfileStats = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getPracticeHistory = asyncHandler(async (req, res, next) => {
+export const getPracticeHistory = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getPracticeHistoryService(userId);
@@ -39,7 +39,7 @@ export const getPracticeHistory = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getActivityHeatmap = asyncHandler(async (req, res, next) => {
+export const getActivityHeatmap = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getUserHeatmapData(userId);
@@ -51,7 +51,7 @@ export const getActivityHeatmap = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateProfile = asyncHandler(async (req, res, next) => {
+export const updateProfile = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   // Batch save: frontend sends all dirty fields in ONE PATCH.
@@ -85,7 +85,7 @@ export const updateProfile = asyncHandler(async (req, res, next) => {
 // Phase 12 (V1): avatar is a URL field on Profile. Raw image upload goes
 // Frontend → object storage → avatarUrl → PATCH /profile (see design doc).
 // This endpoint clears a custom avatar (falls back to initials/Google image).
-export const deleteAvatar = asyncHandler(async (req, res, next) => {
+export const deleteAvatar = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.clearAvatarService(userId);
@@ -97,7 +97,7 @@ export const deleteAvatar = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getContinueSession = asyncHandler(async (req, res, next) => {
+export const getContinueSession = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getContinueSessionService(userId);
@@ -109,7 +109,7 @@ export const getContinueSession = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getRecommendations = asyncHandler(async (req, res, next) => {
+export const getRecommendations = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getRecommendationsService(userId);
@@ -121,7 +121,7 @@ export const getRecommendations = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getSkills = asyncHandler(async (req, res, next) => {
+export const getSkills = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.calculateSkills(userId);
@@ -133,7 +133,7 @@ export const getSkills = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getProgress = asyncHandler(async (req, res, next) => {
+export const getProgress = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const response = await ProfileService.getProgressService(userId);

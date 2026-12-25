@@ -1,4 +1,3 @@
-import AppError from "../utils/AppError.js";
 import { logger } from "../shared/logger/logger.js";
 import { env } from "../config/env.js";
 
@@ -12,7 +11,7 @@ const PRISMA_ERROR_MAP = {
   P2025: { statusCode: 404, message: "Resource not found" },
 };
 
-export const errorHandler = (err, req, res, next) => {
+export const errorHandler = (err, req, res, _next) => {
   let statusCode = err?.statusCode || err?.status;
   let message = err?.message;
 

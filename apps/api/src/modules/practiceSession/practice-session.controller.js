@@ -2,7 +2,7 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import * as practiceService from "./practice-session.service.js";
 import { logger } from "../../shared/logger/logger.js";
 
-export const startPracticeSession = asyncHandler(async (req, res, next) => {
+export const startPracticeSession = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
 
   const { subtopicId, sheetId, mode } = req.body;
@@ -35,7 +35,7 @@ export const startPracticeSession = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getPracticeSession = asyncHandler(async (req, res, next) => {
+export const getPracticeSession = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
   const sessionId = req.params.id;
 
@@ -51,7 +51,7 @@ export const getPracticeSession = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const submitAnswer = asyncHandler(async (req, res, next) => {
+export const submitAnswer = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
   const sessionId = req.params.id;
   const { questionId, selectedOptionId } = req.body;
@@ -85,7 +85,7 @@ export const submitAnswer = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const toggleReviewMark = asyncHandler(async (req, res, next) => {
+export const toggleReviewMark = asyncHandler(async (req, res, _next) => {
   const userId = req.user.id;
   const sessionId = req.params.id;
   const { questionId } = req.body;
@@ -103,7 +103,7 @@ export const toggleReviewMark = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const completePracticeSession = asyncHandler(async (req, res, next) => {
+export const completePracticeSession = asyncHandler(async (req, res, _next) => {
   const sessionId = req.params.id;
   const userId = req.user.id;
 
@@ -130,7 +130,7 @@ export const completePracticeSession = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getResults = asyncHandler(async (req, res, next) => {
+export const getResults = asyncHandler(async (req, res, _next) => {
   const sessionId = req.params.id;
   const userId = req.user.id;
 

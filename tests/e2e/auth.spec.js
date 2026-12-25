@@ -31,8 +31,10 @@ test.describe("authenticated session", () => {
   test("dashboard loads the signed-in user", async () => {
     const page = await context.newPage();
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: /Welcome back/i })).toBeVisible();
-    await expect(page.getByText("E2E USER User").first()).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Your prep, carried forward/i }),
+    ).toBeVisible();
+    await expect(page.getByAltText("E2E USER User").first()).toBeVisible();
     await page.close();
   });
 

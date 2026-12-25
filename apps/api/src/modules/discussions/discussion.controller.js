@@ -2,7 +2,7 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import * as DiscussionService from "./discussion.service.js";
 import { logger } from "../../shared/logger/logger.js";
 
-export const getDiscussions = asyncHandler(async (req, res, next) => {
+export const getDiscussions = asyncHandler(async (req, res, _next) => {
   const parsedPage = Number.parseInt(req.query.page, 10);
   const parsedLimit = Number.parseInt(req.query.limit, 10);
   const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -20,7 +20,7 @@ export const getDiscussions = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getDiscussion = asyncHandler(async (req, res, next) => {
+export const getDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.getDiscussionService(req.params.id, req.user.id);
 
   return res.status(200).json({
@@ -30,7 +30,7 @@ export const getDiscussion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createDiscussion = asyncHandler(async (req, res, next) => {
+export const createDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.createDiscussionService(
     req.user.id,
     req.body,
@@ -53,7 +53,7 @@ export const createDiscussion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateDiscussion = asyncHandler(async (req, res, next) => {
+export const updateDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.updateDiscussionService(
     req.params.id,
     req.user.id,
@@ -68,7 +68,7 @@ export const updateDiscussion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteDiscussion = asyncHandler(async (req, res, next) => {
+export const deleteDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.deleteDiscussionService(
     req.params.id,
     req.user.id,
@@ -82,7 +82,7 @@ export const deleteDiscussion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createComment = asyncHandler(async (req, res, next) => {
+export const createComment = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.createCommentService(
     req.params.id,
     req.user.id,
@@ -96,7 +96,7 @@ export const createComment = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createReply = asyncHandler(async (req, res, next) => {
+export const createReply = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.createReplyService(
     req.params.commentId,
     req.user.id,
@@ -110,7 +110,7 @@ export const createReply = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const likeDiscussion = asyncHandler(async (req, res, next) => {
+export const likeDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.likeDiscussionService(
     req.params.id,
     req.user.id,
@@ -123,7 +123,7 @@ export const likeDiscussion = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const unlikeDiscussion = asyncHandler(async (req, res, next) => {
+export const unlikeDiscussion = asyncHandler(async (req, res, _next) => {
   const response = await DiscussionService.unlikeDiscussionService(
     req.params.id,
     req.user.id,

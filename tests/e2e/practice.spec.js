@@ -48,21 +48,21 @@ test("practice a seeded question from topics to results", async () => {
     new RegExp(`/topics/${content.topic.id}/${content.subtopic.id}`),
   );
 
-  await page.getByRole("button", { name: /Start Practice Session/i }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await expect(page).toHaveURL(/\/practice\/session\?sessionId=/);
 
   await expect(page.getByText(content.question.title)).toBeVisible();
   await page.getByRole("button", { name: new RegExp(`Correct option ${tag}`) }).click();
   await expect(page.getByText("Answer recorded")).toBeVisible();
 
-  await page.getByRole("button", { name: "Submit Session" }).last().click();
+  await page.getByRole("button", { name: "Submit session" }).last().click();
   await expect(
-    page.getByRole("heading", { name: "Submit Practice Session?" }),
+    page.getByRole("heading", { name: "Submit practice session?" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Confirm Submit" }).click();
+  await page.getByRole("button", { name: "Confirm submit" }).click();
 
   await expect(page).toHaveURL(/\/practice\/session\/result\?sessionId=/);
-  await expect(page.getByRole("heading", { name: "Session Complete!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Session complete" })).toBeVisible();
   await expect(page.getByText("Correct", { exact: true })).toBeVisible();
 
   await page.close();

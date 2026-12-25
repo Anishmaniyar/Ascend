@@ -1,287 +1,261 @@
 # Ascend
 
-**Ascend** is an aptitude and placement practice platform. Students work through topics and subtopics, take practice sessions or timed tests, and track progress. Administrators manage questions, topics, sheets, and contests.
+Ascend is an aptitude and placement preparation platform for students preparing for campus placements and competitive exams. Learners study topics and subtopics, practise questions untimed or take timed tests, track progress, and compete on leaderboards. Administrators maintain the question bank, topics, company sheets, badges, and contests.
 
-Live frontend: [configured via Vercel deploy hook]
+- Deployed web app: <https://ascend-web.vercel.app>
+- Deployed API: <https://ascend-api-tpfy.onrender.com>
+- API liveness check: <https://ascend-api-tpfy.onrender.com/health/live>
 
-Live API: [configured via Render deploy hook]
-
-![Node](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5.2.1-000000?logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-7.8.0-2D3748?logo=prisma&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-15.5.0-000000?logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.1.0-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)
+![Express 5](https://img.shields.io/badge/Express-5.2.1-000000?logo=express&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Prisma 7](https://img.shields.io/badge/Prisma-7.8.0-2D3748?logo=prisma&logoColor=white)
+![Next.js 15](https://img.shields.io/badge/Next.js-15.5.0-000000?logo=next.js&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.1.0-06B6D4?logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-1.66.1-221E3A?logo=playwright&logoColor=white)
 
----
+## Overview
 
-## What is Ascend?
+Ascend is a full-stack web application split into two independently deployable apps:
 
-Many aptitude platforms overwhelm students with scattered questions, no clear path, and no way to see progress. Ascend keeps preparation focused: pick a topic, drill subtopics, practice one question at a time or sit a timed test, and review results.
+- **`apps/api`**: Express 5 REST API using Prisma 7 with PostgreSQL, Redis caching, BullMQ background jobs, JWT access tokens, and hashed refresh-token sessions.
+- **`apps/web`**: Next.js 15 App Router frontend for learners, public marketing pages, and an admin area.
 
-A student registers, signs in, browses topics by category, starts a session, answers questions, and receives a score with accuracy and time taken. Progress feeds the dashboard heatmap, streaks, badges, and the leaderboard. Administrators create and maintain topics, subtopics, questions, company sheets, and contests through the admin UI.
-
----
+The product covers the full study loop: browse topics, start a practice or test session, answer server-validated questions, complete the session, and review results. Completed work updates activity history, XP, badges, streaks, and leaderboards. Administrators manage topics, subtopics, questions, badges, company sheets, and contests.
 
 ## Features
 
-- Topic and subtopic browsing with search, filters, and progress bars
-- Practice mode (untimed, immediate feedback) and Test mode (timed, submitted at the end)
-- Question-by-question review with correct answers and solutions
+### Learner experience
+
+- Topic and subtopic browsing with question counts
+- Practice mode with immediate answer feedback and explanations/solutions
+- Timed test mode with server-controlled start/expiry and auto-submit support
+- Session results with correct answers, solutions, accuracy, and time tracking
 - Company-specific preparation sheets with progress tracking
-- Dashboard with greeting, stats, activity heatmap, recent history, and recommendations
-- Progress overview with accuracy by difficulty, strengths, and weaknesses
-- Leaderboards with top three highlighted and the current user pinned at the bottom
-- Badges, streaks, and XP tracking
-- Discussions with posts, comments, replies, and likes
-- Admin management of questions, topics, subtopics, sheets, and contests
-- Role-based access control and permission model
-- Email/password sign-in and Google OAuth
-- Refresh-token sessions stored as hashes, never raw tokens
-- BullMQ background queues and Redis cache
-- Prometheus metrics and Grafana dashboards
-- Docker Compose local stack and production overlay
-- CI: lint, unit tests, integration tests, frontend build, Docker build validation
-- CD: Render API deploy hook and Vercel web deploy hook with health checks
+- Dashboard with stats, activity heatmap, recent history, and recommendations
+- Progress overview, badges, XP, streaks, and leaderboards
+- Practice history and profile/settings pages
+- Discussions with comments, replies, and likes
+- Contests: listing, registration, live attempts, completion, and stored rankings
+- Email/password registration and login; access tokens plus HTTP-only refresh-token cookies
+- Route protection and role-based permissions
 
----
+### Administration
 
-## How it works
+- Create, update, and delete topics, subtopics, questions, and options
+- Create, update, and delete badges
+- Create, update, and delete company sheets
+- Create and manage contests and view contest analytics
+- Question bank read/write APIs with validation (one correct option required)
 
-```mermaid
-flowchart TD
-    A[Student signs in] --> B[Browse topics]
-    B --> C{Choose mode}
-    C -->|Practice| D[Practice session: one question at a time]
-    C -->|Test| E[Timed test session]
-    D --> F[Answer question: immediate feedback]
-    E --> G[Submit test: score and accuracy]
-    F --> D
-    G --> H[Review results]
-    H --> I[Progress updates: heatmap, streak, badges, XP]
-    I --> J[Leaderboard position updates]
-    
-    K[Admin creates topic] --> L[Admin adds subtopics]
-    L --> M[Admin adds questions with options]
-    M --> N[Admin builds company sheets]
-    N --> O[Admin schedules contests]
-```
+### Platform
 
-A student browses topics, chooses practice or test mode, answers questions, and sees results. Every attempt updates progress: the activity heatmap, streak, badges, and XP, which feed the leaderboard. Administrators create topics, subtopics, questions, company sheets, and contests through the admin area.
+- PostgreSQL relational data model (31 Prisma models)
+- Prisma migrations, including password authentication support
+- Redis cache-aside for curriculum and leaderboard reads
+- Transactional outbox and BullMQ background queue support
+- Rate limiting on authentication and abuse-sensitive write endpoints
+- Structured Pino logging with secret redaction
+- Prometheus metrics (`/metrics`) and Grafana dashboards
+- Docker Compose development stack and production overlay
+- Unit, integration, browser end-to-end, and load tests
+- Content review and approval-gated import scripts in `ascend-content/`
+- CI workflow with lint, unit tests, integration tests, web build, and Docker image build stages
 
----
+### Not implemented
+
+- Google OAuth or any third-party social sign-in (the UI/API currently support email/password only)
+- Password reset and transactional email delivery
+- Mobile apps or public shareable profile pages
 
 ## Tech stack
 
-| Layer | Technology | Why it is used |
+| Layer | Technology | Role |
 |---|---|---|
-| API runtime | Node.js 24 | Single runtime for API and worker |
-| API framework | Express 5 | REST routes and middleware |
-| Database | PostgreSQL 16 | Relational store for users, questions, sessions |
-| Database toolkit | Prisma 7.8.0 | Schema, migrations, and typed client |
-| Database driver | @prisma/adapter-pg (local), @prisma/adapter-neon (Neon) | Connection pooling for local Postgres and Neon serverless |
-| Auth | bcrypt, jsonwebtoken | Password hashing and JWT access/refresh sessions |
-| Cache and queues | Redis 7, BullMQ, ioredis | Caching and background jobs |
-| Logging | pino | Structured JSON logs |
-| Frontend | Next.js 15, React 19 | App Router pages and client components |
-| Styling | Tailwind CSS 4 | Utility-first CSS |
-| Charts | recharts | Progress and performance charts |
-| Icons | lucide-react | Consistent icon set |
-| Testing | Node test, Playwright | Unit, integration, and end-to-end tests |
-| Observability | Prometheus, Grafana | Metrics and dashboards |
-| Deployment | Docker Compose, Render, Vercel | Local stack and production hosting |
-
----
+| Runtime | Node.js 24 | API, worker, scripts, and tooling |
+| API framework | Express 5 | REST endpoints and middleware |
+| Database | PostgreSQL 16 | Source of truth for all application data |
+| ORM / migrations | Prisma 7 (`@prisma/adapter-pg`, `@prisma/adapter-neon`) | Schema, migrations, typed database client |
+| Auth | `bcrypt`, `jsonwebtoken` | Password hashing, short-lived access tokens, opaquely stored refresh sessions |
+| Cache | Redis 7, `redis`, `ioredis` | Cache-aside reads and leaderboard projections |
+| Background jobs | BullMQ | Badge evaluation, email, and notification jobs |
+| Validation | Zod 4 | Request-body validation |
+| Logging and metrics | Pino, `@prometheus-io/client`, Prometheus, Grafana | Structured logs and observability |
+| Frontend | Next.js 15 (App Router), React 19 | Learner, marketing, and admin UI |
+| Styling / charts / icons | Tailwind CSS 4, Recharts, lucide-react | Styling, progress charts, icons |
+| Testing | Node test runner, Supertest, Playwright | Unit, API integration, browser end-to-end, load tests |
+| Local / production stack | Docker Compose, Render, Vercel | Local services and hosted API/web |
 
 ## Architecture
 
-```
-ascend/
-├── apps/api/                  # Express backend: server.js, worker.js, src/
-│   ├── src/
-│   │   ├── app.js             # Express app setup
-│   │   ├── server.js          # API entry point (port 5000)
-│   │   ├── worker.js          # BullMQ worker entry point
-│   │   ├── db.js              # Prisma client instance
-│   │   ├── config/            # env validation and Prisma config
-│   │   ├── modules/           # Feature modules: auth, profile, topics, questions, practiceSession, contests, discussions, leaderboard, badges, company, companySheets, admin, authorization, queues
-│   │   ├── routes/            # Route aggregation (routes/index.js)
-│   │   ├── middleware/        # Auth, error, rate-limit middleware
-│   │   ├── cache/             # Redis cache helpers
-│   │   ├── shared/            # Shared utilities
-│   │   └── utils/             # Helper functions
-│   ├── prisma/
-│   │   └── schema.prisma      # Database schema (PostgreSQL)
-│   ├── scripts/               # Seed and maintenance scripts
-│   ├── Dockerfile             # Multi-stage: base, deps, build, runtime
-│   └── package.json
-├── apps/web/                  # Next.js frontend (port 3001)
-│   ├── src/
-│   │   ├── app/               # App Router routes: (app), (auth), (marketing), admin
-│   │   ├── components/        # UI, dashboard, marketing, layout, forms, charts
-│   │   ├── context/           # Practice session context
-│   │   ├── hooks/             # Custom React hooks
-│   │   ├── lib/               # API clients, auth, practice session helpers
-│   │   └── styles/            # Design tokens and component styles
-│   ├── Dockerfile             # Multi-stage: deps, build, runner (standalone output)
-│   └── package.json
-├── prisma/schema.prisma       # Source of truth for the data model
-├── tests/
-│   ├── unit/                  # Node unit tests (auth, profile, cache, queues, etc.)
-│   ├── integration/           # API integration tests (supertest against real DB)
-│   ├── e2e/                   # Playwright browser tests (auth, practice, public, admin, discussions)
-│   └── load/                  # Load runner scripts
-├── docker/
-│   ├── .env.example           # Docker stack environment template
-│   ├── api/, web/, worker/    # Per-service Compose files
-│   ├── postgres/, redis/      # Databases and caches
-│   ├── prometheus/, grafana/  # Observability
-│   └── .env                   # Local Docker env (not committed)
-├── compose.yaml               # Local stack orchestration
-├── compose.prod.yaml          # Production overlay (migrate deploy, no exposed DB ports)
-├── .github/
-│   └── workflows/
-│       ├── ci.yml             # Lint, test, build, validate Docker builds
-│       └── cd.yml             # Render API hook, Vercel web hook, health checks
-└── package.json               # Root workspace scripts
+```mermaid
+flowchart LR
+    U[Browser / Next.js client] -->|HTTPS REST /api/v1| API[Express API]
+    API -->|Prisma adapter - pg or Neon| DB[(PostgreSQL)]
+    API -->|cache-aside reads, projections| REDIS[(Redis)]
+    API -->|outbox rows in same transaction| DB
+    WORKER[BullMQ worker] -->|outbox + jobs| DB
+    WORKER --> REDIS
+    API -->|/metrics| PROM[Prometheus]
+    PROM --> GRAF[Grafana]
+    WEB[Next.js web app] --> U
 ```
 
----
+**Request flow**
+
+1. A browser calls the Next.js app; client code talks to the Express API under `/api/v1`.
+2. Login issues a short-lived JWT access token and sets a hashed opaque refresh token in an HTTP-only cookie. Protected routes authenticate the JWT and check role permissions.
+3. Feature modules validate input, enforce business rules in services, and access PostgreSQL through Prisma repositories.
+4. Read-heavy curriculum and leaderboard responses use Redis cache-aside. XP awards commit the user update, ledger row, and outbox event in one database transaction; Redis leaderboard updates are applied as a projection and retried by the worker on failure.
+5. Prometheus scrapes API metrics; Pino emits structured logs with secrets and sensitive fields redacted.
+
+**Repository layout**
+
+```
+apps/
+  api/
+    src/
+      bootstrap/          # Helmet, CORS, logging, parsers, metrics, health, routes, errors
+      config/             # Environment validation, Prisma config
+      modules/            # auth, topics, questions, practiceSession, profile, badges,
+                          # leaderboard, discussions, contests, companySheets, queues, admin
+      routes/             # /api/v1 router composition
+      middleware/         # Authentication, authorization, validation, rate limiting
+      cache/              # Redis cache-aside helpers
+      shared/             # Logging, rate limiting, queue/outbox utilities
+      utils/              # Error and async helpers
+    prisma/
+      schema.prisma       # Data model
+      migrations/         # Committed SQL migrations
+    scripts/              # Authorization seed and maintenance scripts
+    Dockerfile
+  web/
+    src/
+      app/                # App Router: (marketing), (auth), (app), admin
+      components/         # UI, layout, marketing, dashboard, forms, charts
+      lib/                # API clients, auth helpers, session helpers
+      context/ hooks/ styles/
+    Dockerfile
+swagger/openapi.yaml      # OpenAPI specification
+ascend-content/           # Topic/company content JSON and review/import scripts
+tests/
+  unit/                   # Node unit tests
+  integration/            # Service/database integration tests
+  e2e/                    # Playwright browser specs
+  load/                   # Load runner
+docker/
+  postgres/ redis/ api/ web/ worker/ prometheus/ grafana/  # Per-service Compose files
+compose.yaml              # Local stack includes the services above
+compose.prod.yaml         # Production overlay
+.github/workflows/        # CI and CD workflows
+scripts/                  # CI/config validation helpers
+docs/                     # Versioned documentation and reports
+```
+
+## API overview
+
+- Base URL (local): `http://localhost:5000/api/v1`
+- Authentication: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`
+- Health: `GET /health/live` (process liveness) and `GET /health/ready` (includes database check)
+- Metrics: `GET /metrics` (optional `METRICS_TOKEN` bearer protection)
+- OpenAPI specification: `swagger/openapi.yaml`
+- Versioned documentation: [`docs/README.md`](docs/README.md)
+
+Successful JSON responses follow `{ "success": true, "message": "...", "data": ... }`. Protected routes require `Authorization: Bearer <accessToken>`; the refresh token is stored in an HTTP-only cookie and is never returned in a JSON body.
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 24
-- npm
+- Node.js 24 and npm
 - Docker and Docker Compose (for the full local stack)
-- A PostgreSQL database (local Docker Postgres is provided)
+- A PostgreSQL database and Redis instance (provided by the Docker stack)
 
-### Install
-
-Install all dependencies for both apps:
-
-```sh
-npm run install:all
-```
-
-### Environment setup
-
-Copy the API environment template:
+### 1. Configure environment files
 
 ```sh
 cp apps/api/.env.example apps/api/.env
-```
-
-Fill in `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`), plus any database URLs if not using Docker.
-
-Copy the Docker stack environment template:
-
-```sh
 cp docker/.env.example docker/.env
+cp apps/web/.env.example apps/web/.env.local
 ```
 
-The web app needs `NEXT_PUBLIC_API_URL` (see `apps/web/.env.example`).
-
-### Run locally
-
-With Docker Compose (recommended, starts Postgres, Redis, API, web, worker, Prometheus, Grafana):
+Fill in `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `apps/api/.env` and `docker/.env`. Generate values with:
 
 ```sh
-docker compose --env-file docker/.env up -d --build
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Stop the stack:
+Never commit real credentials. Local Docker Postgres is published on `127.0.0.1:5433`; API on `127.0.0.1:5000`; web on `127.0.0.1:3001`.
+
+### 2. Start the local stack
 
 ```sh
-docker compose --env-file docker/.env down
+npm run docker:up
 ```
 
-View logs:
+This builds and starts Postgres, Redis, the API, the BullMQ worker, the web app, Prometheus, and Grafana using `compose.yaml` and `docker/.env`. Useful scripts:
 
 ```sh
-docker compose --env-file docker/.env logs -f
+npm run docker:logs
+npm run docker:down
 ```
 
-Run the API and web apps directly (requires Postgres and Redis running):
+The development API container runs `prisma db push`, seeds authorization data, and starts the server. Never use `db push` against production.
+
+To run services directly instead (requires Postgres and Redis):
 
 ```sh
+npm run install:all
 npm run dev:api
 npm run dev:web
 ```
 
-The API runs on port 5000. The web app runs on port 3001.
+With direct execution, set `DB_DRIVER=pg` and point `DATABASE_URL`/`DIRECT_URL` at `127.0.0.1:5433` for the Docker Postgres instance.
 
-### Database commands
-
-Generate the Prisma client:
+### 3. Database commands
 
 ```sh
-npm --prefix apps/api run db:gen
+npm --prefix apps/api run db:gen      # Generate Prisma client
+npm --prefix apps/api run db:push     # Sync development schema (local only)
+npm --prefix apps/api run db:seed     # Seed roles, permissions, and badges
+npm --prefix apps/api run db:migrate  # Apply committed migrations (production-safe)
 ```
 
-Push the schema to the database (development):
+Production deployments run `prisma migrate deploy` before starting the API. If a migration fails, the container exits instead of serving against a stale schema. The `20261225000000_add_password_auth` migration adds `users.password_hash`, which is required for email/password login.
 
-```sh
-npm --prefix apps/api run db:push
-```
+### 4. Tests and checks
 
-Seed authorization roles and badges:
-
-```sh
-npm --prefix apps/api run db:seed
-```
-
-In production, migrations are applied with `prisma migrate deploy` (see `compose.prod.yaml`).
-
-### Tests
-
-Run unit and integration tests:
-
-```sh
-npm test
-```
-
-Run unit tests only:
+Unit tests use Node's test runner. Integration tests require a reachable PostgreSQL database with the schema and seed data; they create and remove their own fixtures.
 
 ```sh
 npm run test:unit
-```
-
-Run integration tests only:
-
-```sh
 npm run test:integration
+npm test
 ```
 
-Run end-to-end Playwright tests (requires `E2E_DATABASE_URL` and a browser):
+Set `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in the environment (or in `apps/api/.env`) before running unit tests locally.
+
+Browser tests (Playwright; requires a running web/API stack and an installed browser):
 
 ```sh
 npm run test:e2e
 ```
 
-Run load tests:
+Load tests:
 
 ```sh
 npm run test:load
 ```
 
-Lint both apps:
+Lint and build:
 
 ```sh
 npm --prefix apps/api run lint
 npm --prefix apps/web run lint
-```
-
-Build the web app:
-
-```sh
 npm run build:web
+node scripts/ci-validate-config.mjs
 ```
-
----
 
 ## Environment variables
 
@@ -289,84 +263,78 @@ Backend (`apps/api/.env`):
 
 | Variable | Purpose |
 |---|---|
-| NODE_ENV | Environment: development, test, or production |
-| LOG_LEVEL | Log level: trace, debug, info, warn, error, fatal, silent |
-| HOST | HTTP host (default 0.0.0.0) |
-| PORT | API port (default 5000) |
-| DB_DRIVER | Database driver: pg for local Postgres, neon for Neon serverless |
-| DATABASE_URL | Application connection URL (with connection pooling on Neon) |
-| DIRECT_URL | Direct URL used by Prisma CLI for migrations |
-| JWT_ACCESS_SECRET | Secret for signing access tokens |
-| JWT_REFRESH_SECRET | Secret for signing refresh tokens |
-| JWT_ACCESS_EXPIRES_IN | Access token expiry (default 15m) |
-| JWT_REFRESH_EXPIRES_IN | Refresh token expiry (default 7d) |
-| FRONTEND_URL | Frontend origin for cookies and redirects |
-| CORS_ORIGIN | Allowed CORS origin (must match frontend) |
-| METRICS_TOKEN | Optional token to protect /metrics (empty for local dev) |
-| REDIS_URL | Redis connection URL |
-| REDIS_HOST | Redis host (default localhost) |
-| REDIS_PORT | Redis port (default 6379) |
-| REDIS_PASSWORD | Redis password (optional) |
-| QUEUES_ENABLED | Enable background workers (default false) |
+| `NODE_ENV` | `development`, `test`, or `production` |
+| `LOG_LEVEL` | Pino log level |
+| `HOST` / `PORT` | API bind address and port (defaults `0.0.0.0` / `5000`) |
+| `DB_DRIVER` | `pg` for standard Postgres, `neon` for Neon serverless |
+| `DATABASE_URL` | Application database connection URL |
+| `DIRECT_URL` | Direct database URL used by Prisma CLI migrations |
+| `JWT_ACCESS_SECRET` | Required in production; signs short-lived access tokens |
+| `JWT_REFRESH_SECRET` | Required in production; guards refresh-token generation |
+| `JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` | Token and session lifetimes (defaults `15m` / `7d`) |
+| `FRONTEND_URL` / `CORS_ORIGIN` | Frontend origin and allowed CORS origin (not `*` in production) |
+| `METRICS_TOKEN` | Optional bearer token for `/metrics` |
+| `REDIS_URL`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Redis connection settings |
+| `QUEUES_ENABLED` | Enables background queues and worker processing |
 
-Frontend (`apps/web/.env`):
+Frontend (`apps/web/.env.local`):
 
 | Variable | Purpose |
 |---|---|
-| NEXT_PUBLIC_API_URL | Base URL of the backend API (default http://localhost:5000/api/v1) |
+| `NEXT_PUBLIC_API_URL` | API base URL baked into the browser bundle (local default `http://localhost:5000/api/v1`) |
 
 Docker stack (`docker/.env`):
 
 | Variable | Purpose |
 |---|---|
-| POSTGRES_USER | Postgres username |
-| POSTGRES_PASSWORD | Postgres password |
-| POSTGRES_DB | Postgres database name |
-| NODE_ENV | API and worker environment |
-| LOG_LEVEL | Log level |
-| JWT_ACCESS_SECRET | Access token secret |
-| JWT_REFRESH_SECRET | Refresh token secret |
-| JWT_ACCESS_EXPIRES_IN | Access token expiry |
-| JWT_REFRESH_EXPIRES_IN | Refresh token expiry |
-| FRONTEND_URL | Frontend origin |
-| CORS_ORIGIN | Allowed CORS origin |
-| QUEUES_ENABLED | Enable background queues |
-| METRICS_TOKEN | Metrics endpoint token |
-| NEXT_PUBLIC_API_URL | Frontend API base URL |
-| GRAFANA_ADMIN_USER | Grafana admin username |
-| GRAFANA_ADMIN_PASSWORD | Grafana admin password |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Local Postgres credentials and database |
+| `NODE_ENV`, `LOG_LEVEL` | API/worker runtime settings |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | JWT secrets (required for authenticated flows) |
+| `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` | Token lifetimes |
+| `FRONTEND_URL`, `CORS_ORIGIN` | Browser origins allowed by the API |
+| `QUEUES_ENABLED` | Enables Redis-backed queue workers |
+| `METRICS_TOKEN` | Optional metrics scraping protection |
+| `NEXT_PUBLIC_API_URL` | Browser-facing API base URL |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana admin credentials |
 
-Never commit real secrets. `docker/.env` and app `.env` files are excluded from version control.
+## Content workflow
 
----
+Content source files live under `ascend-content/`. Questions are authored as `DRAFT` and must be reviewed and explicitly marked `APPROVED` before import. The importers refuse to create unapproved questions; demo or placeholder data is never inserted automatically.
 
-## Roadmap
+```sh
+node ascend-content/scripts/review-content.mjs
+node ascend-content/scripts/import-topics.mjs
+node ascend-content/scripts/import-company-sheets.mjs
+```
 
-- Live contest-taking and scoring (contest model exists; taking is a later feature)
-- Additional question types beyond MCQ and numeric
-- Email notifications and password reset
-- Public shareable profile pages
-- Mobile app
+- `ascend-content/reports/content-review-report.md` / `.json`: content totals, difficulty and topic breakdowns, structural issues, duplicate/near-duplicate findings, and review status.
+- `ascend-content/reports/import-report.json` and `company-import-report.json`: import outcomes.
+- Company prep uses the existing `Sheet` and `SheetQuestion` models; the company importer creates a `Company Sheets` topic with per-company subtopics and links approved questions to sheets.
 
----
+## Deployment
+
+- The API is deployed on Render and the web app on Vercel. `render.yaml` and `.github/workflows/cd.yml` describe deploy hooks/health checks; automatic CD is outside the current stabilization scope and should be validated before relying on it.
+- The production overlay (`compose.prod.yaml`) serves only the web port, applies migrations, seeds authorization data, and expects production secrets via `docker/.env.prod`.
+- Production requires the Neon database and credentials configured outside the repository. The login 500 incident was caused by the production database missing the `password_hash` column; apply the committed migration and redeploy the API.
+
+## CI
+
+`.github/workflows/ci.yml` is organized into four independent stages:
+
+1. API lint and unit tests
+2. API integration tests against an isolated PostgreSQL/Redis service setup
+3. Web lint, build, and static checks
+4. API Docker image build validation
+
+See [`docs/version-2/03-testing-and-quality-engineering.md`](docs/version-2/03-testing-and-quality-engineering.md) for the verification matrix and [`docs/reports/database-and-data-display-audit.md`](docs/reports/database-and-data-display-audit.md) for the stabilization audit.
 
 ## Contributing
 
-1. Fork the repository.
-2. Create a branch from `main`.
-3. Make your changes and add or update tests.
-4. Run lint and tests locally.
-5. Open a pull request.
-
-CI runs lint, unit tests, integration tests, frontend build, and Docker build validation on every push and pull request. CD deploys to Render (API) and Vercel (web) after CI succeeds on `main`, with health checks before marking the deploy complete.
-
----
-
-## Author
-
-Ascend maintainer
-
----
+1. Create a branch from `main`.
+2. Keep changes scoped and add or update tests where behaviour changes.
+3. Run the relevant lint, unit, integration, and build checks locally.
+4. Do not commit secrets, approve content in bulk, or add unverified feature claims.
+5. Open a pull request; CI runs the four stages above.
 
 ## License
 

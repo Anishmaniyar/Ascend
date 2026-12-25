@@ -25,7 +25,6 @@ const serviceModules = [
   "../../apps/api/src/modules/leaderboard/leaderboard.service.js",
   "../../apps/api/src/modules/discussions/discussion.service.js",
   "../../apps/api/src/modules/contests/contest.service.js",
-  "../../apps/api/src/modules/company/company.service.js",
   "../../apps/api/src/modules/companySheets/companySheets.service.js",
   "../../apps/api/src/modules/authorization/authorization.service.js",
   "../../apps/api/src/modules/auth/auth.service.js",

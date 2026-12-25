@@ -71,7 +71,7 @@ export const findAttemptsBySubtopic = async (subtopicId, options = {}) => {
 };
 
 export const getAttemptStatsByTopic = async (topicId) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       s.id AS subtopicId,
       s.title AS subtopicTitle,
@@ -92,7 +92,7 @@ export const getAttemptStatsByTopic = async (topicId) => {
 };
 
 export const getAttemptStatsBySubtopic = async (subtopicId) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       s.id AS subtopicId,
       s.title AS subtopicTitle,
@@ -114,7 +114,7 @@ export const getAttemptStatsBySubtopic = async (subtopicId) => {
 };
 
 export const getDailyActivityHeatmap = async (days = 30) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       DATE(ca.createdAt) AS attemptDate,
       COUNT(ca.id) AS totalAttempts,
@@ -131,7 +131,7 @@ export const getDailyActivityHeatmap = async (days = 30) => {
 };
 
 export const getTopicPerformanceTrend = async (topicId, months = 3) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       DATE_TRUNC('month', ca.createdAt) AS month,
       COUNT(ca.id) AS totalAttempts,
@@ -151,7 +151,7 @@ export const getTopicPerformanceTrend = async (topicId, months = 3) => {
 };
 
 export const getUserProgressTrend = async (userId, months = 3) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       DATE_TRUNC('month', ca.createdAt) AS month,
       COUNT(ca.id) AS totalAttempts,
@@ -169,7 +169,7 @@ export const getUserProgressTrend = async (userId, months = 3) => {
 };
 
 export const getStrongWeakTopics = async (userId) => {
-  const result = await prisma.$queryRaw`
+  await prisma.$queryRaw`
     SELECT 
       s.id AS subtopicId,
       s.title AS subtopicTitle,

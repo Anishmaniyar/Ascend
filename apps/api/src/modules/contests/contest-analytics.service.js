@@ -1,7 +1,5 @@
 import * as ContestAnalyticsRepository from "./contest-analytics.repository.js";
 import { logger } from "../../shared/logger/logger.js";
-import { getRedisClient } from "../../cache/redis.client.js";
-import { v4 as uuidv4 } from "uuid";
 import prisma from "../../db.js";
 
 // In-memory aggregation cache (in production, use Redis or a dedicated analytics DB)
@@ -14,7 +12,6 @@ const analyticsCache = {
 };
 
 // Refresh analytics cache entry
-const CACHE_TTL = 300; // 5 minutes
 
 export const refreshAttemptStatsByTopic = async (topicId) => {
   const stats = await ContestAnalyticsRepository.getAttemptStatsByTopic(topicId);
@@ -90,23 +87,31 @@ export const getStrongWeakTopics = async (userId) => {
   return await ContestAnalyticsRepository.getStrongWeakTopics(userId);
 };
 
+export const getAnalyticsCacheStats = () => ({
+  attemptsByTopic: analyticsCache.attemptsByTopic.size,
+  attemptsBySubtopic: analyticsCache.attemptsBySubtopic.size,
+  dailyHeatmap: analyticsCache.dailyHeatmap.size,
+  topicTrends: analyticsCache.topicTrends.size,
+  userProgress: analyticsCache.userProgress.size,
+});
+
 // Background job: aggregate all contest attempts
 export const aggregateAllAttempts = async () => {
   logger.info("Starting background aggregation of all contest attempts");
 
   // Get all distinct topic IDs from subtopics that have questions with attempts
   const topicsWithData = await prisma.$queryRaw`
-    SELECT DISTINCT t.id AS topicId
+    SELECT DISTINCT t.id AS "topicId"
     FROM topics t
-    JOIN subtopics s ON t.id = s.topicId
-    JOIN questions q ON s.id = q.subtopicId
-    JOIN contest_attempts ca ON ca.questionId = q.id
+    JOIN subtopics s ON t.id = s.topic_id
+    JOIN questions q ON s.id = q.subtopic_id
+    JOIN contest_attempts ca ON ca.question_id = q.id
   `;
 
   // Refresh stats for each topic
-  const refreshPromises = topicsWithData.map((row) =>
+  await Promise.all(topicsWithData.map((row) =>
     refreshAttemptStatsByTopic(row.topicId)
-  );
+  ));
 
   // Also refresh heatmap and some user trends
   await refreshDailyActivityHeatmap(30);
@@ -129,5 +134,6 @@ export default {
   getTopicPerformanceTrend,
   getUserProgressTrend,
   getStrongWeakTopics,
+  getAnalyticsCacheStats,
   aggregateAllAttempts,
 };

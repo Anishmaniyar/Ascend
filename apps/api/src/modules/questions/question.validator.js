@@ -8,7 +8,7 @@ export const questionsQuerySchema = z.object({
     companyName: z.string().optional(),
     search: z.string().optional(),
     cursor: z.string().optional(),
-    limit: z.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().optional(),
     sortBy: z.enum(["createdAt", "title", "difficulty"]).default("createdAt"),
     sortOrder: z.enum(["asc", "desc"]).default("desc"),
   }),

@@ -5,7 +5,6 @@ import * as LeaderboardService from "../leaderboard/leaderboard.service.js";
 import { PRACTICE_MODES } from "./constants.js";
 import { logger } from "../../shared/logger/logger.js";
 
-const SESSION_TIMEOUT_MS = 60 * 60 * 1000; // 1 hour default session timeout
 
 export const createPracticeSessionService = async (
   userId,
@@ -131,7 +130,7 @@ export const submitAttemptService = async (
   questionId,
   selectedOptionId,
   userId,
-  submittedAt = null,
+  _submittedAt = null,
 ) => {
   // 1. Check option availability
   const option = await PracticeRepository.findOptionById(selectedOptionId);

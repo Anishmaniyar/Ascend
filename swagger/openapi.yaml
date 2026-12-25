@@ -2,817 +2,700 @@ openapi: 3.0.3
 info:
   title: Ascend API
   version: 1.0.0
-  description: Ascend backend REST API
+  description: |
+    REST API for the Ascend aptitude preparation platform.
+
+    Authentication uses a short-lived JWT access token in the `Authorization: Bearer <token>` header.
+    Login and refresh also set an HTTP-only `refresh_token` cookie. Email/password authentication is the
+    only implemented sign-in method; Google OAuth is not implemented.
+
+    Successful responses use the envelope `{ "success": true, "message": "...", "data": ... }`.
+    Errors use `{ "success": false, "message": "..." }` with an appropriate HTTP status.
 servers:
   - url: http://localhost:5000
+    description: Local API
+  - url: https://ascend-api-tpfy.onrender.com
+    description: Deployed API
+tags:
+  - name: Health & Ops
+  - name: Auth
+  - name: Topics & Sheets
+  - name: Questions
+  - name: Practice Sessions
+  - name: Profile
+  - name: Leaderboard
+  - name: Discussions
+  - name: Contests
+  - name: Contest Analytics
+  - name: Admin
+  - name: Queues
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    QuestionIdParam:
+      name: questionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TopicIdParam:
+      name: topicId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SubtopicIdParam:
+      name: subtopicId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserIdParam:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CommentIdParam:
+      name: commentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    JobIdParam:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Validation failed or request is malformed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid, or expired access token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Authenticated but missing required permission or ownership
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Resource conflict or duplicate
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Validation failed
+        errors:
+          type: object
+          additionalProperties: true
+    SuccessEnvelope:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+        data: {}
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          example: USER
+        xp:
+          type: integer
+        totalXpEarned:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+    Topic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        subtopics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subtopic'
+    Subtopic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        questionCount:
+          type: integer
+        _count:
+          type: object
+          properties:
+            questions:
+              type: integer
+    Option:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        isCorrect:
+          type: boolean
+          description: Omitted from active learner question reads.
+    Question:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        difficulty:
+          type: string
+          enum: [EASY, MEDIUM, HARD]
+        type:
+          type: string
+          enum: [MCQ, NUMERIC]
+        solution:
+          type: string
+          description: Omitted from active learner question reads.
+        subtopicId:
+          type: string
+          format: uuid
+        companyName:
+          type: string
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+    Sheet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        companyName:
+          type: string
+        difficulty:
+          type: string
+          enum: [EASY, MEDIUM, HARD]
+        estimatedTime:
+          type: string
+          example: "1:00"
+        questionCount:
+          type: integer
+        solved:
+          type: integer
+    PracticeSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        subtopicId:
+          type: string
+          format: uuid
+          nullable: true
+        sheetId:
+          type: string
+          format: uuid
+          nullable: true
+        mode:
+          type: string
+          enum: [PRACTICE, TEST]
+        status:
+          type: string
+          example: ACTIVE
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+    AttemptResult:
+      type: object
+      properties:
+        isCorrect:
+          type: boolean
+        selectedOptionId:
+          type: string
+          format: uuid
+        correctOptionId:
+          type: string
+          format: uuid
+          nullable: true
+        solution:
+          type: string
+          nullable: true
+    Contest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [WEEKLY, COMPANY]
+        company:
+          type: string
+          nullable: true
+        difficulty:
+          type: string
+          enum: [EASY, MEDIUM, HARD]
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        durationMin:
+          type: integer
+        totalQuestions:
+          type: integer
+        status:
+          type: string
+          example: LIVE
+    Discussion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        tag:
+          type: string
+          nullable: true
+        author:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        commentsCount:
+          type: integer
+        likesCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    Badge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+          nullable: true
+        criteria:
+          type: object
+          additionalProperties: true
+    QueueJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+        jobName:
+          type: string
 paths:
-  /api/v1/admin/contests:
-    post:
-      summary: "Create contest"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"Weekly Hashing Challenge","description":"A short weekly contest focused on hashing.","type":"WEEKLY","difficulty":"MEDIUM","startsAt":"2030-01-01T10:00:00.000Z","endsAt":"2030-01-01T11:00:00.000Z","durationMin":60,"totalQuestions":10}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/contests/{newContestId}:
-    delete:
-      summary: "Delete contest"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newContestId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/questions:
-    post:
-      summary: "Create question"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"What is the average time complexity of a hash table lookup?","difficulty":"EASY","type":"MCQ","solution":"With a good hash function the average case is constant time.","subtopicId":"{{newSubtopicId}}","options":[{"text":"O(1)","isCorrect":true},{"text":"O(log n)","isCorrect":false},{"text":"O(n)","isCorrect":false}]}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/questions/{newQuestionId}:
-    patch:
-      summary: "Update question (safe option diffing)"
-      tags: ["Admin"]
-      description: "Exercises the D2 fix: option edits are diffed and referential-integrity-safe."
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newQuestionId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"difficulty":"MEDIUM","options":[{"text":"O(1) average","isCorrect":true},{"text":"O(n) worst","isCorrect":false}]}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-    delete:
-      summary: "Delete question"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newQuestionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/sheets/:
-    post:
-      summary: "Create sheet"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"Hash Tables Set 1","description":"Warm-up questions on hashing fundamentals.","companyName":"Ascend","difficulty":"EASY","estimatedTime":"0:30","questionIds":["{{newQuestionId}}"]}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/sheets/{newSheetId}:
-    delete:
-      summary: "Delete sheet"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newSheetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/subtopics:
-    post:
-      summary: "Create subtopic"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"Hash Tables","description":"Open addressing, chaining and amortised complexity.","topicId":"{{newTopicId}}"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/subtopics/{newSubtopicId}:
-    delete:
-      summary: "Delete subtopic"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newSubtopicId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/topics:
-    post:
-      summary: "400 — invalid body"
-      tags: ["Error Handling"]
-      description: "Fails createTopic validation (title/description minimum lengths)."
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"short","description":"too short"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/admin/topics/{newTopicId}:
-    patch:
-      summary: "Update topic"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newTopicId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"Data Structures & Algorithms"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-    delete:
-      summary: "Delete topic"
-      tags: ["Admin"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: newTopicId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/auth/logout:
-    post:
-      summary: "Logout"
-      tags: ["Auth"]
-      description: "Clears the refresh cookie."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/auth/me:
+  /health/live:
     get:
-      summary: "Current user"
-      tags: ["Auth"]
-      description: "Returns the authenticated user. Requires a valid access token."
-      security:
-        - bearerAuth: []
+      tags: [Health & Ops]
+      summary: Process liveness
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  uptime:
+                    type: number
+  /health/ready:
+    get:
+      tags: [Health & Ops]
+      summary: Readiness including database check
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Database unavailable
+  /api/v1/health:
+    get:
+      tags: [Health & Ops]
+      summary: API infrastructure health
+      responses:
+        "200":
+          description: Server infrastructure functional
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+  /metrics:
+    get:
+      tags: [Health & Ops]
+      summary: Prometheus metrics
+      description: "Requires Authorization: Bearer <METRICS_TOKEN> when METRICS_TOKEN is configured."
+      responses:
+        "200":
+          description: Prometheus text exposition format
+          content:
+            text/plain:
+              schema:
+                type: string
         "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a learner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                  description: Must include uppercase, lowercase, and numeric characters.
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Logged in; sets HTTP-only refresh_token cookie
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: HTTP-only refresh token cookie
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
   /api/v1/auth/refresh:
     post:
-      summary: "Refresh session"
-      tags: ["Auth"]
-      description: "Rotates the refresh cookie and returns a new access token. Run after a browser login has populated the cookie jar."
-      security:
-        - bearerAuth: []
+      tags: [Auth]
+      summary: Rotate refresh session and issue a new access token
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Tokens refreshed; rotates refresh_token cookie
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          accessToken:
+                            type: string
         "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/contests:
-    get:
-      summary: "List contests"
-      tags: ["Contests"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/contests/{contestId}:
-    get:
-      summary: "Contest details"
-      tags: ["Contests"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: contestId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/contests/{contestId}/register:
+          $ref: '#/components/responses/Unauthorized'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/auth/logout:
     post:
-      summary: "Register for contest"
-      tags: ["Contests"]
+      tags: [Auth]
+      summary: Revoke current refresh session and clear cookie
+      responses:
+        "200":
+          description: Logged out (idempotent)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/topic:
+    get:
+      tags: [Topics & Sheets]
+      summary: List topics with subtopic shells and question counts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Topics ordered alphabetically
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Topic'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/topic/sheets:
+    get:
+      tags: [Topics & Sheets]
+      summary: List company sheets with solved progress
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Sheets
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Sheet'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/topic/sheets/{id}/questions:
+    get:
+      tags: [Topics & Sheets]
+      summary: Get a sheet and its linked questions with progress
       security:
         - bearerAuth: []
       parameters:
-        - name: contestId
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/IdParam'
       responses:
         "200":
-          description: OK
+          description: Sheet details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "400":
-          description: Bad Request
+          $ref: '#/components/responses/BadRequest'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
+          $ref: '#/components/responses/Forbidden'
         "404":
-          description: Not Found
-    delete:
-      summary: "Unregister from contest"
-      tags: ["Contests"]
+          $ref: '#/components/responses/NotFound'
+  /api/v1/topic/{id}/subtopics:
+    get:
+      tags: [Topics & Sheets]
+      summary: List subtopics for a topic with question counts
       security:
         - bearerAuth: []
       parameters:
-        - name: contestId
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/IdParam'
       responses:
         "200":
-          description: OK
+          description: Subtopics
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Subtopic'
         "400":
-          description: Bad Request
+          $ref: '#/components/responses/BadRequest'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/discussions:
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/question:
     get:
-      summary: "List discussions"
-      tags: ["Discussions"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-    post:
-      summary: "Create discussion"
-      tags: ["Discussions"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"title":"How do you approach dynamic programming?","content":"Looking for a repeatable strategy to recognise DP patterns quickly.","tag":"interview-prep"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/leaderboard:
-    get:
-      summary: "Get leaderboard"
-      tags: ["Leaderboard"]
-      description: "Exercises the fixed query validation path (D1) with optional period/sort params."
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: period
-          in: query
-          schema:
-            type: string
-        - name: sort
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/practice-session/:
-    post:
-      summary: "Start session (by subtopic)"
-      tags: ["Practice Sessions"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"subtopicId":"{{subtopicId}}","mode":"PRACTICE"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/practice-session/{sessionId}:
-    get:
-      summary: "Get session"
-      tags: ["Practice Sessions"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: sessionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/practice-session/{sessionId}/attempts:
-    post:
-      summary: "Submit attempt"
-      tags: ["Practice Sessions"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: sessionId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"questionId":"{{questionId}}","selectedOptionId":"{{questionOptionId}}"}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/practice-session/{sessionId}/complete:
-    patch:
-      summary: "Complete session"
-      tags: ["Practice Sessions"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: sessionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/practice-session/{sessionId}/results:
-    get:
-      summary: "Session results"
-      tags: ["Practice Sessions"]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: sessionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/:
-    get:
-      summary: "401 — missing token"
-      tags: ["Error Handling"]
-      description: "No Authorization header: authenticate middleware rejects with 401."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-    patch:
-      summary: "Update profile"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example: {"displayName":"Ascend Tester","bio":"Just here to validate the API.","dailyQuestionGoal":20}
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/avatar:
-    delete:
-      summary: "Delete avatar"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/badges:
-    get:
-      summary: "Badges"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/continue:
-    get:
-      summary: "Continue session"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/heatmap:
-    get:
-      summary: "Activity heatmap"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/history:
-    get:
-      summary: "History"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/progress:
-    get:
-      summary: "Progress"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/recommendations:
-    get:
-      summary: "Recommendations"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/skills:
-    get:
-      summary: "Skills"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/profile/stats:
-    get:
-      summary: "Stats"
-      tags: ["Profile"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/question/:
-    get:
-      summary: "List questions by subtopic"
-      tags: ["Questions"]
-      description: "Exercises the fixed query validation path (D1): subtopicId is read from req.query without clobbering the getter."
+      tags: [Questions]
+      summary: List questions with filters, cursor pagination, and sorting
       security:
         - bearerAuth: []
       parameters:
@@ -820,207 +703,2199 @@ paths:
           in: query
           schema:
             type: string
+            format: uuid
+        - name: topicId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+            enum: [EASY, MEDIUM, HARD]
+        - name: companyName
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, title, difficulty]
+            default: createdAt
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
       responses:
         "200":
-          description: OK
+          description: Question page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "400":
-          description: Bad Request
+          $ref: '#/components/responses/BadRequest'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
-        "404":
-          description: Not Found
+          $ref: '#/components/responses/Forbidden'
   /api/v1/question/{questionId}:
     get:
-      summary: "Question details"
-      tags: ["Questions"]
+      tags: [Questions]
+      summary: Get question details
       security:
         - bearerAuth: []
       parameters:
-        - name: questionId
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/QuestionIdParam'
       responses:
         "200":
-          description: OK
+          description: Question details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "400":
-          description: Bad Request
+          $ref: '#/components/responses/BadRequest'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
+          $ref: '#/components/responses/Forbidden'
         "404":
-          description: Not Found
-  /api/v1/topic/:
+          $ref: '#/components/responses/NotFound'
+  /api/v1/question/{questionId}/version-history:
     get:
-      summary: "List topics"
-      tags: ["Topics & Sheets"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/topic/00000000-0000-4000-8000-000000000000/subtopics:
-    get:
-      summary: "404 — unknown resource"
-      tags: ["Error Handling"]
-      description: "Well-formed UUID for a topic that does not exist."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/topic/not-a-uuid/subtopics:
-    get:
-      summary: "400 — invalid UUID param"
-      tags: ["Error Handling"]
-      description: "Zod param validation rejects a malformed UUID with 400."
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/topic/sheets:
-    get:
-      summary: "List company sheets"
-      tags: ["Topics & Sheets"]
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: OK
-        "400":
-          description: Bad Request
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /api/v1/topic/sheets/{sheetId}/questions:
-    get:
-      summary: "List sheet questions"
-      tags: ["Topics & Sheets"]
+      tags: [Questions]
+      summary: Get stored question version history
       security:
         - bearerAuth: []
       parameters:
-        - name: sheetId
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/QuestionIdParam'
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Version history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
+          $ref: '#/components/responses/Forbidden'
         "404":
-          description: Not Found
-  /api/v1/topic/{topicId}/subtopics:
+          $ref: '#/components/responses/NotFound'
+  /api/v1/question/{questionId}/current-version:
     get:
-      summary: "List subtopics of a topic"
-      tags: ["Topics & Sheets"]
+      tags: [Questions]
+      summary: Get current question version
       security:
         - bearerAuth: []
       parameters:
-        - name: topicId
-          in: path
-          required: true
+        - $ref: '#/components/parameters/QuestionIdParam'
+      responses:
+        "200":
+          description: Current version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/question/{questionId}/update-with-version:
+    post:
+      tags: [Questions]
+      summary: Update a question while preserving version history
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                type:
+                  type: string
+                  enum: [MCQ, NUMERIC]
+                solution:
+                  type: string
+                subtopicId:
+                  type: string
+                  format: uuid
+                options:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      text:
+                        type: string
+                      isCorrect:
+                        type: boolean
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/practice-session:
+    post:
+      tags: [Practice Sessions]
+      summary: Start or resume a practice/test session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                subtopicId:
+                  type: string
+                  format: uuid
+                sheetId:
+                  type: string
+                  format: uuid
+                mode:
+                  type: string
+                  enum: [PRACTICE, TEST]
+              description: Provide subtopicId or sheetId.
+      responses:
+        "201":
+          description: Session started or resumed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PracticeSession'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/practice-session/{id}:
+    get:
+      tags: [Practice Sessions]
+      summary: Get session with questions (answers omitted)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PracticeSession'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/practice-session/{id}/attempts:
+    post:
+      tags: [Practice Sessions]
+      summary: Submit an answer for a session question
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questionId, selectedOptionId]
+              properties:
+                questionId:
+                  type: string
+                  format: uuid
+                selectedOptionId:
+                  type: string
+                  format: uuid
+      responses:
+        "201":
+          description: Attempt recorded; correctness derived server-side
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AttemptResult'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/practice-session/{id}/toggle-review:
+    post:
+      tags: [Practice Sessions]
+      summary: Toggle review mark for a test question
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questionId]
+              properties:
+                questionId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Review state toggled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/practice-session/{id}/complete:
+    patch:
+      tags: [Practice Sessions]
+      summary: Complete and score a session
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Session completed with results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/practice-session/{id}/results:
+    get:
+      tags: [Practice Sessions]
+      summary: Get completed session results and review data
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Session results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/profile:
+    get:
+      tags: [Profile]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Profile]
+      summary: Update allowlisted profile fields
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName:
+                  type: string
+                handle:
+                  type: string
+                  nullable: true
+                bio:
+                  type: string
+                  nullable: true
+                gender:
+                  type: string
+                  enum: [Male, Female, Non-binary, Prefer not to say]
+                  nullable: true
+                dateOfBirth:
+                  type: string
+                  format: date
+                  nullable: true
+                location:
+                  type: string
+                  nullable: true
+                avatarUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                githubUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                linkedinUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                leetcodeUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                xUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                websiteUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                targetCompanies:
+                  type: array
+                  items:
+                    type: string
+                dailyQuestionGoal:
+                  type: integer
+                  minimum: 1
+                  maximum: 500
+                  nullable: true
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/avatar:
+    delete:
+      tags: [Profile]
+      summary: Clear profile avatar URL
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Avatar removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/stats:
+    get:
+      tags: [Profile]
+      summary: Get profile statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/history:
+    get:
+      tags: [Profile]
+      summary: Get practice/test history
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: History
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/heatmap:
+    get:
+      tags: [Profile]
+      summary: Get daily activity heatmap
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Heatmap data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/skills:
+    get:
+      tags: [Profile]
+      summary: Get skill summary
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Skills
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/continue:
+    get:
+      tags: [Profile]
+      summary: Get active/continuable session
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Continue session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/recommendations:
+    get:
+      tags: [Profile]
+      summary: Get recommended practice content
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/progress:
+    get:
+      tags: [Profile]
+      summary: Get progress overview
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Progress overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/profile/badges:
+    get:
+      tags: [Profile]
+      summary: List current user's badges
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User badges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: Get leaderboard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
           schema:
             type: string
+            enum: [weekly, monthly, alltime]
+            default: alltime
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [score, questions, accuracy, streak]
+            default: score
       responses:
         "200":
-          description: OK
+          description: Ranked rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "400":
-          description: Bad Request
+          $ref: '#/components/responses/BadRequest'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /health/live:
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/leaderboard/rank:
     get:
-      summary: "Liveness"
-      tags: ["Health & Ops"]
-      description: "Process liveness probe. 200 when the server is running."
+      tags: [Leaderboard]
+      summary: Get current user's rank
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Rank information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /health/ready:
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/leaderboard/top:
     get:
-      summary: "Readiness"
-      tags: ["Health & Ops"]
-      description: "Readiness probe. 200 when the DB ping (SELECT 1) succeeds, 503 otherwise."
+      tags: [Leaderboard]
+      summary: Get top users
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Top users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/leaderboard/xp/award:
+    post:
+      tags: [Leaderboard]
+      summary: Award XP through idempotent ledger flow
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delta, reason, source]
+              properties:
+                delta:
+                  type: integer
+                  minimum: 1
+                reason:
+                  type: string
+                  enum: [correct_answer, session_complete, test_complete, streak_bonus]
+                source:
+                  type: string
+                  enum: [practice_attempt, practice_session, test_completion, streak_bonus]
+                sessionId:
+                  type: string
+                  format: uuid
+                questionId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: XP awarded or already awarded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
-        "404":
-          description: Not Found
-  /metrics:
-    get:
-      summary: "Metrics"
-      tags: ["Health & Ops"]
-      description: "Prometheus exposition. If METRICS_TOKEN is set on the API, a Bearer token is required (see env metricsToken)."
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/leaderboard/rebuild:
+    post:
+      tags: [Leaderboard]
+      summary: Rebuild Redis leaderboard projections from PostgreSQL
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: OK
-        "400":
-          description: Bad Request
+          description: Rebuilt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
         "401":
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Forbidden
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/discussions:
+    get:
+      tags: [Discussions]
+      summary: List discussions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Discussions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Discussions]
+      summary: Create a discussion
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 255
+                content:
+                  type: string
+                  minLength: 10
+                  maxLength: 5000
+                tag:
+                  type: string
+                  maxLength: 50
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/discussions/{id}:
+    get:
+      tags: [Discussions]
+      summary: Get discussion detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Discussion detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
         "404":
-          description: Not Found
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Discussions]
+      summary: Update own discussion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 255
+                content:
+                  type: string
+                  minLength: 10
+                  maxLength: 5000
+                tag:
+                  type: string
+                  maxLength: 50
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Discussions]
+      summary: Delete own discussion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/discussions/{id}/comments:
+    post:
+      tags: [Discussions]
+      summary: Add a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/discussions/comments/{commentId}/replies:
+    post:
+      tags: [Discussions]
+      summary: Reply to a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        "201":
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/discussions/{id}/like:
+    post:
+      tags: [Discussions]
+      summary: Like a discussion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Discussions]
+      summary: Unlike a discussion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Unliked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests:
+    get:
+      tags: [Contests]
+      summary: List contests
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Contests
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Contest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/{id}:
+    get:
+      tags: [Contests]
+      summary: Get contest details
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Contest detail
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Contest'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests/{id}/register:
+    post:
+      tags: [Contests]
+      summary: Register for a contest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags: [Contests]
+      summary: Unregister from a contest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Unregistered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests/{id}/attempts:
+    post:
+      tags: [Contests]
+      summary: Submit an answer during a live contest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questionId, selectedOptionId]
+              properties:
+                questionId:
+                  type: string
+                  format: uuid
+                selectedOptionId:
+                  type: string
+                  format: uuid
+      responses:
+        "201":
+          description: Attempt recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags: [Contests]
+      summary: Get current user's contest attempts
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Contest attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests/{id}/complete:
+    post:
+      tags: [Contests]
+      summary: Complete a contest and store results/rankings
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Contest completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests/{id}/results:
+    get:
+      tags: [Contests]
+      summary: Get stored contest results and rankings
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Contest results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/contests/analytics/topics/{topicId}/accuracy:
+    get:
+      tags: [Contest Analytics]
+      summary: Topic accuracy statistics
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TopicIdParam'
+      responses:
+        "200":
+          description: Topic accuracy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/subtopics/{subtopicId}/accuracy:
+    get:
+      tags: [Contest Analytics]
+      summary: Subtopic accuracy statistics
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SubtopicIdParam'
+      responses:
+        "200":
+          description: Subtopic accuracy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/heatmap/daily:
+    get:
+      tags: [Contest Analytics]
+      summary: Daily activity heatmap
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Daily heatmap
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/topics/{topicId}/trend:
+    get:
+      tags: [Contest Analytics]
+      summary: Topic performance trend
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TopicIdParam'
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 3
+      responses:
+        "200":
+          description: Topic trend
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/users/{userId}/progress:
+    get:
+      tags: [Contest Analytics]
+      summary: User progress trend
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 3
+      responses:
+        "200":
+          description: User progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/users/{userId}/strong-weak-topics:
+    get:
+      tags: [Contest Analytics]
+      summary: Strong and weak topics for a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      responses:
+        "200":
+          description: Strong/weak topics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/admin/aggregate:
+    post:
+      tags: [Contest Analytics]
+      summary: Trigger analytics aggregation
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Aggregation triggered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/contests/analytics/admin/cache-status:
+    get:
+      tags: [Contest Analytics]
+      summary: Get analytics cache statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cache stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/contests:
+    post:
+      tags: [Admin]
+      summary: Create a contest
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, startsAt, endsAt]
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 255
+                description:
+                  type: string
+                  maxLength: 2000
+                type:
+                  type: string
+                  enum: [WEEKLY, COMPANY]
+                  default: WEEKLY
+                company:
+                  type: string
+                  maxLength: 255
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                  default: MEDIUM
+                startsAt:
+                  type: string
+                  format: date-time
+                endsAt:
+                  type: string
+                  format: date-time
+                durationMin:
+                  type: integer
+                  minimum: 5
+                  maximum: 1440
+                  default: 60
+                totalQuestions:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+                  default: 0
+      responses:
+        "201":
+          description: Contest created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/contests/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a contest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Partial contest fields; endsAt must be after startsAt when both are supplied.
+      responses:
+        "200":
+          description: Contest updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a contest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Contest deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/topics:
+    post:
+      tags: [Admin]
+      summary: Create a topic
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title:
+                  type: string
+                  minLength: 10
+                  maxLength: 100
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 1000
+      responses:
+        "201":
+          description: Topic created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/v1/admin/topics/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a topic
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+      responses:
+        "200":
+          description: Topic updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a topic
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Topic deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/subtopics:
+    post:
+      tags: [Admin]
+      summary: Create a subtopic
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, topicId]
+              properties:
+                title:
+                  type: string
+                  minLength: 10
+                  maxLength: 100
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 1000
+                topicId:
+                  type: string
+                  format: uuid
+      responses:
+        "201":
+          description: Subtopic created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/subtopics/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a subtopic
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                topicId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Subtopic updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a subtopic
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Subtopic deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/questions:
+    post:
+      tags: [Admin]
+      summary: Create a question with options
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, difficulty, type, solution, subtopicId, options]
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 1000
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                type:
+                  type: string
+                  enum: [MCQ, NUMERIC]
+                solution:
+                  type: string
+                  minLength: 5
+                subtopicId:
+                  type: string
+                  format: uuid
+                options:
+                  type: array
+                  minItems: 2
+                  items:
+                    type: object
+                    required: [text, isCorrect]
+                    properties:
+                      text:
+                        type: string
+                      isCorrect:
+                        type: boolean
+      responses:
+        "201":
+          description: Question created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/questions/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a question (safe option diffing)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                type:
+                  type: string
+                  enum: [MCQ, NUMERIC]
+                solution:
+                  type: string
+                subtopicId:
+                  type: string
+                  format: uuid
+                options:
+                  type: array
+                  minItems: 2
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      text:
+                        type: string
+                      isCorrect:
+                        type: boolean
+      responses:
+        "200":
+          description: Question updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a question
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Question deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/badges:
+    get:
+      tags: [Admin]
+      summary: List badges for administration
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Badges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin]
+      summary: Create a badge
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Badge'
+      responses:
+        "201":
+          description: Badge created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/badges/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a badge
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Badge'
+      responses:
+        "200":
+          description: Badge updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a badge
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Badge deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/sheets:
+    post:
+      tags: [Admin]
+      summary: Create a company sheet
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, companyName, difficulty, estimatedTime, questionIds]
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 255
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 5000
+                companyName:
+                  type: string
+                  minLength: 2
+                  maxLength: 255
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                estimatedTime:
+                  type: string
+                  pattern: '^\d+:[0-5][0-9]$'
+                  example: "1:00"
+                questionIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "201":
+          description: Sheet created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/sheets/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update a company sheet
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                companyName:
+                  type: string
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                estimatedTime:
+                  type: string
+                  pattern: '^\d+:[0-5][0-9]$'
+                questionIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "200":
+          description: Sheet updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete a company sheet
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        "200":
+          description: Sheet deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/queues/badge-evaluate:
+    post:
+      tags: [Queues]
+      summary: Enqueue badge evaluation for the current user
+      security:
+        - bearerAuth: []
+      responses:
+        "202":
+          description: Job enqueued
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/QueueJob'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "503":
+          description: Queue disabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/queues/send-email:
+    post:
+      tags: [Queues]
+      summary: Enqueue an email job (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, subject, template]
+              properties:
+                to:
+                  type: string
+                subject:
+                  type: string
+                template:
+                  type: string
+                context:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "202":
+          description: Job enqueued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "503":
+          description: Queue disabled
+  /api/v1/queues/send-notification:
+    post:
+      tags: [Queues]
+      summary: Enqueue a notification job (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, type]
+              properties:
+                userId:
+                  type: string
+                type:
+                  type: string
+                data:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "202":
+          description: Job enqueued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "503":
+          description: Queue disabled
+  /api/v1/queues/job-status/{jobId}:
+    get:
+      tags: [Queues]
+      summary: Get job status (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JobIdParam'
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "503":
+          description: Queue disabled
+  /api/v1/queues/failed-jobs:
+    get:
+      tags: [Queues]
+      summary: List failed jobs (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Failed jobs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "503":
+          description: Queue disabled
+  /api/v1/queues/health:
+    get:
+      tags: [Queues]
+      summary: Queue and outbox health (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Queue health
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "503":
+          description: Queue disabled
+  /api/v1/queues/retry-failed:
+    post:
+      tags: [Queues]
+      summary: Retry failed jobs (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                queueName:
+                  type: string
+                limit:
+                  type: integer
+      responses:
+        "200":
+          description: Failed jobs re-queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "503":
+          description: Queue disabled

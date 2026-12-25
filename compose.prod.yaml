@@ -34,7 +34,6 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required in production}
       FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required in production}
       CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN is required in production}
-      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:?GOOGLE_CALLBACK_URL is required in production}
     ports: !reset []
 
   worker:

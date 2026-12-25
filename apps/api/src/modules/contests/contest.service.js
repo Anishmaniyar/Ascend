@@ -1,12 +1,5 @@
 import AppError from "../../utils/AppError.js";
 import * as ContestRepository from "./contest.repository.js";
-import {
-  withCacheAside,
-  invalidateCacheKey,
-  withBatchCacheAside,
-} from "../../cache/redis.client.js";
-import { logger } from "../../shared/logger/logger.js";
-import { default as redisClient } from "../../cache/redis.client.js";
 import prisma from "../../db.js";
 
 // Status derives from wall-clock time on every read — never stored.
@@ -94,7 +87,7 @@ export const getContestService = async (contestId, userId) => {
 };
 
 // Submit a contest attempt with server-side deadline enforcement
-export const submitContestAttemptService = async (contestId, questionId, selectedOptionId, userId, answeredAt = null) => {
+export const submitContestAttemptService = async (contestId, questionId, selectedOptionId, userId, _answeredAt = null) => {
   const contest = await ContestRepository.findContestById(contestId);
   if (!contest) {
     throw new AppError("Contest not found", 404);
@@ -190,7 +183,7 @@ export const submitContestAttemptService = async (contestId, questionId, selecte
 };
 
 // Get contest attempts (for results view)
-export const getContestAttemptsService = async (contestId, userId) => {
+export const getContestAttemptsService = async (contestId, _userId) => {
   const attempts = await prisma.contestAttempt.findMany({
     where: { contestId },
     include: {
@@ -295,7 +288,7 @@ export const completeContestService = async (contestId) => {
 };
 
 // Get contest results with participant rankings
-export const getContestResultsService = async (contestId, userId) => {
+export const getContestResultsService = async (contestId, _userId) => {
   const contest = await ContestRepository.findContestById(contestId);
   if (!contest) {
     throw new AppError("Contest not found", 404);

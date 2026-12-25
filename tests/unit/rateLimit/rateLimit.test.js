@@ -42,13 +42,16 @@ describe("rate limiter", () => {
 
   it("defines policies for abuse-sensitive endpoints", () => {
     for (const name of [
-      "OAUTH_START",
-      "OAUTH_CALLBACK",
+      "AUTH_REGISTER",
+      "AUTH_LOGIN",
       "AUTH_REFRESH",
+      "AUTH_LOGOUT",
       "ANSWER_SUBMIT",
       "TEST_COMPLETE",
-      "DISCUSSION_CREATE",
       "CONTEST_ATTEMPT",
+      "CONTEST_REGISTER",
+      "DISCUSSION_CREATE",
+      "COMMENT_CREATE",
     ]) {
       const p = RATE_LIMIT_POLICIES[name];
       assert.ok(p, `missing policy ${name}`);

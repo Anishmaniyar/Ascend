@@ -2,7 +2,7 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import * as ContestService from "./contest.service.js";
 import { logger } from "../../shared/logger/logger.js";
 
-export const getContests = asyncHandler(async (req, res, next) => {
+export const getContests = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.listContestsService(req.user.id);
 
   return res.status(200).json({
@@ -12,7 +12,7 @@ export const getContests = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getContest = asyncHandler(async (req, res, next) => {
+export const getContest = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.getContestService(
     req.params.id,
     req.user.id,
@@ -25,7 +25,7 @@ export const getContest = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const register = asyncHandler(async (req, res, next) => {
+export const register = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.registerService(
     req.params.id,
     req.user.id,
@@ -48,7 +48,7 @@ export const register = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const unregister = asyncHandler(async (req, res, next) => {
+export const unregister = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.unregisterService(
     req.params.id,
     req.user.id,
@@ -71,7 +71,7 @@ export const unregister = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const submitAttempt = asyncHandler(async (req, res, next) => {
+export const submitAttempt = asyncHandler(async (req, res, _next) => {
   const { questionId, selectedOptionId } = req.body;
   const response = await ContestService.submitContestAttemptService(
     req.params.id,
@@ -99,7 +99,7 @@ export const submitAttempt = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getContestResults = asyncHandler(async (req, res, next) => {
+export const getContestResults = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.getContestResultsService(
     req.params.id,
     req.user.id,
@@ -130,7 +130,7 @@ export const getContestResults = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const completeContest = asyncHandler(async (req, res, next) => {
+export const completeContest = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.completeContestService(req.params.id);
 
   if (response.alreadyCompleted) {
@@ -166,7 +166,7 @@ export const completeContest = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getUserContestAttempts = asyncHandler(async (req, res, next) => {
+export const getUserContestAttempts = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.getUserContestAttemptsService(
     req.user.id,
     req.params.id ? req.params.id : null,
@@ -179,7 +179,7 @@ export const getUserContestAttempts = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const createContest = asyncHandler(async (req, res, next) => {
+export const createContest = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.createContestService(req.body);
 
   return res.status(201).json({
@@ -189,7 +189,7 @@ export const createContest = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateContest = asyncHandler(async (req, res, next) => {
+export const updateContest = asyncHandler(async (req, res, _next) => {
   const response = await ContestService.updateContestService(
     req.params.id,
     req.body,
@@ -202,7 +202,7 @@ export const updateContest = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteContest = asyncHandler(async (req, res, next) => {
+export const deleteContest = asyncHandler(async (req, res, _next) => {
   await ContestService.deleteContestService(req.params.id);
 
   return res.status(200).json({

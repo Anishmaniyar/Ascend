@@ -148,13 +148,7 @@ analyticsRouter.get(
   requirePermission("contests:admin"),
   async (req, res, next) => {
     try {
-      const cacheStats = {
-        attemptsByTopic: analyticsService.analyticsCache.attemptsByTopic.size,
-        attemptsBySubtopic: analyticsService.analyticsCache.attemptsBySubtopic.size,
-        dailyHeatmap: analyticsService.analyticsCache.dailyHeatmap.size,
-        topicTrends: analyticsService.analyticsCache.topicTrends.size,
-        userProgress: analyticsService.analyticsCache.userProgress.size,
-      };
+      const cacheStats = AnalyticsService.getAnalyticsCacheStats();
       return res.status(200).json({
         success: true,
         message: "Analytics cache status retrieved successfully",

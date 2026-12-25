@@ -77,7 +77,6 @@ export const evaluateAchievements = async (userId) => {
       if (code) granted.push(code);
     }
 
-    const streak = currentStreakFromDates(activityDates);
     // Max streak ever (not just current) for badge eligibility.
     let maxStreak = 0;
     const days = [...new Set(activityDates)].sort();

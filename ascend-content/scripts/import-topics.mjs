@@ -3,7 +3,9 @@ import path from "node:path";
 import prisma from "../../apps/api/src/db.js";
 
 const root = path.resolve(process.cwd(), "ascend-content");
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifests", "topic-manifest.json"), "utf8"));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(root, "manifests", "topic-manifest.json"), "utf8"),
+);
 
 const report = {
   topicsCreated: 0,
@@ -12,8 +14,28 @@ const report = {
   subtopicsUpdated: 0,
   questionsImported: 0,
   optionsImported: 0,
+  questionsSkippedExisting: 0,
+  skippedDraftQuestions: 0,
+  skippedRejectedQuestions: 0,
   rejectedRecords: 0,
   failedRelationships: [],
+};
+
+const invalidApprovedQuestion = (q) => {
+  if (!Array.isArray(q.options) || q.options.length !== 4) {
+    return "approved question must have exactly 4 options";
+  }
+  const correct = q.options.filter((option) => option.isCorrect);
+  if (correct.length !== 1) {
+    return "approved question must have exactly one correct option";
+  }
+  if (!q.options.some((option) => option.id === q.correctOptionId && option.isCorrect)) {
+    return "correctOptionId does not match the correct option";
+  }
+  if (!q.solution || String(q.solution).trim().length < 20) {
+    return "solution is missing or too short";
+  }
+  return null;
 };
 
 for (const item of manifest.topics) {
@@ -47,6 +69,14 @@ for (const item of manifest.topics) {
   }
 
   for (const q of data.questions) {
+    if (q.status === "DRAFT") {
+      report.skippedDraftQuestions++;
+      continue;
+    }
+    if (q.status === "REJECTED") {
+      report.skippedRejectedQuestions++;
+      continue;
+    }
     if (q.status !== "APPROVED") {
       report.rejectedRecords++;
       continue;
@@ -59,10 +89,20 @@ for (const item of manifest.topics) {
       continue;
     }
 
+    const invalidReason = invalidApprovedQuestion(q);
+    if (invalidReason) {
+      report.failedRelationships.push({ externalId: q.externalId, reason: invalidReason });
+      report.rejectedRecords++;
+      continue;
+    }
+
     const existing = await prisma.question.findFirst({
       where: { title: q.title, subtopicId: subtopic.id },
     });
-    if (existing) continue;
+    if (existing) {
+      report.questionsSkippedExisting++;
+      continue;
+    }
 
     const question = await prisma.question.create({
       data: {

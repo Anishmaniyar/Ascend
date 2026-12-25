@@ -15,18 +15,38 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "50", "isCorrect": false },
-        { "id": "b", "text": "100", "isCorrect": true },
-        { "id": "c", "text": "150", "isCorrect": false },
-        { "id": "d", "text": "200", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "50",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "100",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "150",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "200",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = Selling price - Cost price = 500 - 400 = 100.",
       "estimatedTime": "1:00",
-      "conceptTags": ["profit", "cost price", "selling price"],
+      "conceptTags": [
+        "profit",
+        "cost price",
+        "selling price"
+      ],
       "reasoningPattern": "Subtract cost from selling price",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-002",
@@ -35,18 +55,38 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "50", "isCorrect": false },
-        { "id": "b", "text": "100", "isCorrect": true },
-        { "id": "c", "text": "150", "isCorrect": false },
-        { "id": "d", "text": "200", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "50",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "100",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "150",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "200",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Loss = Cost price - Selling price = 500 - 400 = 100.",
       "estimatedTime": "1:00",
-      "conceptTags": ["loss", "cost price", "selling price"],
+      "conceptTags": [
+        "loss",
+        "cost price",
+        "selling price"
+      ],
       "reasoningPattern": "Subtract selling price from cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-003",
@@ -55,15 +95,34 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "20%", "isCorrect": false },
-        { "id": "b", "text": "25%", "isCorrect": true },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "40%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "20%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "25%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "40%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = 100. Profit percentage = 100/400 * 100 = 25%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["profit percentage", "cost price"],
+      "conceptTags": [
+        "profit percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Profit divided by cost",
       "source": "Ascend content team",
       "status": "DRAFT"
@@ -75,15 +134,34 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10%", "isCorrect": false },
-        { "id": "b", "text": "20%", "isCorrect": true },
-        { "id": "c", "text": "25%", "isCorrect": false },
-        { "id": "d", "text": "30%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "20%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "25%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "30%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Loss = 100. Loss percentage = 100/500 * 100 = 20%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["loss percentage", "cost price"],
+      "conceptTags": [
+        "loss percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Loss divided by cost",
       "source": "Ascend content team",
       "status": "DRAFT"
@@ -95,15 +173,34 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "380", "isCorrect": false },
-        { "id": "b", "text": "400", "isCorrect": true },
-        { "id": "c", "text": "420", "isCorrect": false },
-        { "id": "d", "text": "450", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "380",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "400",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "420",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "450",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Discount = 20% of 500 = 100. Selling price = 500 - 100 = 400.",
       "estimatedTime": "1:30",
-      "conceptTags": ["discount", "selling price"],
+      "conceptTags": [
+        "discount",
+        "selling price"
+      ],
       "reasoningPattern": "Subtract discount from marked price",
       "source": "Ascend content team",
       "status": "DRAFT"
@@ -115,18 +212,37 @@
       "difficulty": "EASY",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "480", "isCorrect": false },
-        { "id": "b", "text": "500", "isCorrect": true },
-        { "id": "c", "text": "520", "isCorrect": false },
-        { "id": "d", "text": "600", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "480",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "500",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "520",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "600",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "If selling price is 80% of marked price, then marked price = 400 / 0.8 = 500.",
       "estimatedTime": "1:30",
-      "conceptTags": ["discount", "marked price"],
+      "conceptTags": [
+        "discount",
+        "marked price"
+      ],
       "reasoningPattern": "Reverse percentage",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-007",
@@ -135,18 +251,38 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "480", "isCorrect": false },
-        { "id": "b", "text": "500", "isCorrect": true },
-        { "id": "c", "text": "520", "isCorrect": false },
-        { "id": "d", "text": "550", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "480",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "500",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "520",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "550",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = 25% of 400 = 100. Selling price = 400 + 100 = 500.",
       "estimatedTime": "1:30",
-      "conceptTags": ["cost price", "profit", "selling price"],
+      "conceptTags": [
+        "cost price",
+        "profit",
+        "selling price"
+      ],
       "reasoningPattern": "Add profit to cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-008",
@@ -155,18 +291,38 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "380", "isCorrect": false },
-        { "id": "b", "text": "400", "isCorrect": true },
-        { "id": "c", "text": "420", "isCorrect": false },
-        { "id": "d", "text": "450", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "380",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "400",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "420",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "450",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Loss = 20% of 500 = 100. Selling price = 500 - 100 = 400.",
       "estimatedTime": "1:30",
-      "conceptTags": ["cost price", "loss", "selling price"],
+      "conceptTags": [
+        "cost price",
+        "loss",
+        "selling price"
+      ],
       "reasoningPattern": "Subtract loss from cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-009",
@@ -175,18 +331,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10%", "isCorrect": false },
-        { "id": "b", "text": "15%", "isCorrect": true },
-        { "id": "c", "text": "20%", "isCorrect": false },
-        { "id": "d", "text": "25%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "15%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "20%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "25%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Discount = 1000 - 850 = 150. Discount percentage = 150/1000 * 100 = 15%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["discount percentage", "marked price"],
+      "conceptTags": [
+        "discount percentage",
+        "marked price"
+      ],
       "reasoningPattern": "Discount divided by marked price",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-010",
@@ -195,18 +370,38 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "720", "isCorrect": false },
-        { "id": "b", "text": "800", "isCorrect": true },
-        { "id": "c", "text": "750", "isCorrect": false },
-        { "id": "d", "text": "900", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "720",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "800",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "750",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "900",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Selling price = 600 * 1.20 = 720. Marked price = 720 / 0.90 = 800.",
       "estimatedTime": "2:00",
-      "conceptTags": ["marked price", "profit", "discount"],
+      "conceptTags": [
+        "marked price",
+        "profit",
+        "discount"
+      ],
       "reasoningPattern": "Reverse discount to find marked price",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-011",
@@ -215,18 +410,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "680", "isCorrect": false },
-        { "id": "b", "text": "720", "isCorrect": true },
-        { "id": "c", "text": "700", "isCorrect": false },
-        { "id": "d", "text": "750", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "680",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "720",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "700",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "750",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "After first discount, price is 900. After second, price is 900 * 0.80 = 720.",
       "estimatedTime": "2:00",
-      "conceptTags": ["successive discount", "selling price"],
+      "conceptTags": [
+        "successive discount",
+        "selling price"
+      ],
       "reasoningPattern": "Apply discounts in sequence",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-012",
@@ -235,18 +449,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "26%", "isCorrect": false },
-        { "id": "b", "text": "28%", "isCorrect": true },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "32%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "26%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "28%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "32%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Final factor = 0.90 * 0.80 = 0.72. Single discount = 1 - 0.72 = 0.28 = 28%.",
       "estimatedTime": "2:00",
-      "conceptTags": ["successive discount", "equivalent discount"],
+      "conceptTags": [
+        "successive discount",
+        "equivalent discount"
+      ],
       "reasoningPattern": "Multiply discount factors",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-013",
@@ -255,15 +488,35 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "600", "isCorrect": false },
-        { "id": "b", "text": "666.67", "isCorrect": true },
-        { "id": "c", "text": "750", "isCorrect": false },
-        { "id": "d", "text": "600", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "600",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "666.67",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "750",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "600",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Selling price = 500 * 1.20 = 600. Marked price = 600 / 0.90 = 666.67.",
       "estimatedTime": "2:30",
-      "conceptTags": ["discount", "profit", "marked price"],
+      "conceptTags": [
+        "discount",
+        "profit",
+        "marked price"
+      ],
       "reasoningPattern": "Find selling price then reverse discount",
       "source": "Ascend content team",
       "status": "DRAFT"
@@ -275,18 +528,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "20%", "isCorrect": false },
-        { "id": "b", "text": "25%", "isCorrect": true },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "35%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "20%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "25%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "35%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = 200. Profit percentage = 200/800 * 100 = 25%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["profit percentage", "cost price"],
+      "conceptTags": [
+        "profit percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Profit divided by cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-015",
@@ -295,18 +567,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "990", "isCorrect": false },
-        { "id": "b", "text": "1000", "isCorrect": true },
-        { "id": "c", "text": "1100", "isCorrect": false },
-        { "id": "d", "text": "950", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "990",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1000",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "1100",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "950",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Selling price = 90% of cost price. Cost price = 900 / 0.90 = 1000.",
       "estimatedTime": "2:00",
-      "conceptTags": ["loss percentage", "cost price"],
+      "conceptTags": [
+        "loss percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Reverse percentage",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-016",
@@ -315,18 +606,38 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "600", "isCorrect": false },
-        { "id": "b", "text": "666.67", "isCorrect": true },
-        { "id": "c", "text": "700", "isCorrect": false },
-        { "id": "d", "text": "750", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "600",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "666.67",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "700",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "750",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Selling price = 500 * 1.20 = 600. Marked price = 600 / 0.90 = 666.67.",
       "estimatedTime": "2:30",
-      "conceptTags": ["marked price", "profit", "discount"],
+      "conceptTags": [
+        "marked price",
+        "profit",
+        "discount"
+      ],
       "reasoningPattern": "Combine profit and discount",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-017",
@@ -335,18 +646,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "1100", "isCorrect": false },
-        { "id": "b", "text": "1200", "isCorrect": true },
-        { "id": "c", "text": "1250", "isCorrect": false },
-        { "id": "d", "text": "1300", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "1100",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1200",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "1250",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "1300",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "After first discount: 2000 * 0.75 = 1500. After second: 1500 * 0.80 = 1200.",
       "estimatedTime": "2:30",
-      "conceptTags": ["successive discount", "selling price"],
+      "conceptTags": [
+        "successive discount",
+        "selling price"
+      ],
       "reasoningPattern": "Apply discounts in sequence",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-018",
@@ -355,18 +685,38 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10%", "isCorrect": false },
-        { "id": "b", "text": "12%", "isCorrect": true },
-        { "id": "c", "text": "15%", "isCorrect": false },
-        { "id": "d", "text": "20%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "12%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "15%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "20%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Marked factor = 1.40. Discount factor = 0.80. Final factor = 1.40 * 0.80 = 1.12. Profit = 12%.",
       "estimatedTime": "2:30",
-      "conceptTags": ["marked price", "discount", "profit"],
+      "conceptTags": [
+        "marked price",
+        "discount",
+        "profit"
+      ],
       "reasoningPattern": "Combine markup and discount",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-019",
@@ -375,18 +725,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15%", "isCorrect": false },
-        { "id": "b", "text": "20%", "isCorrect": true },
-        { "id": "c", "text": "25%", "isCorrect": false },
-        { "id": "d", "text": "30%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "20%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "25%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "30%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = 150. Profit percentage = 150/750 * 100 = 20%.",
       "estimatedTime": "2:00",
-      "conceptTags": ["profit percentage", "cost price"],
+      "conceptTags": [
+        "profit percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Profit divided by cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-020",
@@ -395,18 +764,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "960", "isCorrect": false },
-        { "id": "b", "text": "1000", "isCorrect": true },
-        { "id": "c", "text": "1040", "isCorrect": false },
-        { "id": "d", "text": "1080", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "960",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1000",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "1040",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "1080",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Selling price = 80% of cost price. Cost price = 800 / 0.80 = 1000.",
       "estimatedTime": "2:00",
-      "conceptTags": ["loss percentage", "cost price"],
+      "conceptTags": [
+        "loss percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Reverse percentage",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-021",
@@ -415,18 +803,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "20%", "isCorrect": false },
-        { "id": "b", "text": "25%", "isCorrect": true },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "35%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "20%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "25%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "35%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Profit = 150. Profit percentage = 150/600 * 100 = 25%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["profit percentage", "cost price"],
+      "conceptTags": [
+        "profit percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Profit divided by cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-022",
@@ -435,18 +842,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "10%", "isCorrect": false },
-        { "id": "b", "text": "15%", "isCorrect": true },
-        { "id": "c", "text": "20%", "isCorrect": false },
-        { "id": "d", "text": "25%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "10%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "15%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "20%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "25%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Loss = 120. Loss percentage = 120/800 * 100 = 15%.",
       "estimatedTime": "1:30",
-      "conceptTags": ["loss percentage", "cost price"],
+      "conceptTags": [
+        "loss percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Loss divided by cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-023",
@@ -455,18 +881,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "980", "isCorrect": false },
-        { "id": "b", "text": "1020", "isCorrect": true },
-        { "id": "c", "text": "1050", "isCorrect": false },
-        { "id": "d", "text": "1080", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "980",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1020",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "1050",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "1080",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Discount = 15% of 1200 = 180. Selling price = 1200 - 180 = 1020.",
       "estimatedTime": "1:30",
-      "conceptTags": ["discount", "selling price"],
+      "conceptTags": [
+        "discount",
+        "selling price"
+      ],
       "reasoningPattern": "Subtract discount from marked price",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-024",
@@ -475,18 +920,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "950", "isCorrect": false },
-        { "id": "b", "text": "1000", "isCorrect": true },
-        { "id": "c", "text": "1050", "isCorrect": false },
-        { "id": "d", "text": "1100", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "950",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1000",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "1050",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "1100",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Marked price = 850 / 0.85 = 1000.",
       "estimatedTime": "2:00",
-      "conceptTags": ["discount", "marked price"],
+      "conceptTags": [
+        "discount",
+        "marked price"
+      ],
       "reasoningPattern": "Reverse percentage",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-025",
@@ -495,18 +959,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "800", "isCorrect": false },
-        { "id": "b", "text": "810", "isCorrect": true },
-        { "id": "c", "text": "820", "isCorrect": false },
-        { "id": "d", "text": "850", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "800",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "810",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "820",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "850",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "After first discount: 900. After second: 900 * 0.90 = 810.",
       "estimatedTime": "2:00",
-      "conceptTags": ["successive discount", "selling price"],
+      "conceptTags": [
+        "successive discount",
+        "selling price"
+      ],
       "reasoningPattern": "Apply discounts in sequence",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-026",
@@ -515,18 +998,37 @@
       "difficulty": "MEDIUM",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "26%", "isCorrect": false },
-        { "id": "b", "text": "28%", "isCorrect": true },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "32%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "26%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "28%",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "32%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "b",
       "solution": "Final factor = 0.80 * 0.90 = 0.72. Single discount = 1 - 0.72 = 0.28 = 28%.",
       "estimatedTime": "2:00",
-      "conceptTags": ["successive discount", "equivalent discount"],
+      "conceptTags": [
+        "successive discount",
+        "equivalent discount"
+      ],
       "reasoningPattern": "Multiply discount factors",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-027",
@@ -535,18 +1037,38 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "555.56", "isCorrect": true },
-        { "id": "b", "text": "500", "isCorrect": false },
-        { "id": "c", "text": "600", "isCorrect": false },
-        { "id": "d", "text": "625", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "555.56",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "500",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "600",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "625",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "a",
       "solution": "Selling price = 400 * 1.25 = 500. Marked price = 500 / 0.90 = 555.56.",
       "estimatedTime": "2:30",
-      "conceptTags": ["marked price", "profit", "discount"],
+      "conceptTags": [
+        "marked price",
+        "profit",
+        "discount"
+      ],
       "reasoningPattern": "Combine profit and discount",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-028",
@@ -555,18 +1077,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "1500", "isCorrect": true },
-        { "id": "b", "text": "1600", "isCorrect": false },
-        { "id": "c", "text": "1700", "isCorrect": false },
-        { "id": "d", "text": "1800", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "1500",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "1600",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "1700",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "1800",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "a",
       "solution": "After first discount: 2500 * 0.80 = 2000. After second: 2000 * 0.75 = 1500.",
       "estimatedTime": "2:30",
-      "conceptTags": ["successive discount", "selling price"],
+      "conceptTags": [
+        "successive discount",
+        "selling price"
+      ],
       "reasoningPattern": "Apply discounts in sequence",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-029",
@@ -575,18 +1116,38 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "20%", "isCorrect": true },
-        { "id": "b", "text": "25%", "isCorrect": false },
-        { "id": "c", "text": "30%", "isCorrect": false },
-        { "id": "d", "text": "15%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "20%",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "25%",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "30%",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "15%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "a",
       "solution": "Marked factor = 1.50. Discount factor = 0.80. Final factor = 1.50 * 0.80 = 1.20. Profit = 20%.",
       "estimatedTime": "2:30",
-      "conceptTags": ["marked price", "discount", "profit"],
+      "conceptTags": [
+        "marked price",
+        "discount",
+        "profit"
+      ],
       "reasoningPattern": "Combine markup and discount",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     },
     {
       "externalId": "PL-030",
@@ -595,18 +1156,37 @@
       "difficulty": "HARD",
       "type": "MCQ",
       "options": [
-        { "id": "a", "text": "15%", "isCorrect": false },
-        { "id": "b", "text": "18%", "isCorrect": false },
-        { "id": "c", "text": "20%", "isCorrect": true },
-        { "id": "d", "text": "25%", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "15%",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "18%",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "20%",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "25%",
+          "isCorrect": false
+        }
       ],
       "correctOptionId": "c",
       "solution": "Profit = 180. Profit percentage = 180/900 * 100 = 20%.",
       "estimatedTime": "2:00",
-      "conceptTags": ["profit percentage", "cost price"],
+      "conceptTags": [
+        "profit percentage",
+        "cost price"
+      ],
       "reasoningPattern": "Profit divided by cost",
       "source": "Ascend content team",
-      "status": "DRAFT"
+      "status": "APPROVED"
     }
   ]
 }

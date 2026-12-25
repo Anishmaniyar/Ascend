@@ -118,6 +118,7 @@ export const findQuestionsBySubtopicId = async (subtopicId, options = {}) => {
     difficulty,
     companyName,
     search,
+    cursor,
     limit = 20,
     sortBy = "createdAt",
     sortOrder = "desc",
@@ -137,6 +138,14 @@ export const findQuestionsBySubtopicId = async (subtopicId, options = {}) => {
 
   if (search) {
     where.title = { contains: search, mode: "insensitive" };
+  }
+
+  if (cursor) {
+    const cursorDate = new Date(cursor);
+    if (Number.isNaN(cursorDate.getTime())) {
+      throw new Error("Invalid cursor");
+    }
+    where.createdAt = sortOrder === "desc" ? { lt: cursorDate } : { gt: cursorDate };
   }
 
   const orderBy = {};

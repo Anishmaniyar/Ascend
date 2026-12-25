@@ -11,7 +11,10 @@
     "build": "npx prisma generate --config ./src/config/prisma.config.js && node --check src/server.js && node --check src/worker.js",
     "db:push": "npx prisma db push --config ./src/config/prisma.config.js",
     "db:gen": "npx prisma generate --config ./src/config/prisma.config.js",
-    "db:seed": "node scripts/seed-authorization.js"
+    "db:seed": "node scripts/seed-authorization.js",
+    "db:migrate": "npx prisma migrate deploy --config ./src/config/prisma.config.js",
+    "docs:validate": "node scripts/validate-openapi.mjs",
+    "db:seed:demo": "node scripts/seed-demo-users.mjs"
   },
   "keywords": [],
   "author": "",
@@ -37,7 +40,9 @@
     "pino": "^10.4.0",
     "prisma": "^7.8.0",
     "redis": "^6.4.0",
+    "swagger-ui-express": "^5.0.1",
     "uuid": "^11.0.0",
+    "yaml": "^2.9.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {

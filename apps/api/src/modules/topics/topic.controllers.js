@@ -1,8 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as topicService from "./topic.service.js";
-import { invalidateTopicCache } from "./topic.service.js";
 
-export const getAllTopics = asyncHandler(async (req, res, next) => {
+export const getAllTopics = asyncHandler(async (req, res, _next) => {
   const response = await topicService.getAllTopics(req.user?.id);
 
   return res.status(200).json({
@@ -12,7 +11,7 @@ export const getAllTopics = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getAllSheets = asyncHandler(async (req, res, next) => {
+export const getAllSheets = asyncHandler(async (req, res, _next) => {
   const response = await topicService.getAllSheets(req.user.id);
 
   return res.status(200).json({
@@ -22,7 +21,7 @@ export const getAllSheets = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getSheetQuestions = asyncHandler(async (req, res, next) => {
+export const getSheetQuestions = asyncHandler(async (req, res, _next) => {
   const response = await topicService.getSheetQuestions(
     req.params.id,
     req.user.id,
@@ -35,13 +34,8 @@ export const getSheetQuestions = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getSubtopicById = asyncHandler(async (req, res, next) => {
+export const getSubtopicById = asyncHandler(async (req, res, _next) => {
   const topicId = req.params.id;
-
-  // Invalidate topic cache when subtopics are fetched (topic data may have changed)
-  if (req.user.id) {
-    await invalidateTopicCache(req.user.id);
-  }
 
   const response = await topicService.getSubTopicById(topicId, req.user.id);
 

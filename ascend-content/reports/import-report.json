@@ -1,11 +1,14 @@
 {
-  "generatedAt": "2026-12-25T09:29:48.363Z",
+  "generatedAt": "2026-12-25T13:17:01.440Z",
   "topicsCreated": 0,
   "topicsUpdated": 50,
   "subtopicsCreated": 0,
   "subtopicsUpdated": 200,
-  "questionsImported": 0,
-  "optionsImported": 0,
-  "rejectedRecords": 20,
+  "questionsImported": 132,
+  "optionsImported": 528,
+  "questionsSkippedExisting": 0,
+  "skippedDraftQuestions": 8,
+  "skippedRejectedQuestions": 0,
+  "rejectedRecords": 0,
   "failedRelationships": []
 }

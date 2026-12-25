@@ -2,7 +2,7 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import * as questionService from "./question.service.js";
 import * as questionVersionService from "./question-version.service.js";
 
-export const getQuestions = asyncHandler(async (req, res, next) => {
+export const getQuestions = asyncHandler(async (req, res, _next) => {
   const {
     subtopicId,
     difficulty,
@@ -28,7 +28,7 @@ export const getQuestions = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getQuestionDetails = asyncHandler(async (req, res, next) => {
+export const getQuestionDetails = asyncHandler(async (req, res, _next) => {
   const { questionId } = req.params;
 
   const response = await questionService.getQuestionDetails(questionId);
@@ -40,7 +40,7 @@ export const getQuestionDetails = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getQuestionVersionHistory = asyncHandler(async (req, res, next) => {
+export const getQuestionVersionHistory = asyncHandler(async (req, res, _next) => {
   const { questionId } = req.params;
   const { limit, offset } = req.query;
 
@@ -59,7 +59,7 @@ export const getQuestionVersionHistory = asyncHandler(async (req, res, next) => 
   });
 });
 
-export const getCurrentQuestionVersion = asyncHandler(async (req, res, next) => {
+export const getCurrentQuestionVersion = asyncHandler(async (req, res, _next) => {
   const { questionId } = req.params;
 
   const version = await questionVersionService.getCurrentQuestionVersion(
@@ -73,7 +73,7 @@ export const getCurrentQuestionVersion = asyncHandler(async (req, res, next) => 
   });
 });
 
-export const updateQuestionWithVersioning = asyncHandler(async (req, res, next) => {
+export const updateQuestionWithVersioning = asyncHandler(async (req, res, _next) => {
   const { questionId } = req.params;
 
   const result = await questionVersionService.updateQuestionWithVersioning(

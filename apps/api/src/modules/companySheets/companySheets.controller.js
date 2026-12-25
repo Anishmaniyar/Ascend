@@ -1,7 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as SheetService from "./companySheets.service.js";
 
-export const createSheet = asyncHandler(async (req, res, next) => {
+export const createSheet = asyncHandler(async (req, res, _next) => {
   const data = req.body;
 
   const response = await SheetService.createSheetService(data);
@@ -13,7 +13,7 @@ export const createSheet = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const updateSheet = asyncHandler(async (req, res, next) => {
+export const updateSheet = asyncHandler(async (req, res, _next) => {
   const sheetId = req.params.id;
   const data = req.body;
 
@@ -26,7 +26,7 @@ export const updateSheet = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const deleteSheet = asyncHandler(async (req, res, next) => {
+export const deleteSheet = asyncHandler(async (req, res, _next) => {
   const sheetId = req.params.id;
 
   const response = await SheetService.deleteSheetService(sheetId);

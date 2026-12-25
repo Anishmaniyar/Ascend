@@ -9,17 +9,21 @@ test.describe("public pages", () => {
     await expect(page.getByRole("link", { name: /Start Practicing/i }).first()).toBeVisible();
   });
 
-  test("login page shows Google sign-in", async ({ page }) => {
+  test("login page shows email and password sign-in", async ({ page }) => {
     await page.goto("/login");
     await expect(
-      page.getByRole("button", { name: /Continue with Google/i }),
+      page.getByRole("heading", { name: "Welcome back." }),
     ).toBeVisible();
+    await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
+    await expect(page.getByPlaceholder("Enter your password")).toBeVisible();
   });
 
-  test("signup page shows Google sign-up", async ({ page }) => {
+  test("signup page shows email and password sign-up", async ({ page }) => {
     await page.goto("/register");
     await expect(
-      page.getByRole("button", { name: /Continue with Google/i }),
+      page.getByRole("heading", { name: "Create your account." }),
     ).toBeVisible();
+    await expect(page.getByPlaceholder("Your full name")).toBeVisible();
+    await expect(page.getByPlaceholder("Repeat your password")).toBeVisible();
   });
 });

@@ -34,14 +34,6 @@ const getRedis = async () => {
 
 // Best-effort Redis update. Redis is a projection; PostgreSQL is the source
 // of truth. If Redis is down, the award still succeeds and can be rebuilt.
-const updateRedisSafe = async (fn) => {
-  try {
-    const r = await getRedis();
-    await fn(r);
-  } catch (err) {
-    logger.warn({ err: err?.message }, "Redis leaderboard update skipped");
-  }
-};
 
 // XP award rules
 const XP_RULES = {
@@ -70,8 +62,26 @@ export const awardXP = async (
   }
 
   let outboxEventId = null;
+  let alreadyAwarded = false;
   try {
     await prisma.$transaction(async (tx) => {
+      const lockKey = [
+        userId,
+        reason,
+        source,
+        sessionId ?? "",
+        questionId ?? "",
+      ].join(":");
+      await tx.$queryRaw`SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${lockKey}))) AS lock_acquired`;
+
+      const existing = await tx.xPLedger.findFirst({
+        where: { userId, reason, source, sessionId, questionId },
+      });
+      if (existing) {
+        alreadyAwarded = true;
+        return;
+      }
+
       await tx.user.update({
         where: { id: userId },
         data: {
@@ -95,6 +105,10 @@ export const awardXP = async (
       return { alreadyAwarded: true, xp: delta };
     }
     throw err;
+  }
+
+  if (alreadyAwarded) {
+    return { alreadyAwarded: true, xp: delta };
   }
 
   // Try to apply the projection immediately for a fresh leaderboard. If it

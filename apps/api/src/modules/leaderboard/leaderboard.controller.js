@@ -1,7 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import * as LeaderboardService from "./leaderboard.service.js";
 
-export const getLeaderboard = asyncHandler(async (req, res, next) => {
+export const getLeaderboard = asyncHandler(async (req, res, _next) => {
   const { period, sort } = req.query;
 
   const response = await LeaderboardService.getLeaderboardService(
@@ -17,7 +17,7 @@ export const getLeaderboard = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getUserRank = asyncHandler(async (req, res, next) => {
+export const getUserRank = asyncHandler(async (req, res, _next) => {
   const { period } = req.query;
   const userRank = await LeaderboardService.getUserRank(req.user.id, period || "global");
 
@@ -28,7 +28,7 @@ export const getUserRank = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getTopUsers = asyncHandler(async (req, res, next) => {
+export const getTopUsers = asyncHandler(async (req, res, _next) => {
   const { period, limit } = req.query;
   const limitNum = parseInt(limit) || 50;
 
@@ -41,7 +41,7 @@ export const getTopUsers = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const awardXP = asyncHandler(async (req, res, next) => {
+export const awardXP = asyncHandler(async (req, res, _next) => {
   const { delta, reason, source, sessionId, questionId } = req.body;
 
   if (!delta || !reason || !source) {
@@ -72,7 +72,7 @@ export const awardXP = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const rebuildLeaderboards = asyncHandler(async (req, res, next) => {
+export const rebuildLeaderboards = asyncHandler(async (req, res, _next) => {
   await LeaderboardService.rebuildLeaderboards();
 
   return res.status(200).json({
