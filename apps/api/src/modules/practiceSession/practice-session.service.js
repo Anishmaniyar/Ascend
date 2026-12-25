@@ -141,6 +141,11 @@ export const submitAttemptService = async (
 
   // 2. Enforce relation consistency
   if (option.questionId !== questionId) {
+    const targetQuestion =
+      await PracticeRepository.findQuestionSubtopicById(questionId);
+    if (!targetQuestion) {
+      throw new AppError("Question not found", 404);
+    }
     throw new AppError("Selected option does not belong to this question", 400);
   }
 

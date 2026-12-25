@@ -17,6 +17,7 @@ if (fs.existsSync(envPath)) {
 
 const prisma = (await import("../../../apps/api/src/db.js")).default;
 const practiceService = await import("../../../apps/api/src/modules/practiceSession/practice-session.service.js");
+const { disconnectRedis } = await import("../../../apps/api/src/cache/redis.client.js");
 
 import { describe, it, before, after } from "node:test";
 
@@ -81,6 +82,7 @@ after(async () => {
     await prisma.user.deleteMany({ where: { email: { contains: TAG } } }).catch(() => {});
     await prisma.topic.deleteMany({ where: { title: { startsWith: TAG } } }).catch(() => {});
   }
+  await disconnectRedis().catch(() => {});
   await prisma.$disconnect().catch(() => {});
 });
 

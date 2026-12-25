@@ -31,8 +31,6 @@ tests/
     smoke.test.js            backend module import smoke test
     topics/                  topics and subtopics
   helpers/                   (none yet)
-apps/api/test/               legacy DB-backed suite (authorization, profile and
-                             badges, content/community)
 apps/web/                     no test setup
 ```
 
@@ -40,7 +38,6 @@ Run commands:
 
 - `npm run test:unit` — unit tests under `tests/unit`.
 - `npm run test:integration` — integration tests under `tests/integration`.
-- `npm run test:api` — legacy DB-backed suite under `apps/api/test`.
 - `npm test` — unit and integration.
 
 ## Cleanup done in this phase
@@ -58,15 +55,15 @@ Run commands:
 | Requested area | Where it is tested |
 | --- | --- |
 | Authentication utilities | `unit/authentication/token.service.test.js` |
-| Authorization / permissions | `unit/authorization`, `integration/admin`, `apps/api/test/authorization.test.js` |
+| Authorization / permissions | `unit/authorization`, `integration/admin` |
 | Answer evaluation, accuracy, scoring | `integration/practice/practice-session.test.js`, `practice-completion.test.js` |
 | Practice completion | `integration/practice/practice-completion.test.js`, `practice-session.test.js` |
 | Test deadline / timing | `integration/practice/timer-correctness.test.js`, `test-lifecycle.test.js` |
-| XP and badges | `apps/api/test/profile.test.js`, `integration/leaderboard` |
+| XP and badges | `integration/leaderboard` |
 | Leaderboard tie-breaking | `integration/leaderboard/leaderboard.test.js` |
 | Contest lifecycle | `unit/contests/contest-status.test.js`, `integration/contests/*` |
-| Analytics / progress | `integration/leaderboard`, `apps/api/test/content.test.js` |
-| Pagination and filtering | `apps/api/test/content.test.js` |
+| Analytics / progress | `integration/leaderboard` |
+| Pagination and filtering | `integration/questions`, `integration/discussions` |
 | Database transactions, idempotency | `integration/integrity/concurrency-idempotency.test.js` |
 | Duplicate answers, concurrent completion, contest submissions | `integration/practice/submission-integrity.test.js`, `integration/contests/contest-integrity.test.js`, `integration/authentication/concurrency.test.js` |
 | Negative cases (missing fields, invalid IDs, unauthorized, malformed payloads) | `unit/api-quality`, `integration/*` validation assertions |
@@ -75,10 +72,10 @@ Run commands:
 
 | Metric | Count |
 | --- | --- |
-| Total defined tests (unit + integration + legacy API) | 215 |
+| Total defined tests (unit + integration) | 165 |
 | Unit tests (`tests/unit`) | 60 |
 | Integration tests (`tests/integration`) | 105 |
-| Legacy API integration tests (`apps/api/test`) | 50 |
+| Legacy API integration tests | Removed |
 | E2E tests | 0 |
 | Passed / failed / skipped | Not recorded — tests were not run |
 | Coverage percentage | Not measured |

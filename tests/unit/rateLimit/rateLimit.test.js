@@ -8,10 +8,16 @@ import {
   RATE_LIMIT_POLICIES,
 } from "../../../apps/api/src/middleware/rateLimit.middleware.js";
 
-import { describe, it, beforeEach } from "node:test";
+import { disconnectRedis } from "../../../apps/api/src/cache/redis.client.js";
+
+import { describe, it, beforeEach, after } from "node:test";
 
 describe("rate limiter", () => {
   beforeEach(() => resetRateLimitMemory());
+
+  after(async () => {
+    await disconnectRedis();
+  });
 
   it("allows requests up to the limit and blocks after", async () => {
     const key = `test:rl:${Date.now()}`;

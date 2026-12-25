@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, after } from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,4 +54,8 @@ describe("database connectivity", () => {
       if (prisma) await prisma.$disconnect().catch(() => {});
     }
   });
+});
+after(async () => {
+  const { disconnectRedis } = await import("../../apps/api/src/cache/redis.client.js");
+  await disconnectRedis().catch(() => {});
 });

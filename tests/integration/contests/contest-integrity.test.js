@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const envPath = path.resolve(__dirname, "../../apps/api/.env");
+const envPath = path.resolve(__dirname, "../../../apps/api/.env");
 if (fs.existsSync(envPath)) {
   for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
@@ -15,8 +15,9 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const prisma = (await import("../../apps/api/src/db.js")).default;
-const contestService = await import("../../apps/api/src/modules/contests/contest.service.js");
+const prisma = (await import("../../../apps/api/src/db.js")).default;
+const contestService = await import("../../../apps/api/src/modules/contests/contest.service.js");
+const { disconnectRedis } = await import("../../../apps/api/src/cache/redis.client.js");
 
 import { describe, it, before, after } from "node:test";
 
@@ -92,6 +93,7 @@ after(async () => {
     await prisma.topic.deleteMany({ where: { title: { startsWith: TAG } } }).catch(() => {});
     await prisma.contest.deleteMany({ where: { title: { startsWith: TAG } } }).catch(() => {});
   }
+  await disconnectRedis().catch(() => {});
   await prisma.$disconnect().catch(() => {});
 });
 
@@ -142,6 +144,17 @@ describe("contest integrity", () => {
       (err) => err.statusCode === 400,
     );
     await prisma.question.delete({ where: { id: foreignQ.id } });
+  });
+
+  it("accepts a valid submission while the contest is live", async (t) => {
+    if (!dbAvailable) return t.skip("database unreachable");
+    const res = await contestService.submitContestAttemptService(
+      contestId,
+      questionId,
+      optionId,
+      userId,
+    );
+    assert.equal(res.isCorrect, true);
   });
 
   it("rejects submission after deadline (ended contest)", async (t) => {

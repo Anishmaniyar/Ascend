@@ -17,6 +17,7 @@ if (fs.existsSync(envPath)) {
 
 const prisma = (await import("../../../apps/api/src/db.js")).default;
 const topicService = await import("../../../apps/api/src/modules/topics/topic.service.js");
+const { disconnectRedis } = await import("../../../apps/api/src/cache/redis.client.js");
 const questionService = await import("../../../apps/api/src/modules/questions/question.service.js");
 
 import { describe, it, before, after } from "node:test";
@@ -69,6 +70,7 @@ after(async () => {
     await prisma.subtopic.deleteMany({ where: { topicId } }).catch(() => {});
     await prisma.topic.deleteMany({ where: { id: topicId } }).catch(() => {});
   }
+  await disconnectRedis().catch(() => {});
   await prisma.$disconnect().catch(() => {});
 });
 

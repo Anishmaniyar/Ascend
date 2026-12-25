@@ -209,14 +209,17 @@ export const completeContestService = async (contestId) => {
     throw new AppError("Contest not found", 404);
   }
 
-  // Contest can only be completed once (no-op if already ended)
+  // Contest results are finalized once. An ended contest with no stored
+  // results still needs finalization (for example when time ran out before
+  // anyone called complete).
   if (contestStatus(contest) === "ended") {
-    // Return existing results
     const existingResults = await prisma.contestResult.findMany({
       where: { contestId },
       include: { user: { select: { id: true, name: true } } },
     });
-    return { alreadyCompleted: true, results: existingResults };
+    if (existingResults.length > 0) {
+      return { alreadyCompleted: true, results: existingResults };
+    }
   }
 
   // Get all registered users' attempts
@@ -276,6 +279,7 @@ export const completeContestService = async (contestId) => {
         correctAnswers: result.score, // alias
         wrongAnswers: result.totalQuestions - result.score,
         accuracy: result.accuracy,
+        rank: result.rank,
         timeTaken: 0, // will be filled per-user if needed
       },
     }),

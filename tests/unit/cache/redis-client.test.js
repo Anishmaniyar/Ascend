@@ -6,9 +6,10 @@ import {
   resetCacheMetrics,
   CACHE_VERSION,
   CACHE_KEYS,
+  disconnectRedis,
 } from "../../../apps/api/src/cache/redis.client.js";
 
-import { describe, it, before } from "node:test";
+import { describe, it, before, after } from "node:test";
 
 describe("redis cache-aside", () => {
   before(() => resetCacheMetrics());
@@ -74,5 +75,9 @@ describe("redis cache-aside", () => {
   it("cache keys are versioned", () => {
     const key = CACHE_KEYS.QUESTION_DETAIL("abc");
     assert.ok(key.includes(CACHE_VERSION));
+  });
+
+  after(async () => {
+    await disconnectRedis();
   });
 });

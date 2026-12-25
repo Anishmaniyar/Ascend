@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const envPath = path.resolve(__dirname, "../../apps/api/.env");
+const envPath = path.resolve(__dirname, "../../../apps/api/.env");
 if (fs.existsSync(envPath)) {
   for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
@@ -15,8 +15,9 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const prisma = (await import("../../apps/api/src/db.js")).default;
-const discussionService = await import("../../apps/api/src/modules/discussions/discussion.service.js");
+const prisma = (await import("../../../apps/api/src/db.js")).default;
+const discussionService = await import("../../../apps/api/src/modules/discussions/discussion.service.js");
+const { disconnectRedis } = await import("../../../apps/api/src/cache/redis.client.js");
 
 import { describe, it, before, after } from "node:test";
 
@@ -56,14 +57,17 @@ after(async () => {
     await prisma.user.deleteMany({ where: { email: { contains: TAG } } }).catch(() => {});
     await prisma.discussion.deleteMany({ where: { title: { startsWith: TAG } } }).catch(() => {});
   }
+  await disconnectRedis().catch(() => {});
   await prisma.$disconnect().catch(() => {});
 });
 
 describe("discussion workflows", () => {
   it("lists discussions", async (t) => {
     if (!dbAvailable) return t.skip("database unreachable");
-    const list = await discussionService.listDiscussionsService();
-    assert.ok(Array.isArray(list));
+    const list = await discussionService.listDiscussionsService({ page: 1, limit: 20 });
+    assert.ok(Array.isArray(list.items));
+    assert.equal(typeof list.total, "number");
+    assert.ok(list.total >= 1);
   });
 
   it("gets discussion details", async (t) => {

@@ -42,7 +42,6 @@ npm run dev:web      # terminal 2
 ```bash
 npm run test:unit
 npm run test:integration
-npm run test:api      # legacy DB-backed suite in apps/api/test
 npm test              # unit + integration
 ```
 

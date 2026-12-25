@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const envPath = path.resolve(__dirname, "../../apps/api/.env");
+const envPath = path.resolve(__dirname, "../../../apps/api/.env");
 if (fs.existsSync(envPath)) {
   for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
@@ -15,8 +15,9 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const prisma = (await import("../../apps/api/src/db.js")).default;
-const leaderboardService = await import("../../apps/api/src/modules/leaderboard/leaderboard.service.js");
+const prisma = (await import("../../../apps/api/src/db.js")).default;
+const leaderboardService = await import("../../../apps/api/src/modules/leaderboard/leaderboard.service.js");
+const { disconnectRedis } = await import("../../../apps/api/src/cache/redis.client.js");
 
 import { describe, it, before, after } from "node:test";
 
@@ -43,6 +44,7 @@ after(async () => {
   if (dbAvailable) {
     await prisma.user.deleteMany({ where: { email: { contains: TAG } } }).catch(() => {});
   }
+  await disconnectRedis().catch(() => {});
   await prisma.$disconnect().catch(() => {});
 });
 

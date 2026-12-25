@@ -225,7 +225,11 @@ export const updateQuestionService = async (questionId, updateData) => {
       }
     }
 
-    const simulatedFinalOptions = [...existingQuestion.options];
+    // Options that are not in the payload will be deleted, so they must not
+    // count toward the final correct-answer check.
+    const simulatedFinalOptions = existingQuestion.options.filter((opt) =>
+      incomingIds.has(opt.id),
+    );
 
     options.forEach((incomingOpt) => {
       if (incomingOpt.id) {
