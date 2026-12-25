@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "status": "draft",
+  "targetQuestionsPerCompany": 30,
+  "companies": [
+    { "company": "TCS", "file": "company-sheets/tcs.json" },
+    { "company": "Infosys", "file": "company-sheets/infosys.json" },
+    { "company": "Accenture", "file": "company-sheets/accenture.json" },
+    { "company": "Cognizant", "file": "company-sheets/cognizant.json" },
+    { "company": "Capgemini", "file": "company-sheets/capgemini.json" },
+    { "company": "Wipro", "file": "company-sheets/wipro.json" },
+    { "company": "IBM", "file": "company-sheets/ibm.json" },
+    { "company": "Deloitte", "file": "company-sheets/deloitte.json" },
+    { "company": "Amazon", "file": "company-sheets/amazon.json" },
+    { "company": "Microsoft", "file": "company-sheets/microsoft.json" }
+  ]
+}

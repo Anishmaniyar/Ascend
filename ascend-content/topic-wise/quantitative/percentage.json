@@ -1,0 +1,412 @@
+{
+  "topic": "Percentage",
+  "category": "Quantitative Aptitude",
+  "subtopics": [
+    "Basic Percentage",
+    "Percentage Change",
+    "Successive Percentage",
+    "Percentage Comparison"
+  ],
+  "questions": [
+    {
+      "externalId": "PCT-001",
+      "subtopic": "Basic Percentage",
+      "title": "What is 15% of 240?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "30", "isCorrect": false },
+        { "id": "b", "text": "36", "isCorrect": true },
+        { "id": "c", "text": "40", "isCorrect": false },
+        { "id": "d", "text": "48", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "15% of 240 = 15/100 * 240 = 36.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["percentage", "basic calculation"],
+      "reasoningPattern": "Direct percentage calculation",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-002",
+      "subtopic": "Percentage Change",
+      "title": "A price increases from 800 to 1000. What is the percentage increase?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "40%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Increase = 1000 - 800 = 200. Percentage increase = 200/800 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["percentage change", "increase"],
+      "reasoningPattern": "Change divided by original value",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-003",
+      "subtopic": "Successive Percentage",
+      "title": "A price is decreased by 10% and then by 20%. What is the total percentage decrease?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "28%", "isCorrect": true },
+        { "id": "b", "text": "30%", "isCorrect": false },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "32%", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "After the first decrease, the price is 90% of the original. After the second, it is 80% of that. Final value = 0.9 * 0.8 = 0.72, so the total decrease is 28%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive percentage", "compound change"],
+      "reasoningPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-004",
+      "subtopic": "Percentage Comparison",
+      "title": "If A is 20% more than B, then B is what percent less than A?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "16.67%", "isCorrect": true },
+        { "id": "b", "text": "20%", "isCorrect": false },
+        { "id": "c", "text": "15%", "isCorrect": false },
+        { "id": "d", "text": "18%", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Let B = 100. Then A = 120. The difference is 20. Percentage less than A = 20/120 * 100 = 16.67%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["percentage comparison", "relative percentage"],
+      "reasoningPattern": "Reverse percentage comparison",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-005",
+      "subtopic": "Basic Percentage",
+      "title": "A student scored 45 out of 60. What percentage did the student score?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "70%", "isCorrect": false },
+        { "id": "b", "text": "75%", "isCorrect": true },
+        { "id": "c", "text": "80%", "isCorrect": false },
+        { "id": "d", "text": "65%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Percentage = 45/60 * 100 = 75%.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["percentage", "score conversion"],
+      "reasoningPattern": "Part divided by whole",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-006",
+      "subtopic": "Basic Percentage",
+      "title": "What percent of 50 is 12?",
+      "difficulty": "EASY",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "24%", "isCorrect": true },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "30%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Percentage = 12/50 * 100 = 24%.",
+      "estimatedTime": "1:00",
+      "conceptTags": ["percentage", "basic calculation"],
+      "reasoningPattern": "Part divided by whole",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-007",
+      "subtopic": "Basic Percentage",
+      "title": "What is 20% of 30% of 500?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20", "isCorrect": false },
+        { "id": "b", "text": "30", "isCorrect": true },
+        { "id": "c", "text": "40", "isCorrect": false },
+        { "id": "d", "text": "50", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "30% of 500 = 150. 20% of 150 = 30.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["percentage of percentage", "multi-step"],
+      "reasoningPattern": "Apply percentages in sequence",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-008",
+      "subtopic": "Percentage Change",
+      "title": "A marked price is 500 and a discount of 20% is given. What is the selling price?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "380", "isCorrect": false },
+        { "id": "b", "text": "400", "isCorrect": true },
+        { "id": "c", "text": "420", "isCorrect": false },
+        { "id": "d", "text": "450", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Discount = 20% of 500 = 100. Selling price = 500 - 100 = 400.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["discount", "selling price"],
+      "reasoningPattern": "Subtract percentage from original",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-009",
+      "subtopic": "Percentage Change",
+      "title": "An item costs 400 and is sold for 500. What is the profit percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "25%", "isCorrect": true },
+        { "id": "c", "text": "30%", "isCorrect": false },
+        { "id": "d", "text": "40%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Profit = 500 - 400 = 100. Profit percentage = 100/400 * 100 = 25%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["profit", "cost price"],
+      "reasoningPattern": "Profit divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-010",
+      "subtopic": "Percentage Change",
+      "title": "An item costs 500 and is sold for 400. What is the loss percentage?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "15%", "isCorrect": false },
+        { "id": "b", "text": "20%", "isCorrect": true },
+        { "id": "c", "text": "25%", "isCorrect": false },
+        { "id": "d", "text": "30%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Loss = 500 - 400 = 100. Loss percentage = 100/500 * 100 = 20%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["loss", "cost price"],
+      "reasoningPattern": "Loss divided by cost",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-011",
+      "subtopic": "Successive Percentage",
+      "title": "A value is increased by 10% and then by 20%. What is the total percentage increase?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "30%", "isCorrect": false },
+        { "id": "b", "text": "32%", "isCorrect": true },
+        { "id": "c", "text": "33%", "isCorrect": false },
+        { "id": "d", "text": "28%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Final factor = 1.10 * 1.20 = 1.32. Total increase = 32%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive percentage", "increase"],
+      "reasoningPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-012",
+      "subtopic": "Successive Percentage",
+      "title": "A value is decreased by 20% and then by 10%. What is the total percentage decrease?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "28%", "isCorrect": true },
+        { "id": "b", "text": "30%", "isCorrect": false },
+        { "id": "c", "text": "26%", "isCorrect": false },
+        { "id": "d", "text": "25%", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Final factor = 0.80 * 0.90 = 0.72. Total decrease = 28%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive percentage", "decrease"],
+      "reasoningPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-013",
+      "subtopic": "Percentage Comparison",
+      "title": "If the ratio of A to B is 3:5, then A is what percent of B?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "50%", "isCorrect": false },
+        { "id": "b", "text": "60%", "isCorrect": true },
+        { "id": "c", "text": "66.67%", "isCorrect": false },
+        { "id": "d", "text": "75%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "A/B = 3/5 = 0.6. Percentage = 60%.",
+      "estimatedTime": "1:30",
+      "conceptTags": ["ratio", "percentage conversion"],
+      "reasoningPattern": "Ratio to percentage",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-014",
+      "subtopic": "Percentage Change",
+      "title": "A population of 1000 increases by 10% and then decreases by 10%. What is the final population?",
+      "difficulty": "MEDIUM",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "990", "isCorrect": true },
+        { "id": "b", "text": "1000", "isCorrect": false },
+        { "id": "c", "text": "1010", "isCorrect": false },
+        { "id": "d", "text": "980", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "After increase: 1000 * 1.10 = 1100. After decrease: 1100 * 0.90 = 990.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["population", "successive percentage"],
+      "reasoningPattern": "Apply increase then decrease",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-015",
+      "subtopic": "Percentage Comparison",
+      "title": "In a class, 40% are boys and 60% are girls. If 25% of boys and 20% of girls pass, what percentage of the whole class passes?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "20%", "isCorrect": false },
+        { "id": "b", "text": "22%", "isCorrect": true },
+        { "id": "c", "text": "24%", "isCorrect": false },
+        { "id": "d", "text": "25%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Assume 100 students. Boys = 40, girls = 60. Passed boys = 25% of 40 = 10. Passed girls = 20% of 60 = 12. Total passed = 22, so 22%.",
+      "estimatedTime": "3:00",
+      "conceptTags": ["weighted percentage", "multi-group"],
+      "reasoningPattern": "Weighted average of percentages",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-016",
+      "subtopic": "Percentage Comparison",
+      "title": "A's salary is 20% more than B's salary. B's salary is 20% less than C's salary. A's salary is what percent of C's salary?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "92%", "isCorrect": false },
+        { "id": "b", "text": "96%", "isCorrect": true },
+        { "id": "c", "text": "100%", "isCorrect": false },
+        { "id": "d", "text": "104%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Let B = 100. Then A = 120. Since B is 20% less than C, B = 0.8C, so C = 125. A/C = 120/125 = 0.96 = 96%.",
+      "estimatedTime": "3:00",
+      "conceptTags": ["relative salary", " chained percentage"],
+      "reasoningPattern": "Chain percentage relationships",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-017",
+      "subtopic": "Successive Percentage",
+      "title": "A price is increased by 20% and then decreased by 20%. What is the net change?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "No change", "isCorrect": false },
+        { "id": "b", "text": "4% decrease", "isCorrect": true },
+        { "id": "c", "text": "4% increase", "isCorrect": false },
+        { "id": "d", "text": "2% decrease", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Final factor = 1.20 * 0.80 = 0.96. Net change = 4% decrease.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive percentage", "symmetric change"],
+      "reasoningPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-018",
+      "subtopic": "Successive Percentage",
+      "title": "A number is first increased by 25% and then decreased by 20%. What is the net change?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "No change", "isCorrect": true },
+        { "id": "b", "text": "5% increase", "isCorrect": false },
+        { "id": "c", "text": "5% decrease", "isCorrect": false },
+        { "id": "d", "text": "10% increase", "isCorrect": false }
+      ],
+      "correctOptionId": "a",
+      "solution": "Final factor = 1.25 * 0.80 = 1.00. Net change = 0%.",
+      "estimatedTime": "2:00",
+      "conceptTags": ["successive percentage", "net change"],
+      "reasoningPattern": "Multiply successive factors",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-019",
+      "subtopic": "Percentage Change",
+      "title": "A shopkeeper marks an item 40% above cost and then gives a 20% discount. What is the profit percentage?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "10%", "isCorrect": false },
+        { "id": "b", "text": "12%", "isCorrect": true },
+        { "id": "c", "text": "15%", "isCorrect": false },
+        { "id": "d", "text": "20%", "isCorrect": false }
+      ],
+      "correctOptionId": "b",
+      "solution": "Marked price factor = 1.40. Discount factor = 0.80. Final selling factor = 1.40 * 0.80 = 1.12. Profit = 12%.",
+      "estimatedTime": "3:00",
+      "conceptTags": ["marked price", "discount", "profit"],
+      "reasoningPattern": "Combine markup and discount",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    },
+    {
+      "externalId": "PCT-020",
+      "subtopic": "Percentage Comparison",
+      "title": "In an election, candidate A gets 55% of votes and candidate B gets the rest. If 10% of A's votes and 20% of B's votes are invalid, what percent of the valid votes does A receive?",
+      "difficulty": "HARD",
+      "type": "MCQ",
+      "options": [
+        { "id": "a", "text": "55%", "isCorrect": false },
+        { "id": "b", "text": "56.25%", "isCorrect": false },
+        { "id": "c", "text": "57.89%", "isCorrect": true },
+        { "id": "d", "text": "60%", "isCorrect": false }
+      ],
+      "correctOptionId": "c",
+      "solution": "Assume 100 total votes. A = 55, B = 45. Invalid A = 5.5, invalid B = 9. Valid A = 49.5, valid B = 36. Total valid = 85.5. A's share = 49.5/85.5 * 100 = 57.89%.",
+      "estimatedTime": "3:30",
+      "conceptTags": ["invalid votes", "valid vote share"],
+      "reasoningPattern": "Remove invalid votes and recompute share",
+      "source": "Ascend content team",
+      "status": "DRAFT"
+    }
+  ]
+}

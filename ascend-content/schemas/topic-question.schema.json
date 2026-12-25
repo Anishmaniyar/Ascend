@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ascend Topic Question File",
+  "type": "object",
+  "required": ["topic", "category", "subtopics", "questions"],
+  "properties": {
+    "topic": { "type": "string" },
+    "category": {
+      "type": "string",
+      "enum": ["Quantitative Aptitude", "Logical Reasoning", "Verbal Ability"]
+    },
+    "subtopics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "externalId",
+          "subtopic",
+          "title",
+          "difficulty",
+          "type",
+          "options",
+          "correctOptionId",
+          "solution",
+          "estimatedTime",
+          "conceptTags",
+          "reasoningPattern",
+          "source",
+          "status"
+        ],
+        "properties": {
+          "externalId": { "type": "string" },
+          "subtopic": { "type": "string" },
+          "title": { "type": "string", "minLength": 10 },
+          "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+          "type": { "type": "string", "enum": ["MCQ", "NUMERIC"] },
+          "options": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "isCorrect"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "isCorrect": { "type": "boolean" }
+              }
+            }
+          },
+          "correctOptionId": { "type": "string" },
+          "solution": { "type": "string", "minLength": 20 },
+          "estimatedTime": { "type": "string" },
+          "conceptTags": { "type": "array", "items": { "type": "string" } },
+          "reasoningPattern": { "type": "string" },
+          "source": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "REVIEWED", "APPROVED", "REJECTED"]
+          }
+        }
+      }
+    }
+  }
+}
