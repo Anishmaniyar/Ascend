@@ -1,42 +1,49 @@
 @import "tailwindcss";
 @import "../styles/index.css";
 
-/* Class-based dark mode */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* ------------------------------------------------------------------
-   Bridge: map the Tailwind utility names used across the app onto the
-   Snap design tokens defined in styles/tokens.css.
-   ------------------------------------------------------------------ */
+/* Light-only theme. Map the legacy Tailwind utility names used across the
+   app onto the ascend design tokens so existing classes keep working. */
 @theme inline {
-  --color-canvas: var(--color-canvas);
-  --color-canvas-white: var(--color-canvas);
-  --color-graphite: var(--color-graphite);
-  --color-steel: var(--color-steel);
-  --color-slate: var(--color-slate);
-  --color-faint: var(--color-faint);
-  --color-ash: var(--color-ash);
-  --color-fog: var(--color-fog);
-  --color-ivory: var(--color-ivory);
-  --color-mist: var(--color-mist);
-  --color-mist-strong: var(--color-mist-strong);
-  --color-ember: var(--color-ember);
-  --color-ember-orange: var(--color-ember);
-  --color-brass: var(--color-brass);
-  --color-inverse: var(--color-inverse);
-  --color-success: var(--color-success);
-  --color-danger: var(--color-danger);
+  --color-background: var(--ascend-background);
+  --color-foreground: var(--ascend-ink);
+  --color-ink: var(--ascend-ink);
+  --color-muted-foreground: var(--ascend-muted-foreground);
+  --color-border: var(--ascend-border);
+  --color-input: var(--ascend-input);
+  --color-surface: var(--ascend-surface);
+  --color-surface-soft: var(--ascend-surface-soft);
+  /* Legacy aliases */
+  --color-canvas: var(--ascend-background);
+  --color-canvas-white: var(--ascend-background);
+  --color-graphite: var(--ascend-ink);
+  --color-steel: var(--ascend-muted-foreground);
+  --color-slate: var(--ascend-muted-foreground);
+  --color-faint: var(--ascend-faint);
+  --color-ash: var(--ascend-surface-soft);
+  --color-fog: var(--ascend-surface-soft);
+  --color-ivory: var(--ascend-surface);
+  --color-mist: var(--ascend-border);
+  --color-mist-strong: var(--ascend-border-strong);
+  --color-ember: #8fa78f;
+  --color-ember-orange: #8fa78f;
+  --color-brass: #6f8a6f;
+  --color-inverse: var(--ascend-background);
+  --color-success: #5f8b66;
+  --color-danger: #b34048;
+  --font-sans: Poppins, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
 }
 
 @theme {
-  --font-polysans: var(--font-display);
-  --font-display: var(--font-display);
-  --font-inter: var(--font-body);
+  --font-polysans: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-inter: var(--font-sans);
 
   --text-10: 10px;
   --text-10--line-height: 1.5;
   --text-11: 11px;
-  --text-11--line-height: 1.5;
+  --text-11--line-height: 1.54;
   --text-13: 13px;
   --text-13--line-height: 1.54;
   --text-15: 15px;

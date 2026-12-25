@@ -1,12 +1,7 @@
-import AppNavbar from "@/components/layout/AppNavbar";
-import SessionBootstrap from "@/components/auth/SessionBootstrap";
+import AppShell from "@/components/layout/AppShell";
 
 export default function AppLayout({ children }) {
   return (
-    <div className="min-h-screen bg-canvas">
-      <SessionBootstrap />
-      <AppNavbar />
-      <main>{children}</main>
-    </div>
+    <AppShell>{children}</AppShell>
   );
 }

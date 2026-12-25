@@ -1,125 +1,98 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import Reveal from "./Reveal";
 
-function Bar({ w, wh, delay = 0 }) {
-  return (
-    <div className="feature-bar">
-      <span
-        className="feature-bar__fill"
-        style={{ "--w": w, "--wh": wh, "--d": `${delay}ms` }}
-      />
-    </div>
-  );
-}
+/* ═══════════════════════════════════════════════════════════════════
+   Feature preview mini-UIs — built from real app patterns, sample data,
+   illustrative only. Rendered on the sage mesh background.
+   ═══════════════════════════════════════════════════════════════════ */
 
-function TopicsVisual() {
-  const rows = [
-    ["Quantitative Aptitude", "320 Qs", "48%", "66%"],
-    ["Logical Reasoning", "210 Qs", "35%", "54%"],
-    ["Verbal Ability", "160 Qs", "62%", "82%"],
-  ];
+function PracticePreview() {
   return (
-    <div className="space-y-2.5">
-      {rows.map(([topic, qs, w, wh], i) => (
-        <div
-          key={topic}
-          className="feature-row rounded-lg border border-mist bg-canvas px-3 py-2.5"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-inter text-[12px] font-medium text-graphite">
-              {topic}
-            </span>
-            <span className="font-inter text-[10px] text-slate">{qs}</span>
-          </div>
-          <div className="mt-2">
-            <Bar w={w} wh={wh} delay={i * 80} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PracticeVisual() {
-  const options = ["A", "B", "C"];
-  return (
-    <div className="rounded-xl border border-mist bg-canvas p-3">
+    <div className="flex flex-col gap-3 h-full">
       <div className="flex items-center justify-between">
-        <div className="h-1.5 w-3/4 rounded-full bg-mist-strong" />
-        <span className="rounded-md bg-ash px-1.5 py-0.5 font-inter text-[9px] tabular-nums text-steel">
-          24:16
+        <span className="text-[10px] uppercase tracking-[0.1em] text-faint">
+          Time &amp; Work
+        </span>
+        <span className="rounded-md border border-mist px-2 py-0.5 text-[10px] text-slate">
+          Medium
         </span>
       </div>
-      <div className="mt-3 space-y-1.5">
-        {options.map((option, i) => (
+      <p className="mt-1 text-[12px] leading-[1.6] text-ink">
+        A and B together can complete a work in 12 days. B alone takes 20
+        days. How long will A alone take?
+      </p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {["24 days", "30 days", "28 days", "32 days"].map((o, i) => (
           <div
-            key={option}
-            className={`feature-choice flex items-center gap-2 rounded-lg border px-2.5 py-2 ${
-              i === 1
-                ? "feature-choice--active border-graphite"
-                : "border-mist"
+            key={o}
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
+              i === 1 ? "border-ink bg-surface" : "border-mist bg-surface"
             }`}
           >
-            <span
-              className={`flex h-5 w-5 items-center justify-center rounded-full font-inter text-[9px] ${
-                i === 1 ? "bg-graphite text-canvas" : "bg-ash text-slate"
-              }`}
-            >
-              {option}
+            <span className={`flex h-5 w-5 items-center justify-center rounded-full font-sans text-[10px] ${
+              i === 1 ? "bg-ink text-white" : "bg-ash text-slate"
+            }`}>
+              {String.fromCharCode(65 + i)}
             </span>
-            <div
-              className={`h-1 flex-1 rounded-full ${
-                i === 1 ? "bg-mist-strong" : "bg-mist"
-              }`}
-            />
+            <span className="text-[12px] text-ink">{o}</span>
             {i === 1 && (
-              <span className="font-inter text-[9px] text-slate">Selected</span>
+              <span className="ml-auto text-[10px] text-slate">Selected</span>
             )}
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center gap-2">
-        <div className="flex-1">
-          <Bar w="35%" wh="48%" />
+      <div className="mt-3 flex items-center gap-2 border-t border-mist pt-3">
+        <div className="h-1 flex-1 rounded-full bg-mist">
+          <div className="h-full w-[60%] rounded-full bg-ink" />
         </div>
-        <div className="flex gap-1">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <span
-              key={i}
-              className={`h-1.5 w-1.5 rounded-full ${
-                i < 2 ? "bg-graphite" : "bg-mist-strong"
-              }`}
-            />
-          ))}
-        </div>
+        <span className="text-[10px] text-faint">7 / 20</span>
+        <span className="ml-auto rounded-buttons bg-ink px-3 py-1 text-[11px] text-white">
+          Next
+        </span>
       </div>
     </div>
   );
 }
 
-function CompaniesVisual() {
+function CompaniesPreview() {
   const rows = [
-    ["T", "TCS NQT", "12 sheets"],
-    ["I", "Infosys", "10 sheets"],
-    ["A", "Accenture", "8 sheets"],
+    ["TCS", "TCS NQT · 12 sheets", "Medium", "64%"],
+    ["Infosys", "Infosys SP · 10 sheets", "Medium", "41%"],
+    ["Accenture", "Accenture ADF · 8 sheets", "Hard", "28%"],
   ];
   return (
-    <div className="space-y-2">
-      {rows.map(([initial, name, sheets]) => (
+    <div className="space-y-2 h-full">
+      {rows.map(([company, meta, difficulty, progress]) => (
         <div
-          key={name}
-          className="feature-row flex items-center gap-2.5 rounded-lg border border-mist bg-canvas px-3 py-2.5"
+          key={company}
+          className="flex items-center gap-3 rounded-lg border border-mist bg-surface px-3 py-2.5"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ash font-inter text-[10px] font-medium text-graphite">
-            {initial}
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ash font-sans text-[11px] font-medium text-ink">
+            {company.charAt(0)}
           </span>
-          <span className="font-inter text-[12px] font-medium text-graphite">
-            {name}
-          </span>
-          <span className="ml-auto font-inter text-[10px] text-slate">
-            {sheets}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="truncate text-[12px] font-semibold text-ink">
+                {company}
+              </p>
+              <span className="rounded-md bg-ash px-1.5 py-0.5 text-[9px] text-slate">
+                {difficulty}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[10px] text-faint">{meta}</p>
+          </div>
+          <div className="mt-1 max-w-[140px]">
+            <div className="h-1 rounded-full bg-mist">
+              <div
+                className="h-full rounded-full bg-ink"
+                style={{ width: progress }}
+              />
+            </div>
+          </div>
+          <span className="shrink-0 text-[10px] tabular-nums text-faint">
+            {progress}
           </span>
         </div>
       ))}
@@ -127,154 +100,51 @@ function CompaniesVisual() {
   );
 }
 
-function ProgressVisual() {
+function ProgressPreview() {
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-1.5">
-        {[
-          ["78%", "Accuracy"],
-          ["486", "Solved"],
-          ["6d", "Streak"],
-        ].map(([value, label]) => (
-          <div
-            key={label}
-            className="rounded-lg border border-mist bg-canvas px-2 py-1.5 text-center"
-          >
-            <p className="font-inter text-[12px] font-medium text-graphite">
-              {value}
-            </p>
-            <p className="font-inter text-[8px] text-slate">{label}</p>
-          </div>
-        ))}
+    <div className="grid grid-cols-2 gap-3 h-full">
+      <div className="col-span-2 sm:col-span-1 rounded-xl border border-mist bg-surface p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[10px] uppercase tracking-[0.1em] text-faint">
+            Accuracy
+          </span>
+          <span className="text-[20px] font-semibold text-ink">78%</span>
+        </div>
+        <div className="mt-3 h-1.5 rounded-full bg-mist overflow-hidden">
+          <div className="h-full w-[78%] rounded-full bg-ink" />
+        </div>
+        <p className="mt-2 text-[10px] text-faint">+4% this month</p>
       </div>
-      <div className="rounded-xl border border-mist bg-canvas p-3">
-        <div className="feature-chart">
-          {[34, 48, 40, 58, 52, 66, 72, 86].map((height, i) => (
+      <div className="rounded-xl border border-mist bg-surface p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[10px] uppercase tracking-[0.1em] text-faint">
+            Solved
+          </span>
+          <span className="text-[20px] font-semibold text-ink">486</span>
+        </div>
+        <div className="mt-3 h-1.5 rounded-full bg-mist overflow-hidden">
+          <div className="h-full w-[62%] rounded-full bg-ink" />
+        </div>
+        <p className="mt-2 text-[10px] text-faint">32 this week</p>
+      </div>
+      <div className="col-span-2 sm:col-span-1 rounded-xl border border-mist bg-surface p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[10px] uppercase tracking-[0.1em] text-faint">
+            Streak
+          </span>
+          <span className="text-[20px] font-semibold text-ink">6 days</span>
+        </div>
+        <div className="mt-3 flex gap-1">
+          {Array.from({ length: 7 }).map((_, i) => (
             <span
               key={i}
-              className={i === 7 ? "is-active" : ""}
-              style={{
-                "--h": `${height}%`,
-                "--hh": `${Math.min(100, height + 16)}%`,
-                "--d": `${i * 45}ms`,
-              }}
+              className={`h-3 w-2 rounded-[3px] ${
+                i < 5 ? "bg-ink" : "bg-mist"
+              }`}
             />
           ))}
         </div>
-        <p className="mt-2 font-inter text-[10px] text-slate">
-          142 questions this week
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function LeaderboardVisual() {
-  const rows = [
-    ["1", "AK", "Arjun Kumar", "1,842"],
-    ["2", "RS", "Riya Sharma", "1,756"],
-    ["3", "PM", "Priya Mehta", "1,684"],
-  ];
-  return (
-    <div className="space-y-2">
-      <div className="overflow-hidden rounded-xl border border-mist bg-canvas">
-        {rows.map(([rank, initials, name, xp], i) => (
-          <div
-            key={rank}
-            className={`feature-row flex items-center gap-2.5 px-3 py-2 ${
-              i > 0 ? "border-t border-mist" : ""
-            }`}
-          >
-            <span className="font-inter text-[10px] tabular-nums text-slate">
-              {rank}
-            </span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ash font-inter text-[8px] text-graphite">
-              {initials}
-            </span>
-            <span className="font-inter text-[11px] text-graphite">{name}</span>
-            <span className="ml-auto font-inter text-[10px] tabular-nums text-graphite">
-              {xp}
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="feature-row flex items-center gap-2.5 rounded-xl border border-mist bg-canvas px-3 py-2.5">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ash font-inter text-[8px] text-graphite">
-          AM
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between">
-            <span className="font-inter text-[11px] font-medium text-graphite">
-              You · #347
-            </span>
-            <span className="font-inter text-[10px] text-slate">610 XP</span>
-          </div>
-          <div className="mt-1.5">
-            <Bar w="28%" wh="46%" />
-          </div>
-        </div>
-      </div>
-      <div className="flex gap-1.5">
-        {["First Step", "Week Warrior", "Century"].map((badge) => (
-          <span
-            key={badge}
-            className="feature-badge rounded-md bg-ash px-1.5 py-0.5 font-inter text-[9px] text-steel"
-          >
-            {badge}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CommunityVisual() {
-  return (
-    <div className="space-y-2">
-      <div className="feature-row rounded-xl border border-mist bg-canvas p-3">
-        <div className="flex items-center gap-2">
-          <span className="feature-pulse h-1.5 w-1.5 rounded-full bg-brass" />
-          <span className="font-inter text-[11px] font-medium text-graphite">
-            Weekly Aptitude Contest
-          </span>
-          <span className="ml-auto rounded-tags bg-ash px-1.5 py-0.5 font-inter text-[8px] text-brass">
-            Weekly
-          </span>
-        </div>
-        <div className="mt-2.5 flex items-center justify-between">
-          <span className="font-inter text-[9px] text-slate">
-            Starts in 3d 4h · 12.4K joined
-          </span>
-          <span className="feature-badge rounded-buttons bg-ash px-2.5 py-1 font-inter text-[9px] text-graphite">
-            Register
-          </span>
-        </div>
-      </div>
-      <div className="feature-row rounded-xl border border-mist bg-canvas p-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ash font-inter text-[8px] text-graphite">
-            AM
-          </span>
-          <span className="font-inter text-[10px] font-medium text-graphite">
-            How to solve Probability faster?
-          </span>
-        </div>
-        <div className="mt-2 space-y-1.5">
-          {["Riya", "Nikhil"].map((name, i) => (
-            <div
-              key={name}
-              className={`feature-reply flex items-center gap-2 rounded-md bg-ash px-2 py-1.5 ${
-                i === 1 ? "feature-reply--delayed" : ""
-              }`}
-            >
-              <span className="font-inter text-[9px] text-graphite">{name}</span>
-              <div className="h-1 flex-1 rounded-full bg-mist-strong" />
-            </div>
-          ))}
-        </div>
-        <p className="mt-2 font-inter text-[9px] text-slate">
-          12 replies · 34 likes
-        </p>
+        <p className="mt-2 text-[10px] text-faint">Best 14 days</p>
       </div>
     </div>
   );
@@ -282,113 +152,99 @@ function CommunityVisual() {
 
 const FEATURES = [
   {
-    title: "Structured Aptitude Practice",
-    description:
-      "Build strong fundamentals across Quantitative Aptitude, Logical Reasoning, and Verbal Ability. Explore structured topics and subtopics, practice questions at different difficulty levels, and learn through detailed explanations.",
-    Visual: TopicsVisual,
+    title: "Practice and timed tests",
+    text:
+      "Work through questions one at a time with difficulty tags, a timer, and instant feedback, or sit a full timed assessment under real conditions.",
+    Preview: PracticePreview,
   },
   {
-    title: "Practice and Timed Assessments",
-    description:
-      "Move beyond individual questions with focused practice sessions and timed assessments. Test your understanding, evaluate your answers, and review your performance.",
-    Visual: PracticeVisual,
+    title: "Company-specific preparation",
+    text:
+      "Structured sheets modelled on TCS, Infosys, Accenture and other placement patterns, with sheet progress and what comes next.",
+    Preview: CompaniesPreview,
   },
   {
-    title: "Company-Specific Preparation",
-    description:
-      "Prepare for placement assessments with company-focused question collections and structured preparation material. Focus on the companies and assessment patterns relevant to your career goals.",
-    Visual: CompaniesVisual,
-  },
-  {
-    title: "Performance and Progress Tracking",
-    description:
-      "Understand your learning journey through performance insights. Track accuracy, review previous attempts, identify weaker topics, and understand where to focus next.",
-    Visual: ProgressVisual,
-  },
-  {
-    title: "Leaderboards and Achievements",
-    description:
-      "Stay motivated through XP, achievements, badges, and competitive rankings. Celebrate milestones and compare your progress with other learners.",
-    Visual: LeaderboardVisual,
-  },
-  {
-    title: "Contests and Community",
-    description:
-      "Challenge yourself through aptitude contests and learn alongside other students. Participate in competitions, discuss questions, share insights, and learn from the community.",
-    Visual: CommunityVisual,
+    title: "Progress tracking",
+    text:
+      "Accuracy, solved counts and streaks across every subtopic, so you always know what to focus on next.",
+    Preview: ProgressPreview,
   },
 ];
 
-function spotlight(event) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+function CompactTile({ label, content, href }) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-col items-center gap-2 rounded-xl border border-mist bg-surface p-4 text-center transition-colors hover:border-ink hover:shadow-sm"
+    >
+      <p className="text-[12px] font-semibold text-ink">{label}</p>
+      <p className="text-[11px] text-faint">{content}</p>
+    </Link>
+  );
 }
 
 export default function Features() {
-  const [active, setActive] = useState(null);
-
   return (
-    <section id="features" className="bg-canvas px-4 pt-24 sm:px-6 md:pt-32">
-      <div className="mx-auto max-w-[1160px]">
+    <section id="features" className="bg-surface px-4 sm:px-6 md:px-8 pb-20 sm:pb-24">
+      <div className="mx-auto max-w-[960px]">
         <Reveal>
-          <h2
-            className="editorial-heading mx-auto max-w-[680px] text-center text-graphite"
-            style={{ fontSize: "clamp(30px, 4vw, 38px)", lineHeight: "42px" }}
-          >
-            Everything you need to prepare smarter.
+          <h2 className="mx-auto mt-0 max-w-[46ch] text-center text-[clamp(30px,5vw,40px)] leading-[1.1] tracking-[-0.02em] text-ink">
+            Everything you need
+            <span className="tone-line">to prepare smarter.</span>
           </h2>
         </Reveal>
-        <Reveal delay={100}>
-          <p className="mx-auto mt-4 max-w-[600px] text-center font-inter text-[15px] leading-[24px] text-steel">
+        <Reveal delay={90}>
+          <p className="mx-auto mt-6 max-w-[46ch] text-center text-15 leading-[1.7] text-muted-foreground">
             From focused aptitude practice to company-specific preparation,
             track your progress and build the confidence to perform better.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature, index) => {
-            const Visual = feature.Visual;
-            const isActive = active === index;
-            return (
-              <Reveal key={feature.title} delay={(index % 3) * 70} className="h-full">
-                <article
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isActive}
-                  title="Tap to preview"
-                  onClick={() => setActive(isActive ? null : index)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setActive(isActive ? null : index);
-                    }
-                  }}
-                  onMouseMove={spotlight}
-                  className={`feature-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-cards border border-mist bg-ash p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-mist-strong hover:shadow-[0_14px_38px_-20px_rgba(17,17,17,0.3)] ${
-                    isActive ? "feature-card--active" : ""
-                  }`}
-                >
-                  <span className="feature-card__spotlight" aria-hidden="true" />
-
-                  <div className="feature-preview relative">
-                    <Visual />
-                  </div>
-
-                  <div className="relative mt-5 flex items-start justify-between gap-3">
-                    <h3 className="font-inter text-[15px] font-medium leading-[1.35] tracking-[-0.01em] text-graphite">
-                      {feature.title}
-                    </h3>
-                    <span className="feature-pulse mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
-                  </div>
-                  <p className="relative mt-2 font-inter text-[13px] leading-[1.6] text-steel">
-                    {feature.description}
-                  </p>
-                </article>
-              </Reveal>
-            );
-          })}
+        {/* Three large stacked blocks */}
+        <div className="mt-16 space-y-16 sm:space-y-20">
+          {FEATURES.map((feature, i) => (
+            <Reveal
+              key={feature.title}
+              delay={160 + i * 80}
+              className="grid items-center gap-8 sm:grid-cols-[1fr_460px] sm:gap-12"
+            >
+              <div className="text-center sm:text-left">
+                <h3 className="text-[22px] sm:text-[32px] font-semibold tracking-[-0.02em] text-ink leading-tight">
+                  {feature.title}
+                </h3>
+                <p className="mt-4 text-15 leading-[1.75] text-muted-foreground">
+                  {feature.text}
+                </p>
+              </div>
+              <div className="mesh-sage rounded-2xl border border-mist p-6 sm:p-8 shadow-sm relative overflow-hidden min-h-[320px] sm:min-h-[360px] flex flex-col justify-center">
+                <div className="absolute inset-0 image-outline pointer-events-none" />
+                <feature.Preview />
+              </div>
+            </Reveal>
+          ))}
         </div>
+
+        {/* Compact row: leaderboards, contests, discussions */}
+        <Reveal delay={400} className="mt-10 flex flex-wrap justify-center gap-4">
+          <CompactTile
+            label="Leaderboards"
+            content="Your rank, XP and badges"
+            href="#tour"
+          />
+          <CompactTile
+            label="Contests"
+            content="Weekly aptitude contests"
+            href="#tour"
+          />
+          <CompactTile
+            label="Discussions"
+            content="Ask doubts, share insights"
+            href="#tour"
+          />
+        </Reveal>
+        <p className="mt-8 text-center text-[11px] uppercase tracking-[0.12em] text-faint">
+          Illustrative previews · sample dashboard data
+        </p>
       </div>
     </section>
   );

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
 import Button from "@/components/ui/Button";
+import Logo from "@/components/ui/Logo";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -16,7 +16,7 @@ const NAV_LINKS = [
 function Wordmark() {
   return (
     <Link href="/" className="brand" aria-label="Ascend home">
-      <span className="brand__mark">A</span>
+      <Logo className="brand__logo" />
       <span className="brand__name">Ascend</span>
     </Link>
   );
@@ -47,14 +47,18 @@ export default function Navbar() {
 
         <nav className="public-nav" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="public-nav__link">
+            <a
+              key={link.href}
+              href={link.href}
+              className="public-nav__link"
+              aria-current={pathname === link.href ? "page" : undefined}
+            >
               {link.label}
             </a>
           ))}
         </nav>
 
         <div className="public-header__actions">
-          <ThemeToggle />
           <Button
             render={<Link href="/register" />}
             variant="primary"

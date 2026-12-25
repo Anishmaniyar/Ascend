@@ -1,10 +1,11 @@
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 
 const PRODUCT_LINKS = [
   { href: "#features", label: "Features" },
   { href: "#tour", label: "Product Tour" },
   { href: "#faq", label: "FAQ" },
-  { href: "/register", label: "Get started" },
+  { href: "/register", label: "Start Practicing" },
 ];
 
 const LEGAL_LINKS = [
@@ -20,12 +21,12 @@ export default function Footer() {
         <div className="site-footer__top">
           <div>
             <Link href="/" className="brand" aria-label="Ascend home">
-              <span className="brand__mark">A</span>
+              <Logo className="brand__logo" />
               <span className="brand__name">Ascend</span>
             </Link>
             <p className="site-footer__blurb">
-              A focused practice platform for placement aptitude — topics,
-              company sheets and progress in one calm workspace.
+              A focused aptitude practice platform for placement preparation —
+              topics, company sheets and progress in one calm workspace.
             </p>
           </div>
 

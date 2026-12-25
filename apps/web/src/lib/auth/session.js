@@ -82,7 +82,8 @@ export async function loginRequest(email, password) {
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(body.message || "Login failed");
+    const detail = body.errors?.[0]?.message || body.message || "Login failed";
+    throw new Error(detail);
   }
 
   setAccessToken(body.data.accessToken);
@@ -99,7 +100,8 @@ export async function registerRequest(name, email, password) {
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(body.message || "Registration failed");
+    const detail = body.errors?.[0]?.message || body.message || "Registration failed";
+    throw new Error(detail);
   }
 
   return body.data;

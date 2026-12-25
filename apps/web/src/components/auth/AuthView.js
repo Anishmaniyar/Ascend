@@ -2,25 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { loginRequest, registerRequest } from "@/lib/auth/session";
-
-function PasswordInput({ value, onChange, placeholder, show, onToggle }) {
-  return (
-    <div className="auth-field">
-      <input
-        type={show ? "text" : "password"}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        className="auth-input"
-      />
-      <button type="button" onClick={onToggle} className="auth-toggle">
-        {show ? "Hide" : "Show"}
-      </button>
-    </div>
-  );
-}
 
 export default function AuthView({ initialMode = "signin" }) {
   const [mode, setMode] = useState(initialMode);
@@ -83,9 +65,6 @@ export default function AuthView({ initialMode = "signin" }) {
             <span className="brand__mark">A</span>
             <span className="brand__name">Ascend</span>
           </Link>
-          <div className="auth-panel__theme">
-            <ThemeToggle />
-          </div>
         </div>
 
         <div className="auth-panel__body page-enter">
@@ -125,19 +104,19 @@ export default function AuthView({ initialMode = "signin" }) {
             </p>
           )}
           {success && (
-            <p className="notice-box notice-box--success mt-5" role="status">
+            <p className="notice-box mt-5" role="status">
               {success}
             </p>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form mt-5">
+          <form onSubmit={handleSubmit} className="mt-5" style={{ display: "grid", gap: 12 }}>
             {!isSignin && (
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Full name"
-                className="auth-input"
+                className="input"
                 required
               />
             )}
@@ -146,28 +125,50 @@ export default function AuthView({ initialMode = "signin" }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
-              className="auth-input"
+              className="input"
               required
             />
-            <PasswordInput
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              show={showPassword}
-              onToggle={() => setShowPassword((v) => !v)}
-            />
+            <div style={{ position: "relative" }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="input"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="btn btn--ghost btn--sm"
+                style={{ position: "absolute", right: 6, top: 6 }}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
             {!isSignin && (
-              <PasswordInput
+              <input
+                type={showPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm password"
-                show={showPassword}
-                onToggle={() => setShowPassword((v) => !v)}
+                className="input"
+                required
               />
             )}
+            {!isSignin && (
+              <p className="hint">
+                Use at least 8 characters with an uppercase letter, a lowercase
+                letter, and a number.
+              </p>
+            )}
 
-            <button type="submit" disabled={loading} className="auth-submit">
-              {loading ? "Please wait..." : isSignin ? "Sign in" : "Create account"}
+            <button type="submit" disabled={loading} className="btn btn--primary btn--block">
+              {loading
+                ? "Please wait..."
+                : isSignin
+                  ? "Sign in"
+                  : "Create account"}
             </button>
           </form>
 

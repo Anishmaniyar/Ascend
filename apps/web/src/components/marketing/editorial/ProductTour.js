@@ -904,14 +904,15 @@ export default function ProductTour() {
       <div className="mx-auto max-w-[1160px]">
         <Reveal>
           <h2
-            className="editorial-heading mx-auto max-w-[680px] text-center text-graphite"
+            className="editorial-heading mx-auto max-w-[680px] text-center text-ink"
             style={{ fontSize: "clamp(30px, 4vw, 38px)", lineHeight: "42px" }}
           >
-            Take a closer look at Ascend.
+            Take a closer look.
+            <span className="tone-line">at Ascend.</span>
           </h2>
         </Reveal>
         <Reveal delay={100}>
-          <p className="mx-auto mt-4 max-w-[600px] text-center font-inter text-[15px] leading-[24px] text-steel">
+          <p className="mx-auto mt-4 max-w-[600px] text-center font-sans text-[15px] leading-[24px] text-muted-foreground">
             Explore the tools that help you practice, assess your skills,
             prepare for placements, and track your improvement.
           </p>
@@ -922,7 +923,7 @@ export default function ProductTour() {
             role="tablist"
             aria-label="Product tour"
             onKeyDown={onKeyDown}
-            className="mt-8 flex gap-1 overflow-x-auto rounded-lg border border-mist bg-canvas p-1 md:mx-auto md:w-fit md:flex-wrap md:justify-center md:overflow-visible"
+            className="mt-8 flex gap-1 overflow-x-auto rounded-lg border border-mist bg-surface p-1 md:mx-auto md:w-fit md:flex-wrap md:justify-center md:overflow-visible"
           >
             {TABS.map((item) => {
               const Icon = item.icon;
@@ -937,10 +938,10 @@ export default function ProductTour() {
                   aria-controls="tour-panel"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 font-inter text-[12px] transition-colors duration-200 ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-[12px] font-medium transition-colors duration-200 ${
                     selected
-                      ? "bg-ash font-medium text-graphite"
-                      : "text-steel hover:text-graphite"
+                      ? "bg-ink text-white shadow-sm"
+                      : "text-muted-foreground hover:text-ink hover:bg-surface-soft"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -952,15 +953,17 @@ export default function ProductTour() {
         </Reveal>
 
         <Reveal delay={200} className="mt-6 text-left">
-          <div className="overflow-hidden rounded-2xl border border-mist bg-ivory shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_64px_-24px_rgba(0,0,0,0.14)]">
-            <div className="flex items-center gap-1.5 border-b border-mist bg-canvas px-4 py-2.5">
+          <div
+            className="overflow-hidden rounded-[20px] border border-mist bg-surface shadow-[0_24px_60px_rgb(17 17 17 / 0.08)]"
+          >
+            <div className="flex items-center gap-1.5 border-b border-mist bg-surface-soft px-4 py-2.5">
               <span className="h-2 w-2 rounded-full bg-faint" />
               <span className="h-2 w-2 rounded-full bg-faint" />
               <span className="h-2 w-2 rounded-full bg-faint" />
-              <span className="ml-3 hidden rounded-md bg-ash px-2.5 py-1 font-inter text-[11px] text-slate sm:block">
+              <span className="ml-3 hidden rounded-md bg-ash px-2.5 py-1 font-sans text-[11px] text-slate sm:block">
                 {tab.url}
               </span>
-              <span className="ml-auto rounded-md bg-ash px-2 py-0.5 font-inter text-[11px] text-steel">
+              <span className="ml-auto rounded-md bg-ash px-2 py-0.5 font-sans text-[11px] text-slate">
                 Illustrative preview
               </span>
             </div>
@@ -978,15 +981,15 @@ export default function ProductTour() {
                     : undefined
               }
             >
-              <div className="border-b border-mist bg-canvas p-5 sm:p-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:p-8">
+              <div className="border-b border-mist bg-surface p-5 sm:p-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:p-8">
                 <div className="max-w-[620px]">
-                  <p className="font-inter text-[11px] uppercase tracking-[0.08em] text-slate">
+                  <p className="font-sans text-[11px] uppercase tracking-[0.08em] text-slate">
                     {tab.label}
                   </p>
-                  <h3 className="mt-2 font-inter text-[21px] font-medium leading-[1.25] tracking-[-0.02em] text-graphite sm:text-[25px]">
+                  <h3 className="mt-2 font-sans text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink sm:text-[25px]">
                     {tab.title}
                   </h3>
-                  <p className="mt-2.5 max-w-[560px] font-inter text-[14px] leading-[1.65] text-steel">
+                  <p className="mt-2.5 max-w-[560px] font-sans text-[14px] leading-[1.65] text-muted-foreground">
                     {tab.description}
                   </p>
                 </div>
@@ -994,9 +997,9 @@ export default function ProductTour() {
                   {tab.points.map((point) => (
                     <li
                       key={point}
-                      className="flex items-start gap-2 font-inter text-[12px] leading-[1.5] text-steel"
+                      className="flex items-start gap-2 font-sans text-[12px] leading-[1.5] text-muted-foreground"
                     >
-                      <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-brass" />
+                      <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-ink" />
                       {point}
                     </li>
                   ))}

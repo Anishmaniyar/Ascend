@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { logout } from "@/lib/auth/session";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/topics", label: "Topics" },
@@ -104,8 +103,6 @@ export default function AppNavbar() {
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-ember" />
             </button>
           </div>
-
-          <ThemeToggle />
 
           <div className="hidden items-center gap-1.5 rounded-full px-2.5 py-1.5 text-steel sm:flex">
             <Flame className="h-4 w-4 text-ember" />
