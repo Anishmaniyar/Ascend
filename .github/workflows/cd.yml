@@ -1,0 +1,72 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy production
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+
+    steps:
+      - name: Trigger API deployment
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_API != '' }}
+        env:
+          RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_API"
+
+      - name: Trigger web deployment
+        if: ${{ secrets.VERCEL_DEPLOY_HOOK_WEB != '' }}
+        env:
+          VERCEL_DEPLOY_HOOK_WEB: ${{ secrets.VERCEL_DEPLOY_HOOK_WEB }}
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_WEB"
+
+      - name: Wait for API health
+        env:
+          PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
+        run: |
+          if [ -z "$PRODUCTION_API_URL" ]; then
+            echo "PRODUCTION_API_URL is not set"
+            exit 1
+          fi
+          for i in $(seq 1 30); do
+            if curl -fsS "$PRODUCTION_API_URL/health/ready" >/dev/null; then
+              echo "API is healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "API health check failed"
+          exit 1
+
+      - name: Wait for web
+        env:
+          PRODUCTION_WEB_URL: ${{ secrets.PRODUCTION_WEB_URL }}
+        run: |
+          if [ -z "$PRODUCTION_WEB_URL" ]; then
+            echo "PRODUCTION_WEB_URL is not set"
+            exit 1
+          fi
+          for i in $(seq 1 30); do
+            status=$(curl -sS -o /dev/null -w "%{http_code}" "$PRODUCTION_WEB_URL")
+            if [ "$status" = "200" ]; then
+              echo "Web is healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Web health check failed"
+          exit 1

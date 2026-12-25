@@ -51,6 +51,30 @@
 | Volumes | Postgres, Redis, Prometheus, Grafana volumes exist |
 | Secrets in images | No env files copied; `.dockerignore` excludes them |
 
+## Rollback and recovery
+
+- Application rollback: redeploy the previous successful Render/Vercel deployment, or revert the commit and push to `main`.
+- Database recovery: production migrations are forward-only. If a migration fails, stop the deployment, inspect the logs, restore the database from the Neon backup/branch, then redeploy the previous application version.
+- Do not run `prisma db push --accept-data-loss` or destructive resets in production.
+- After any rollback, verify `/health/live` and `/health/ready` on the API and load the frontend.
+
+## GitHub Actions CD setup
+
+For the CD workflow in `.github/workflows/cd.yml`, add these repository secrets:
+
+- `RENDER_DEPLOY_HOOK_API`
+- `VERCEL_DEPLOY_HOOK_WEB`
+- `PRODUCTION_API_URL` (for example `https://ascend-api-tpfy.onrender.com`)
+- `PRODUCTION_WEB_URL` (for example `https://ascend-web.vercel.app`)
+
+Set the Render API start command to run migrations before starting:
+
+```sh
+npx prisma migrate deploy --config ./src/config/prisma.config.js && node src/server.js
+```
+
+Disable direct auto-deploy in Render and Vercel if you want GitHub Actions to be the only deployment trigger.
+
 ## Known notes
 
 - Development `db push` can warn about data loss on old volumes. The flag is

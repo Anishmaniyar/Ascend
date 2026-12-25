@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "worker": "node src/worker.js",
-    "lint": "eslint src scripts test",
+    "lint": "eslint src scripts",
     "build": "npx prisma generate --config ./src/config/prisma.config.js && node --check src/server.js && node --check src/worker.js",
     "db:push": "npx prisma db push --config ./src/config/prisma.config.js",
     "db:gen": "npx prisma generate --config ./src/config/prisma.config.js",

@@ -1,8 +1,6 @@
 import pino from "pino";
 import { env } from "../../config/env.js";
 
-const isDevelopment = env.nodeEnv === "development";
-
 export const logger = pino({
   name: "ascend",
   level: env.logLevel ?? "info",
@@ -34,6 +32,8 @@ export const logger = pino({
       "payload.secret",
       "payload.email",
       "payload.phone",
+      "email",
+      "*.email",
       "req.headers.authorization",
       "req.headers.cookie",
       "req.cookies.access_token",
@@ -42,7 +42,7 @@ export const logger = pino({
     censor: "[REDACTED]",
   },
 
-  ...(isDevelopment
+  ...(process.env.LOG_PRETTY === "true"
     ? {
         transport: {
           target: "pino-pretty",

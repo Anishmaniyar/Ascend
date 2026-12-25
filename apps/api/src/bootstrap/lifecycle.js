@@ -133,6 +133,7 @@ export function installLifecycleHandlers(server) {
       {
         event: "process.unhandled_rejection",
         errorMessage: reason?.message ?? String(reason),
+        stack: reason?.stack,
       },
       "UNHANDLED REJECTION",
     );
