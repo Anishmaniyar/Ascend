@@ -3,26 +3,8 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeftIcon, CheckIcon, XIcon, ClockIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, CheckIcon, XIcon } from "@/components/ui/icons";
 import { getResults, getSession, startSession } from "@/lib/api/practice";
-import Button from "@/components/ui/Button";
-
-// ═══════════════════════════════════════════════════════════════════════
-// DIFFICULTY COLORS
-// ═══════════════════════════════════════════════════════════════════════
-const DIFF_COLORS = {
-  Easy: "bg-ash text-steel",
-  Medium: "bg-ash text-steel",
-  Hard: "bg-ash text-steel",
-};
-
-const DIFF_DOT_COLORS = {
-  Easy: "bg-success",
-  Medium: "bg-brass",
-  Hard: "bg-ember",
-};
-
-const DIFF_LABEL = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
 
 function formatDuration(ms) {
   if (ms == null || ms < 0) return "—";
@@ -32,10 +14,7 @@ function formatDuration(ms) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Result Page Component
-// ═══════════════════════════════════════════════════════════════════════
-export default function PracticeSessionResultPage({ searchParams }) {
+export default function PracticeSessionResultPage() {
   const router = useRouter();
   const [showReview, setShowReview] = useState(false);
   const [filterReview, setFilterReview] = useState("all");
@@ -98,39 +77,34 @@ export default function PracticeSessionResultPage({ searchParams }) {
   const filteredReview = useMemo(() => {
     const review = results?.review || [];
     if (filterReview === "correct") return review.filter((r) => r.isCorrect);
-    if (filterReview === "incorrect")
-      return review.filter((r) => !r.isCorrect);
+    if (filterReview === "incorrect") return review.filter((r) => !r.isCorrect);
     if (filterReview === "unanswered") return [];
     return review;
   }, [results, filterReview]);
 
   if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <p className="text-13 text-slate">Loading results…</p>
-      </div>
-    );
+    return <p className="py-16 text-center text-13 text-muted-foreground">Loading results…</p>;
   }
 
   if (!sessionId || error || !results) {
     return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <p className="text-15 text-steel">
+      <div className="py-16 text-center">
+        <p className="text-13 text-muted-foreground">
           {error ? `Couldn't load results: ${error}` : "No session results available."}
         </p>
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex items-center justify-center gap-4">
           <Link
             href="/topics"
-            className="inline-flex items-center gap-1 font-inter text-[12px] text-steel transition-colors hover:text-graphite"
+            className="inline-flex items-center gap-1 text-[12px] text-ink underline underline-offset-2"
           >
             <ArrowLeftIcon className="h-3.5 w-3.5" />
-            Browse Topics
+            Browse topics
           </Link>
           {error && sessionId && (
             <button
               type="button"
               onClick={load}
-              className="font-polysans text-13 text-graphite underline underline-offset-2 hover:text-ember"
+              className="text-[12px] text-muted-foreground underline underline-offset-2 hover:text-ink"
             >
               Try again
             </button>
@@ -145,223 +119,206 @@ export default function PracticeSessionResultPage({ searchParams }) {
     (session?.questions.length || results.totalQuestion) - attempted;
 
   return (
-    <div className="min-h-screen bg-canvas">
-      {/* Top bar */}
-      <header className="border-b border-mist bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[var(--page-max-width)] items-center px-6">
-          <Link
-            href={backHref}
-            className="flex items-center gap-2 font-polysans text-15 tracking-[-0.02em] text-slate transition-colors hover:text-graphite"
-          >
-            <ArrowLeftIcon className="h-4 w-4" />
-            Back
-          </Link>
-        </div>
+    <div className="ui-enter">
+      <Link
+        href={backHref}
+        className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-ink"
+      >
+        <ArrowLeftIcon className="h-3.5 w-3.5" />
+        Back
+      </Link>
+
+      {/* Header */}
+      <header className="mt-8 flex flex-col items-center text-center">
+        <span className="pop-in flex h-12 w-12 items-center justify-center rounded-full bg-surface-soft text-ink">
+          <CheckIcon className="h-5 w-5" />
+        </span>
+        <h1 className="pop-in pop-in-delay-1 mt-5 font-sans text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink">
+          Session complete
+        </h1>
+        <p className="mt-1.5 text-[12px] text-muted-foreground">
+          {results.subtopic} — {results.topic}
+        </p>
       </header>
 
-      <div className="mx-auto max-w-[var(--page-max-width)] px-4 sm:px-6 py-8">
-        {/* Result header */}
-        <div className="text-center">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
-            <CheckIcon className="h-8 w-8 text-success" />
-          </div>
-          <h1 className="mt-4 font-polysans text-heading tracking-[-0.02em] text-graphite">
-            Session Complete!
-          </h1>
-          <p className="mt-2 text-15 text-steel">
-            {results.subtopic} — {results.topic}
-          </p>
+      {/* Score */}
+      <div className="pop-in pop-in-delay-2 mx-auto mt-8 max-w-[560px] rounded-2xl border border-mist bg-surface px-6 py-8 text-center">
+        <p className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+          Your score
+        </p>
+        <p className="mt-2 font-sans text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">
+          {results.score}
+          <span className="text-[20px] font-normal text-faint">/{results.totalQuestion}</span>
+        </p>
+
+        <div className="mt-7 grid grid-cols-2 gap-y-5 border-t border-mist pt-6 sm:grid-cols-4">
+          <ResultStat value={results.correctAnswers} label="Correct" />
+          <ResultStat value={results.wrongAnswers} label="Incorrect" />
+          <ResultStat value={unanswered} label="Unanswered" />
+          <ResultStat value={`${results.accuracy}%`} label="Accuracy" />
         </div>
 
-        {/* Score card */}
-        <div className="mt-8 rounded-2xl border border-mist bg-canvas p-6 sm:p-8">
-          <div className="text-center">
-            <p className="text-13 text-slate uppercase tracking-wider">Your Score</p>
-            <p className="mt-2 font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
-              {results.score}
-              <span className="text-heading text-slate">/{results.totalQuestion}</span>
-            </p>
-          </div>
-
-          {/* Stats grid */}
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-success/5 px-4 py-4 text-center border border-success/10">
-              <p className="font-polysans text-heading tracking-[-0.02em] text-success">
-                {results.correctAnswers}
-              </p>
-              <p className="mt-1 text-13 text-slate">Correct</p>
-            </div>
-            <div className="rounded-xl bg-danger/5 px-4 py-4 text-center border border-danger/10">
-              <p className="font-polysans text-heading tracking-[-0.02em] text-danger">
-                {results.wrongAnswers}
-              </p>
-              <p className="mt-1 text-13 text-slate">Incorrect</p>
-            </div>
-            <div className="rounded-xl bg-fog px-4 py-4 text-center border border-mist">
-              <p className="font-polysans text-heading tracking-[-0.02em] text-slate">
-                {unanswered}
-              </p>
-              <p className="mt-1 text-13 text-slate">Unanswered</p>
-            </div>
-            <div className="rounded-xl bg-ash px-4 py-4 text-center border border-mist">
-              <p className="font-polysans text-heading tracking-[-0.02em] text-graphite">
-                {results.accuracy}%
-              </p>
-              <p className="mt-1 text-13 text-slate">Accuracy</p>
-            </div>
-          </div>
-
-          {/* Time taken */}
-          <div className="mt-6 flex items-center justify-center gap-2 text-15 text-steel">
-            <ClockIcon className="h-4 w-4" />
-            Time taken: <span className="font-polysans text-graphite">{formatDuration(results.timeTaken)}</span>
-          </div>
-
+        <div className="mt-6 border-t border-mist pt-5 text-[11px] text-muted-foreground">
+          Time taken{" "}
+          <span className="font-sans tabular-nums text-ink">
+            {formatDuration(results.timeTaken)}
+          </span>
           {results.completedAt && (
-            <div className="mt-2 text-center text-13 text-slate">
-              Completed: {new Date(results.completedAt).toLocaleString()}
-            </div>
-          )}
-        </div>
-
-        {/* Action buttons */}
-        <div className="mt-6 flex flex-col sm:flex-row gap-3">
-          <Button variant="primary" className="flex-1" onClick={handlePracticeAgain}>
-            {practicingAgain ? "Starting…" : "Practice Again"}
-          </Button>
-          <Button render={<Link href={backHref} />} variant="secondary" className="flex-1">
-            Back
-          </Button>
-        </div>
-
-        {/* Question-by-question review */}
-        <div className="mt-10">
-          <div className="flex items-center justify-between">
-            <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-              Question Review
-            </h2>
-            <button
-              type="button"
-              onClick={() => setShowReview((v) => !v)}
-              className="font-inter text-[12px] text-steel transition-colors hover:text-graphite"
-            >
-              {showReview ? "Hide Review" : "Show Review"}
-            </button>
-          </div>
-
-          {showReview && (
             <>
-              {/* Filter pills */}
-              <div className="mt-4 flex items-center gap-2">
-                {[
-                  { value: "all", label: "All", count: results.review.length },
-                  { value: "correct", label: "Correct", count: results.correctAnswers },
-                  { value: "incorrect", label: "Incorrect", count: results.wrongAnswers },
-                  { value: "unanswered", label: "Unanswered", count: unanswered },
-                ].map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setFilterReview(opt.value)}
-                    className={`rounded-full px-3 py-1.5 font-polysans text-13 tracking-[-0.02em] transition-colors ${
-                      filterReview === opt.value
-                        ? "bg-graphite text-inverse"
-                        : "bg-fog text-slate hover:text-graphite"
-                    }`}
-                  >
-                    {opt.label} ({opt.count})
-                  </button>
-                ))}
-              </div>
-
-              {/* Questions list */}
-              <div className="mt-4 space-y-3">
-                {filteredReview.length === 0 ? (
-                  <p className="text-13 text-slate">
-                    {filterReview === "unanswered"
-                      ? "Unanswered questions aren't listed — every question below was attempted."
-                      : "Nothing in this filter."}
-                  </p>
-                ) : (
-                  filteredReview.map((q) => (
-                    <div
-                      key={q.questionId}
-                      className={`rounded-2xl border bg-canvas p-5 ${
-                        q.isCorrect ? "border-success/20" : "border-danger/20"
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        {/* Status icon */}
-                        <span
-                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                            q.isCorrect
-                              ? "bg-success/10 text-success"
-                              : "bg-danger/10 text-danger"
-                          }`}
-                        >
-                          {q.isCorrect ? (
-                            <CheckIcon className="h-3.5 w-3.5" />
-                          ) : (
-                            <XIcon className="h-3.5 w-3.5" />
-                          )}
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          {/* Question text */}
-                          <p className="text-15 leading-[1.5] text-graphite">
-                            {q.title}
-                          </p>
-
-                          {/* Options (show correct/selected) */}
-                          <div className="mt-3 space-y-2">
-                            {q.options.map((option, oi) => {
-                              const isThisCorrect = option.id === q.correctOptionId;
-                              const isThisSelected = option.id === q.selectedOptionId;
-                              return (
-                                <div
-                                  key={option.id}
-                                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-13 ${
-                                    isThisCorrect
-                                      ? "bg-success/5 text-success"
-                                      : isThisSelected && !isThisCorrect
-                                      ? "bg-danger/5 text-danger"
-                                      : "text-slate"
-                                  }`}
-                                >
-                                  <span className="font-polysans">
-                                    {String.fromCharCode(65 + oi)}.
-                                  </span>
-                                  <span className="flex-1">{option.text}</span>
-                                  {isThisCorrect && (
-                                    <CheckIcon className="h-3.5 w-3.5 text-success" />
-                                  )}
-                                  {isThisSelected && !isThisCorrect && (
-                                    <XIcon className="h-3.5 w-3.5 text-danger" />
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-
-                          {/* Solution */}
-                          {q.solution && (
-                            <div className="mt-3 rounded-lg bg-fog px-3 py-2">
-                              <p className="text-13 text-steel leading-[1.5]">
-                                <span className="font-polysans text-graphite">Solution:</span>{" "}
-                                {q.solution}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
+              <span className="mx-1.5 text-faint">·</span>
+              {new Date(results.completedAt).toLocaleString()}
             </>
           )}
         </div>
       </div>
+
+      {/* Actions */}
+      <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <button
+          type="button"
+          className="btn-cta-primary w-full sm:w-auto"
+          onClick={handlePracticeAgain}
+        >
+          {practicingAgain ? "Starting…" : "Practice again"}
+        </button>
+        <Link href={backHref} className="btn-cta-secondary w-full sm:w-auto">
+          Back to topics
+        </Link>
+      </div>
+
+      {/* Review */}
+      <section className="mx-auto mt-12 max-w-[720px] border-t border-mist pt-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-sans text-[16px] font-semibold leading-tight tracking-[-0.02em] text-ink">
+              Question review
+            </h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Check your answers and explanations
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowReview((v) => !v)}
+            className="text-[12px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-ink"
+          >
+            {showReview ? "Hide" : "Show review"}
+          </button>
+        </div>
+
+        {showReview && (
+          <div className="pop-in mt-5">
+            <div className="flex flex-wrap items-center gap-1">
+              {[
+                { value: "all", label: "All", count: results.review.length },
+                { value: "correct", label: "Correct", count: results.correctAnswers },
+                { value: "incorrect", label: "Incorrect", count: results.wrongAnswers },
+                { value: "unanswered", label: "Unanswered", count: unanswered },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setFilterReview(opt.value)}
+                  className={`rounded-full px-3 py-1 text-[12px] transition-colors ${
+                    filterReview === opt.value
+                      ? "bg-ink font-medium text-white"
+                      : "text-muted-foreground hover:text-ink"
+                  }`}
+                >
+                  {opt.label} ({opt.count})
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {filteredReview.length === 0 ? (
+                <p className="py-8 text-center text-[12px] text-muted-foreground">
+                  {filterReview === "unanswered"
+                    ? "Unanswered questions aren't listed — every question was attempted."
+                    : "Nothing in this filter."}
+                </p>
+              ) : (
+                filteredReview.map((q) => (
+                  <div
+                    key={q.questionId}
+                    className="rounded-2xl border border-mist bg-surface p-5"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                          q.isCorrect
+                            ? "bg-[#5f8b66]/12 text-[#5f8b66]"
+                            : "bg-[#b34048]/12 text-[#b34048]"
+                        }`}
+                      >
+                        {q.isCorrect ? (
+                          <CheckIcon className="h-3 w-3" />
+                        ) : (
+                          <XIcon className="h-3 w-3" />
+                        )}
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] leading-[1.6] text-ink">{q.title}</p>
+
+                        <div className="mt-3 space-y-1.5">
+                          {q.options.map((option, oi) => {
+                            const isThisCorrect = option.id === q.correctOptionId;
+                            const isThisSelected = option.id === q.selectedOptionId;
+                            return (
+                              <div
+                                key={option.id}
+                                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] ${
+                                  isThisCorrect
+                                    ? "bg-[#5f8b66]/8 text-[#3f6747]"
+                                    : isThisSelected && !isThisCorrect
+                                      ? "bg-[#b34048]/8 text-[#8f3038]"
+                                      : "text-muted-foreground"
+                                }`}
+                              >
+                                <span className="font-sans">
+                                  {String.fromCharCode(65 + oi)}.
+                                </span>
+                                <span className="flex-1">{option.text}</span>
+                                {isThisCorrect && <CheckIcon className="h-3 w-3" />}
+                                {isThisSelected && !isThisCorrect && (
+                                  <XIcon className="h-3 w-3" />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {q.solution && (
+                          <div className="mt-3 border-l-2 border-mist pl-3">
+                            <p className="text-[12px] leading-[1.6] text-muted-foreground">
+                              <span className="font-medium text-ink">Solution:</span>{" "}
+                              {q.solution}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ResultStat({ value, label }) {
+  return (
+    <div>
+      <p className="font-sans text-[18px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink">
+        {value}
+      </p>
+      <p className="mt-1.5 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        {label}
+      </p>
     </div>
   );
 }

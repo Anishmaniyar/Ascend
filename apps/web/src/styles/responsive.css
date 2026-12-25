@@ -49,9 +49,6 @@
 }
 
 @media (max-width: 640px) {
-  .view {
-    padding: 32px 18px;
-  }
   .public-header__inner,
   .app-topbar__inner {
     padding: 0 18px;

@@ -26,7 +26,7 @@ export default function RingProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--color-mist)"
+          stroke="var(--color-fog)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -34,7 +34,7 @@ export default function RingProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--color-ember)"
+          stroke="var(--color-graphite)"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}

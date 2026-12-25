@@ -10,7 +10,8 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
   schema: path.resolve(__dirname, "../../prisma/schema.prisma"),
   datasource: {
-    // Prisma CLI commands like db push will use this directly!
-    url: process.env.DATABASE_URL ?? "",
+    // Prefer the direct (non-pooled) URL for CLI commands like migrate deploy;
+    // Neon's pooler cannot safely run migrations.
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL || "",
   },
 });

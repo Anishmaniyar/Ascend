@@ -2,7 +2,6 @@ import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 
 const PRODUCT_LINKS = [
-  { href: "#features", label: "Features" },
   { href: "#tour", label: "Product Tour" },
   { href: "#faq", label: "FAQ" },
   { href: "/register", label: "Start Practicing" },

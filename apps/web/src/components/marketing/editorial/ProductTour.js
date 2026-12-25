@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
@@ -53,7 +53,7 @@ function PracticePreview() {
   const correctIndex = 1;
   const [selected, setSelected] = useState(correctIndex);
   return (
-    <div className="mx-auto grid h-full w-full max-w-[940px] content-center gap-4 p-5 sm:p-7 lg:p-8 lg:grid-cols-[1fr_240px]">
+    <div className="grid w-full items-start gap-4 px-5 py-5 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-6 lg:px-8">
       <div>
         <Stagger index={0}>
           <div className="flex flex-wrap items-center gap-2">
@@ -182,7 +182,7 @@ function TopicsPreview() {
     ["Verbal Ability", "6 subtopics · 160 Qs", "62%", ["Synonyms", "RC", "Error Spotting"]],
   ];
   return (
-    <div className="mx-auto flex h-full w-full max-w-[940px] flex-col justify-center p-5 sm:p-7 lg:p-8">
+    <div className="flex w-full flex-col px-5 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Stagger index={0}>
         <div className="flex items-center justify-between rounded-xl bg-ash p-3">
           <div>
@@ -234,7 +234,7 @@ function CompaniesPreview() {
     ["Capgemini", "Capgemini Exceller · 6 sheets · 75 Qs", "Easy", "73%"],
   ];
   return (
-    <div className="mx-auto grid h-full w-full max-w-[940px] content-center gap-4 p-5 sm:p-7 lg:p-8 lg:grid-cols-[1fr_240px]">
+    <div className="grid w-full items-start gap-4 px-5 py-5 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-6 lg:px-8">
       <div className="divide-y divide-mist overflow-hidden rounded-xl border border-mist bg-canvas">
         {rows.map(([company, meta, difficulty, progress], i) => (
           <Stagger key={company} index={i}>
@@ -264,7 +264,7 @@ function CompaniesPreview() {
         ))}
       </div>
       <Stagger index={2}>
-        <div className="h-full rounded-xl bg-ash p-4">
+        <div className="rounded-xl bg-ash p-4">
           <p className="font-inter text-[11px] uppercase tracking-[0.08em] text-slate">Up next</p>
           <p className="mt-1.5 font-inter text-[15px] font-medium text-graphite">
             TCS NQT · Set 08
@@ -290,7 +290,7 @@ function CompaniesPreview() {
 function TestsPreview() {
   const [current, setCurrent] = useState(11);
   return (
-    <div className="mx-auto grid h-full w-full max-w-[940px] content-center gap-4 p-5 sm:p-7 lg:p-8 lg:grid-cols-[1fr_240px]">
+    <div className="grid w-full items-start gap-4 px-5 py-5 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-6 lg:px-8">
       <div>
         <Stagger index={0}>
           <div className="rounded-xl border border-mist bg-canvas p-4">
@@ -389,7 +389,7 @@ function TestsPreview() {
 
 function ProgressPreview() {
   return (
-    <div className="mx-auto flex h-full w-full max-w-[940px] flex-col justify-center p-5 sm:p-7 lg:p-8">
+    <div className="flex w-full flex-col px-5 py-5 sm:px-6 sm:py-8 lg:px-8">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           ["Accuracy", "78%", "+4% this month"],
@@ -461,7 +461,7 @@ function LeaderboardPreview() {
     ["347", "AM", "Anish Maniyar", "610"],
   ];
   return (
-    <div className="mx-auto flex h-full w-full max-w-[940px] flex-col justify-center p-5 sm:p-7 lg:p-8">
+    <div className="flex w-full flex-col px-5 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Stagger index={0}>
         <div className="flex flex-wrap gap-1.5">
           {["Overall", "Questions", "Accuracy", "Streak"].map((filter, i) => (
@@ -533,9 +533,9 @@ function LeaderboardPreview() {
 
 function ContestsPreview() {
   return (
-    <div className="mx-auto grid h-full w-full max-w-[940px] content-center gap-3 p-5 sm:p-7 lg:p-8 lg:grid-cols-2 lg:gap-5">
+    <div className="grid w-full items-start gap-3 px-5 py-5 sm:px-6 sm:py-8 lg:grid-cols-2 lg:gap-6 lg:px-8">
       <Stagger index={0}>
-        <div className="h-full rounded-xl border border-mist bg-canvas p-4">
+        <div className="rounded-xl border border-mist bg-canvas p-4">
           <span className="rounded-tags bg-ash px-2 py-0.5 font-inter text-[11px] text-brass">
             Weekly
           </span>
@@ -568,7 +568,7 @@ function ContestsPreview() {
         </div>
       </Stagger>
       <Stagger index={1}>
-        <div className="h-full rounded-xl border border-mist bg-canvas p-4">
+        <div className="rounded-xl border border-mist bg-canvas p-4">
           <p className="font-inter text-[11px] uppercase tracking-[0.08em] text-slate">
             Last result
           </p>
@@ -608,7 +608,7 @@ function DiscussionsPreview() {
     ["PM", "Priya", "I practise 10 timed probability questions every week. That helped most."],
   ];
   return (
-    <div className="mx-auto flex h-full w-full max-w-[940px] flex-col justify-center p-5 sm:p-7 lg:p-8">
+    <div className="flex w-full flex-col px-5 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Stagger index={0}>
         <div className="rounded-xl border border-mist bg-canvas p-3.5">
           <div className="flex items-start gap-2.5">
@@ -669,7 +669,7 @@ function HistoryPreview() {
     ["Aptitude Mock · 03", "30 questions · Last week", "79%"],
   ];
   return (
-    <div className="mx-auto flex h-full w-full max-w-[940px] flex-col justify-center p-5 sm:p-7 lg:p-8">
+    <div className="flex w-full flex-col px-5 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Stagger index={0}>
         <div className="flex flex-wrap gap-1.5">
           {["All", "Practice", "Tests", "Company"].map((filter, i) => (
@@ -900,19 +900,16 @@ export default function ProductTour() {
   const Panel = tab.Preview;
 
   return (
-    <section id="tour" className="bg-canvas px-4 pt-24 sm:px-6 md:pt-32">
+    <section id="tour" className="bg-canvas px-4 pb-20 pt-20 sm:px-6 sm:pt-24 md:pb-24 md:pt-32">
       <div className="mx-auto max-w-[1160px]">
         <Reveal>
-          <h2
-            className="editorial-heading mx-auto max-w-[680px] text-center text-ink"
-            style={{ fontSize: "clamp(30px, 4vw, 38px)", lineHeight: "42px" }}
-          >
+          <h2 className="landing-title mx-auto max-w-[680px] text-center">
             Take a closer look.
             <span className="tone-line">at Ascend.</span>
           </h2>
         </Reveal>
         <Reveal delay={100}>
-          <p className="mx-auto mt-4 max-w-[600px] text-center font-sans text-[15px] leading-[24px] text-muted-foreground">
+          <p className="landing-sub mx-auto mt-5 max-w-[600px] text-center">
             Explore the tools that help you practice, assess your skills,
             prepare for placements, and track your improvement.
           </p>
@@ -1006,7 +1003,7 @@ export default function ProductTour() {
                 </ul>
               </div>
 
-              <div className="flex min-h-[500px] sm:min-h-[560px] lg:min-h-[620px]">
+              <div className="flex min-h-[670px] sm:min-h-[625px] lg:min-h-[540px]">
                 <div className="flex min-w-0 flex-1">
                   <Panel />
                 </div>

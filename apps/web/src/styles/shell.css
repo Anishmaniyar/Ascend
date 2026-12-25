@@ -1,4 +1,4 @@
-/* SNAP - shell: brand, public header/footer, app topbar */
+﻿/* SNAP - shell: brand, public header/footer, app topbar */
 
 .brand {
   display: inline-flex;
@@ -25,9 +25,15 @@
 
 /* ============ Public header ============ */
 
+.public-main {
+  padding-top: var(--topbar-h);
+}
 .public-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 50;
   border-bottom: 1px solid transparent;
   background: color-mix(in srgb, var(--ground) 86%, transparent);
@@ -243,9 +249,6 @@
 
 .view {
   width: 100%;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 48px 24px;
 }
 
 /* ============ Boot screen ============ */
@@ -260,4 +263,38 @@
   background: var(--ground);
   color: var(--muted);
   font-size: 13px;
+}
+
+/* ============ Icon rail tooltips ============ */
+
+.rail-link {
+  position: relative;
+}
+.rail-link::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  z-index: 60;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-4px, -50%);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.rail-link:hover::after,
+.rail-link:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.rail-link[data-tip=""]::after {
+  display: none;
 }

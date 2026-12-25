@@ -4,23 +4,17 @@ import { useState, useMemo, use, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon, SearchIcon, ArrowRightIcon } from "@/components/ui/icons";
-import { getSubtopicIcon } from "@/lib/subtopicIcons";
 import { getTopics, getSubtopics } from "@/lib/api/topics";
 import { getQuestions } from "@/lib/api/questions";
 import { getProgress } from "@/lib/api/profile";
 import { startSession } from "@/lib/api/practice";
-import Button from "@/components/ui/Button";
+import { Rule } from "@/components/layout/Editorial";
 
 const DIFF_LABEL = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
-const DIFF_COLORS = {
-  Easy: "bg-success/10 text-success",
-  Medium: "bg-brass/10 text-brass",
-  Hard: "bg-ember/10 text-ember",
-};
-const DIFF_DOT_COLORS = {
-  Easy: "bg-success",
-  Medium: "bg-brass",
-  Hard: "bg-ember",
+const DIFF_DOT = {
+  Easy: "bg-[#5f8b66]",
+  Medium: "bg-[#a97d3c]",
+  Hard: "bg-[#b34048]",
 };
 
 const FILTER_OPTIONS = [
@@ -98,23 +92,19 @@ export default function SubtopicPracticePage({ params }) {
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <p className="text-13 text-slate">Loading subtopic…</p>
-      </div>
-    );
+    return <p className="py-16 text-center text-13 text-muted-foreground">Loading subtopic…</p>;
   }
 
   if (error || !topic || !subtopic) {
     return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <p className="text-15 text-steel">
+      <div className="py-16 text-center">
+        <p className="text-13 text-muted-foreground">
           {error ? `Couldn't load this subtopic: ${error}` : "Subtopic not found."}
         </p>
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex items-center justify-center gap-4">
           <Link
             href="/topics"
-            className="inline-flex items-center gap-1 font-polysans text-13 tracking-[-0.02em] text-ember hover:underline"
+            className="inline-flex items-center gap-1 text-[12px] text-ink underline underline-offset-2"
           >
             <ArrowLeftIcon className="h-3.5 w-3.5" />
             Back to Topics
@@ -123,7 +113,7 @@ export default function SubtopicPracticePage({ params }) {
             <button
               type="button"
               onClick={load}
-              className="font-polysans text-13 text-graphite underline underline-offset-2 hover:text-ember"
+              className="text-[12px] text-muted-foreground underline underline-offset-2 hover:text-ink"
             >
               Try again
             </button>
@@ -133,223 +123,158 @@ export default function SubtopicPracticePage({ params }) {
     );
   }
 
-  const SubtopicIcon = getSubtopicIcon(subtopic.id);
   const solved = progress?.solved ?? 0;
   const total = progress?.total ?? questions.length;
   const accuracy = progress?.accuracy ?? 0;
-  const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
+  const questionCount = questions.length;
+  const canStart = total > 0;
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-      {/* Breadcrumb */}
+    <div className="ui-enter">
       <Link
         href={`/topics/${topicId}`}
-        className="inline-flex items-center gap-1 font-polysans text-13 tracking-[-0.02em] text-slate transition-colors hover:text-ember"
+        className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-ink"
       >
         <ArrowLeftIcon className="h-3.5 w-3.5" />
         {topic.title}
       </Link>
 
-      {/* Two-column layout */}
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[340px_1fr] lg:items-start">
+      {/* Header */}
+      <header className="pb-8 pt-6">
+        <p className="text-[11px] uppercase tracking-[0.14em] text-faint">
+          {topic.title}
+        </p>
+        <h1 className="mt-3 max-w-[26ch] font-sans text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+          {subtopic.title}
+        </h1>
+        <p className="mt-4 text-[12px] text-muted-foreground">
+          {questionCount} question{questionCount !== 1 ? "s" : ""}
+          <span className="mx-1.5 text-faint">·</span>
+          {solved} solved
+          <span className="mx-1.5 text-faint">·</span>
+          {accuracy}% accuracy
+        </p>
 
-        {/* LEFT — Subtopic Info Card */}
-        <div className="rounded-2xl border border-mist bg-canvas p-6 lg:sticky lg:top-20">
-          {/* Header: Icon + Name + Topic */}
-          <div className="flex items-start gap-4">
-            {SubtopicIcon && (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ash text-graphite">
-                <SubtopicIcon className="h-6 w-6" />
-              </span>
-            )}
-            <div className="min-w-0">
-              <h1 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                {subtopic.title}
-              </h1>
-              <p className="mt-0.5 text-13 text-slate">{topic.title}</p>
-            </div>
-          </div>
-
-          {/* Question count */}
-          <p className="mt-4 text-15 text-steel">
-            {total} Questions
-          </p>
-
-          {/* Divider */}
-          <div className="my-6 h-px bg-mist" />
-
-          {/* Progress gauge */}
-          <div className="flex flex-col items-center">
-            <div className="relative inline-flex items-center justify-center" style={{ width: 140, height: 140 }}>
-              <svg width={140} height={140} className="-rotate-90">
-                <circle cx={70} cy={70} r={60} fill="none" stroke="var(--color-mist)" strokeWidth={10} strokeLinecap="round" />
-                <circle
-                  cx={70}
-                  cy={70}
-                  r={60}
-                  fill="none"
-                  stroke="var(--color-ember)"
-                  strokeWidth={10}
-                  strokeLinecap="round"
-                  strokeDasharray={2 * Math.PI * 60}
-                  strokeDashoffset={2 * Math.PI * 60 - (pct / 100) * 2 * Math.PI * 60}
-                  style={{ transition: "stroke-dashoffset 0.6s ease" }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-polysans text-heading tracking-[-0.02em] text-graphite">
-                  {solved}/{total}
-                </span>
-                <span className="text-13 text-slate">Solved</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Stats grid */}
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-fog px-3 py-3 text-center">
-              <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                {solved}
-              </p>
-              <p className="mt-0.5 text-13 text-slate">Solved</p>
-            </div>
-            <div className="rounded-xl bg-fog px-3 py-3 text-center">
-              <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                {accuracy}%
-              </p>
-              <p className="mt-0.5 text-13 text-slate">Accuracy</p>
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="my-6 h-px bg-mist" />
-
-          {/* Start practice */}
-          <div className="flex items-center gap-1 rounded-full bg-fog p-1">
+        {/* Actions */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="flex items-center rounded-full border border-mist bg-surface p-1">
             {["PRACTICE", "TEST"].map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMode(m)}
-                className={`flex-1 rounded-full px-3 py-1.5 font-polysans text-13 tracking-[-0.02em] transition-colors ${
+                className={`rounded-full px-4 py-1.5 text-[12px] transition-colors ${
                   mode === m
-                    ? "bg-canvas text-graphite shadow-sm"
-                    : "text-slate hover:text-graphite"
+                    ? "bg-ink font-medium text-white"
+                    : "text-muted-foreground hover:text-ink"
                 }`}
               >
                 {m === "PRACTICE" ? "Practice" : "Test"}
               </button>
             ))}
           </div>
-          <Button
-            variant="primary"
-            className="mt-3 w-full"
+          <button
+            type="button"
+            className="btn-cta-primary disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleStart}
+            disabled={starting || !canStart}
           >
-            {starting ? "Starting…" : "Start Practice Session"}
+            {starting ? "Starting…" : canStart ? "Start session" : "No questions yet"}
             <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Button>
-          {startError && (
-            <p className="mt-3 text-13 text-ember">{startError}</p>
-          )}
+          </button>
+        </div>
+        {startError && <p className="mt-3 text-[12px] text-danger">{startError}</p>}
+      </header>
+
+      <Rule />
+
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 py-6">
+        <div className="flex items-center gap-1">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFilter(opt.value)}
+              className={`rounded-full px-3 py-1 text-[12px] transition-colors ${
+                filter === opt.value
+                  ? "bg-surface-soft font-medium text-ink"
+                  : "text-muted-foreground hover:text-ink"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
-        {/* RIGHT — Questions */}
-        <div className="min-w-0">
-          {/* Section header + filter + search */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-              Questions
-            </h2>
-
-            <div className="flex items-center gap-3">
-              {/* Difficulty filter pills */}
-              <div className="flex items-center gap-1 rounded-full bg-fog p-1">
-                {FILTER_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setFilter(opt.value)}
-                    className={`rounded-full px-3 py-1 font-polysans text-13 tracking-[-0.02em] transition-colors ${
-                      filter === opt.value
-                        ? "bg-canvas text-graphite shadow-sm"
-                        : "text-slate hover:text-graphite"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Search */}
-              <div className="relative">
-                <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" />
-                <input
-                  type="text"
-                  placeholder="Search questions"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="h-9 w-40 rounded-lg border border-mist bg-canvas pl-9 pr-3 text-13 text-graphite placeholder:text-slate focus:border-graphite focus:outline-none"
-                />
-              </div>
-            </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-[11px] tabular-nums text-faint sm:inline">
+            {filtered.length} of {questionCount}
+          </span>
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" />
+            <input
+              type="text"
+              placeholder="Search questions"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-40 border-0 bg-transparent py-1 pl-7 pr-2 text-[12px] text-ink placeholder:text-faint focus:outline-none sm:w-48"
+            />
           </div>
-
-          {/* Question count */}
-          {filtered.length > 0 && (
-            <p className="mt-4 text-13 text-slate">
-              {filtered.length} question{filtered.length !== 1 ? "s" : ""}
-            </p>
-          )}
-
-          {/* Question list */}
-          {filtered.length > 0 ? (
-            <div className="mt-4 space-y-3">
-              {filtered.map((q, i) => {
-                const label = DIFF_LABEL[q.difficulty] || q.difficulty;
-                return (
-                  <div
-                    key={q.id}
-                    className="flex w-full items-center justify-between gap-4 rounded-2xl border border-mist bg-canvas p-5"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                        <span className="text-slate">Q{i + 1}.</span> {q.title}
-                      </p>
-                      <p className="mt-1.5 text-13 text-slate">
-                        {q.options?.length ?? 0} options
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-tags px-2.5 py-0.5 font-polysans text-13 tracking-[-0.02em] ${DIFF_COLORS[label] || ""}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${DIFF_DOT_COLORS[label] || ""}`} />
-                      {label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-16 rounded-2xl border border-dashed border-mist px-6 py-16 text-center">
-              <p className="text-15 text-steel">
-                {filter === "all" && !search
-                  ? "No questions here yet — add them from the admin API (see docs/content-guide.md)."
-                  : "No questions match your filters."}
-              </p>
-              {(filter !== "all" || search) && (
-                <button
-                  type="button"
-                  onClick={() => { setFilter("all"); setSearch(""); }}
-                  className="mt-3 font-polysans text-13 text-ember hover:underline"
-                >
-                  Clear filters
-                </button>
-              )}
-            </div>
-          )}
         </div>
       </div>
+
+      {/* Question list */}
+      {filtered.length > 0 ? (
+        <div className="mt-4 divide-y divide-mist">
+          {filtered.map((q, i) => {
+            const label = DIFF_LABEL[q.difficulty] || q.difficulty;
+            return (
+              <div
+                key={q.id}
+                className="pop-in flex items-start justify-between gap-4 px-1 py-3.5"
+                style={{ animationDelay: `${Math.min(i, 10) * 28}ms` }}
+              >
+                <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                  <span className="w-6 shrink-0 font-sans text-[11px] tabular-nums text-faint">
+                    Q{String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p className="min-w-0 flex-1 text-[13px] leading-[1.55] text-ink">
+                    {q.title}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+                  <span className={`h-1.5 w-1.5 rounded-full ${DIFF_DOT[label] ?? "bg-faint"}`} />
+                  {label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-6 rounded-2xl border border-dashed border-mist px-6 py-16 text-center">
+          <p className="text-[14px] font-medium text-ink">
+            {questionCount === 0 ? "Questions are coming soon" : "No questions match your filters"}
+          </p>
+          <p className="mt-1.5 text-[12px] text-muted-foreground">
+            {questionCount === 0
+              ? "This subtopic doesn't have any practice questions yet."
+              : "Try a different difficulty or clear the search."}
+          </p>
+          {(filter !== "all" || search) && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilter("all");
+                setSearch("");
+              }}
+              className="mt-4 text-[12px] text-ink underline underline-offset-2"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

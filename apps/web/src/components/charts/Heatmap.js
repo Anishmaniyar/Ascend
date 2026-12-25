@@ -39,25 +39,22 @@ export default function Heatmap({ weeks, stats, className = "" }) {
     <div className={className}>
       {/* Summary stats header */}
       {stats && (
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4">
-          <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-            <span className="text-heading">{stats.questionsSolved}</span>{" "}
-            questions solved in the past year
-          </p>
-          <div className="flex flex-wrap items-center gap-5 text-13 text-slate">
-            <span>
-              Active Days:{" "}
-              <span className="font-polysans text-graphite">{stats.totalActiveDays}</span>
-            </span>
-            <span>
-              Max Streak:{" "}
-              <span className="font-polysans text-graphite">{stats.maxStreak}</span>
-            </span>
-              <span>
-                Current Streak:{" "}
-                <span className="font-polysans text-graphite">{stats.currentStreak}</span>
-              </span>
-          </div>
+        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            [stats.questionsSolved, "Solved this year"],
+            [stats.totalActiveDays, "Active days"],
+            [stats.maxStreak, "Max streak"],
+            [stats.currentStreak, "Current streak"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <p className="font-sans text-[18px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                {value}
+              </p>
+              <p className="mt-1.5 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                {label}
+              </p>
+            </div>
+          ))}
         </div>
       )}
 

@@ -2,19 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  TrendingUpIcon,
-  BrainIcon,
-  ClockIcon,
-  CalendarIcon,
-  TargetIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import RingProgress from "@/components/charts/RingProgress";
 import MonoRoundedStreamChart from "@/components/charts/MonoRoundedStreamChart";
-import GoBack from "@/components/ui/GoBack";
 import { getProgress } from "@/lib/api/profile";
-import { getTopicIcon } from "@/lib/subtopicIcons";
+import { Rule } from "@/components/layout/Editorial";
 
 function formatDurationMs(ms) {
   if (!ms || ms <= 0) return "0m";
@@ -25,16 +17,11 @@ function formatDurationMs(ms) {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// MAIN PAGE
-// ═══════════════════════════════════════════════════════════════════════
-
 export default function ProgressPage() {
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [trendMetric, setTrendMetric] = useState("accuracy");
-  const [hoveredRing, setHoveredRing] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,28 +40,22 @@ export default function ProgressPage() {
   }, [load]);
 
   if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <GoBack className="mb-6" />
-        <p className="text-13 text-slate">Loading progress…</p>
-      </div>
-    );
+    return <p className="py-16 text-center text-13 text-muted-foreground">Loading progress…</p>;
   }
 
   if (error || !progress) {
     return (
-      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-        <GoBack className="mb-6" />
-        <div className="rounded-2xl bg-ash p-6 text-13 text-steel">
-          <p>Couldn&apos;t load progress: {error}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="mt-3 font-polysans text-graphite underline underline-offset-2 hover:text-ember"
-          >
-            Try again
-          </button>
-        </div>
+      <div className="py-16 text-center">
+        <p className="text-13 text-muted-foreground">
+          Couldn&apos;t load progress: {error}
+        </p>
+        <button
+          type="button"
+          onClick={load}
+          className="mt-3 text-13 text-ink underline underline-offset-2"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -92,356 +73,328 @@ export default function ProgressPage() {
   const practiced = subtopics.filter((s) => s.attempted > 0);
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-      {/* Go back */}
-      <GoBack className="mb-6" />
+    <div className="ui-enter">
+      {/* Header */}
+      <header className="pb-9 pt-2">
+        <p className="text-[11px] uppercase tracking-[0.14em] text-faint">
+          Insights
+        </p>
+        <h1 className="mt-3 max-w-[24ch] font-sans text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+          Progress
+          <span className="tone-line">See the curve, not just the score.</span>
+        </h1>
+        <p className="mt-5 max-w-[52ch] text-[14px] leading-[1.7] text-muted-foreground">
+          Track your learning journey and improvement over time.
+        </p>
+      </header>
 
-      {/* 1. PAGE HEADER */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
-            Progress Overview
-          </h1>
-          <p className="mt-2 max-w-[56ch] text-15 leading-[1.5] text-steel">
-            Track your learning journey and improvement
-          </p>
-        </div>
-      </div>
+      <Rule />
 
-      {/* 2. PROGRESS OVERVIEW — Three Radial Rings (flat, no cards) */}
-      <div className="mt-8 flex flex-wrap items-start justify-center gap-10 sm:justify-around">
-        {/* Questions Solved */}
-        <div
-          className="flex flex-col items-center"
-          onMouseEnter={() => setHoveredRing("questions")}
-          onMouseLeave={() => setHoveredRing(null)}
-        >
-          <RingProgress
-            value={solvedPct}
-            size={140}
-            strokeWidth={10}
-          >
-            <div className="flex flex-col items-center">
-              <span className="font-polysans text-heading tracking-[-0.02em] text-graphite">
+      {/* Overview rings */}
+      <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-3">
+        <OverviewRing
+          value={solvedPct}
+          center={
+            <>
+              <span className="font-sans text-[20px] font-semibold leading-none tracking-[-0.02em] text-ink">
                 {radial.questionsSolved.solved}
               </span>
-              <span className="text-13 text-slate">/ {radial.questionsSolved.total}</span>
-            </div>
-          </RingProgress>
-          <p className="mt-4 font-polysans text-15 tracking-[-0.02em] text-graphite">
-            Questions Solved
-          </p>
-          {hoveredRing === "questions" && (
-            <p className="mt-1 text-13 text-slate">
-              {radial.questionsSolved.solved} of {radial.questionsSolved.total} available
-            </p>
-          )}
-        </div>
-
-        {/* Overall Accuracy */}
-        <div
-          className="flex flex-col items-center"
-          onMouseEnter={() => setHoveredRing("accuracy")}
-          onMouseLeave={() => setHoveredRing(null)}
-        >
-          <RingProgress
-            value={radial.accuracy}
-            size={140}
-            strokeWidth={10}
-          >
-            <div className="flex flex-col items-center">
-              <span className="font-polysans text-heading tracking-[-0.02em] text-graphite">
-                {radial.accuracy}%
+              <span className="mt-1 text-[11px] tabular-nums text-muted-foreground">
+                / {radial.questionsSolved.total}
               </span>
-            </div>
-          </RingProgress>
-          <p className="mt-4 font-polysans text-15 tracking-[-0.02em] text-graphite">
-            Overall Accuracy
-          </p>
-          {hoveredRing === "accuracy" && (
-            <p className="mt-1 text-13 text-slate">
-              Based on completed question outcomes
-            </p>
-          )}
-        </div>
-
-        {/* Practice Sessions */}
-        <div
-          className="flex flex-col items-center"
-          onMouseEnter={() => setHoveredRing("sessions")}
-          onMouseLeave={() => setHoveredRing(null)}
-        >
-          <RingProgress
-            value={sessionPct}
-            size={140}
-            strokeWidth={10}
-          >
-            <div className="flex flex-col items-center">
-              <span className="font-polysans text-heading tracking-[-0.02em] text-graphite">
+            </>
+          }
+          label="Questions solved"
+          note={`${radial.questionsSolved.solved} of ${radial.questionsSolved.total} available`}
+        />
+        <OverviewRing
+          value={radial.accuracy}
+          center={
+            <span className="font-sans text-[20px] font-semibold leading-none tracking-[-0.02em] text-ink">
+              {radial.accuracy}%
+            </span>
+          }
+          label="Overall accuracy"
+          note="Based on completed outcomes"
+        />
+        <OverviewRing
+          value={sessionPct}
+          center={
+            <>
+              <span className="font-sans text-[20px] font-semibold leading-none tracking-[-0.02em] text-ink">
                 {radial.practiceSessions.completed}
               </span>
-              <span className="text-13 text-slate">/ {radial.practiceSessions.total}</span>
+              <span className="mt-1 text-[11px] tabular-nums text-muted-foreground">
+                / {radial.practiceSessions.total}
+              </span>
+            </>
+          }
+          label="Practice sessions"
+          note="Completed out of started"
+        />
+      </div>
+
+      {/* Practice overview */}
+      <div className="mt-10 grid grid-cols-1 gap-6 border-y border-mist py-6 sm:grid-cols-3">
+        <InlineStat value={formatDurationMs(time.totalPracticeTimeMs)} label="Total practice time" />
+        <InlineStat value={formatDurationMs(time.avgSessionDurationMs)} label="Avg. session length" />
+        <InlineStat value={`${time.sessionsPerWeek} / week`} label="Practice frequency" />
+      </div>
+
+      {/* Performance trend */}
+      <section className="mt-12">
+        <SectionHead title="Performance trend" note="Monthly accuracy and questions solved" />
+        <div className="mt-5 flex justify-center">
+          <div className="flex items-center rounded-full border border-mist bg-surface p-1">
+            {[
+              { id: "accuracy", label: "Accuracy" },
+              { id: "questionsSolved", label: "Questions solved" },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setTrendMetric(m.id)}
+                className={`rounded-full px-3.5 py-1.5 text-[12px] transition-colors ${
+                  trendMetric === m.id
+                    ? "bg-ink font-medium text-white"
+                    : "text-muted-foreground hover:text-ink"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-6">
+          <PerformanceChart data={trend} metric={trendMetric} />
+        </div>
+      </section>
+
+      {/* Accuracy by difficulty */}
+      <section className="mt-12 border-t border-mist pt-10">
+        <SectionHead title="Accuracy by difficulty" note="How you perform across difficulty levels" />
+        <div className="mt-8 flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:justify-center sm:gap-12">
+          <RingProgress value={difficulty.overall} size={120} strokeWidth={7}>
+            <div className="flex flex-col items-center">
+              <span className="font-sans text-[18px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                {difficulty.overall}%
+              </span>
+              <span className="mt-1 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                Overall
+              </span>
             </div>
           </RingProgress>
-          <p className="mt-4 font-polysans text-15 tracking-[-0.02em] text-graphite">
-            Practice Sessions
-          </p>
-          {hoveredRing === "sessions" && (
-            <p className="mt-1 text-13 text-slate">
-              Completed sessions out of started
-            </p>
-          )}
-        </div>
-      </div>
 
-      {/* 3. TIME / PRACTICE ANALYSIS — Inline rows, not cards */}
-      <div className="mt-8 border-t border-mist pt-6">
-        <h3 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-          Practice Overview
-        </h3>
-        <div className="mt-4 flex flex-wrap items-center gap-8">
-          <div className="flex items-center gap-3">
-            <ClockIcon className="h-4 w-4 text-ember" />
-            <div>
-              <span className="font-polysans text-15 font-medium text-graphite">{formatDurationMs(time.totalPracticeTimeMs)}</span>
-              <span className="ml-2 text-13 text-slate">Total Practice Time</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <ClockIcon className="h-4 w-4 text-ember" />
-            <div>
-              <span className="font-polysans text-15 font-medium text-graphite">{formatDurationMs(time.avgSessionDurationMs)}</span>
-              <span className="ml-2 text-13 text-slate">Avg. Session Duration</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <CalendarIcon className="h-4 w-4 text-ember" />
-            <div>
-              <span className="font-polysans text-15 font-medium text-graphite">{time.sessionsPerWeek} / week</span>
-              <span className="ml-2 text-13 text-slate">Practice Frequency</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. PERFORMANCE TREND + ACCURACY BY DIFFICULTY */}
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {/* ── Performance Trend ──────────────────────────────── */}
-        <section className="border-t border-mist pt-6">
-          <div className="flex items-center justify-between gap-4">
-            <h3 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-              Performance Trend
-            </h3>
-            <span className="font-polysans text-13 tracking-[-0.02em] text-slate">
-              Monthly
-            </span>
-          </div>
-
-          {/* Metric toggle */}
-          <div className="mt-4 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setTrendMetric("accuracy")}
-              className={`rounded-tags border px-3 py-1 font-polysans text-13 tracking-[-0.02em] transition-colors ${
-                trendMetric === "accuracy"
-                  ? "border-graphite bg-graphite text-inverse"
-                  : "border-mist bg-canvas text-slate hover:border-graphite hover:text-graphite"
-              }`}
-            >
-              Accuracy
-            </button>
-            <button
-              type="button"
-              onClick={() => setTrendMetric("questionsSolved")}
-              className={`rounded-tags border px-3 py-1 font-polysans text-13 tracking-[-0.02em] transition-colors ${
-                trendMetric === "questionsSolved"
-                  ? "border-graphite bg-graphite text-inverse"
-                  : "border-mist bg-canvas text-slate hover:border-graphite hover:text-graphite"
-              }`}
-            >
-              Questions Solved
-            </button>
-          </div>
-
-          {/* Chart area */}
-          <div className="mt-5">
-            <PerformanceChart
-              data={trend}
-              metric={trendMetric}
+          <div className="w-full max-w-[340px] space-y-5">
+            <DifficultyRow
+              label="Easy"
+              accuracy={difficulty.easy.accuracy}
+              attempted={difficulty.easy.attempted}
+              total={difficulty.easy.total}
+              color="bg-[#5f8b66]"
+            />
+            <DifficultyRow
+              label="Medium"
+              accuracy={difficulty.medium.accuracy}
+              attempted={difficulty.medium.attempted}
+              total={difficulty.medium.total}
+              color="bg-[#a97d3c]"
+            />
+            <DifficultyRow
+              label="Hard"
+              accuracy={difficulty.hard.accuracy}
+              attempted={difficulty.hard.attempted}
+              total={difficulty.hard.total}
+              color="bg-[#b34048]"
             />
           </div>
-        </section>
-
-        {/* ── Accuracy by Difficulty ─────────────────────────── */}
-        <section className="border-t border-mist pt-6 lg:border-t-0 lg:border-l lg:pl-8">
-          <h3 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-            Accuracy by Difficulty
-          </h3>
-
-          <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center">
-            {/* Donut visualization */}
-            <div className="flex flex-col items-center">
-              <RingProgress
-                value={difficulty.overall}
-                size={140}
-                strokeWidth={10}
-              >
-                <div className="flex flex-col items-center">
-                  <span className="font-polysans text-heading tracking-[-0.02em] text-graphite">
-                    {difficulty.overall}%
-                  </span>
-                  <span className="text-13 text-slate">Overall</span>
-                </div>
-              </RingProgress>
-            </div>
-
-            {/* Difficulty breakdown */}
-            <div className="flex flex-1 flex-col gap-5">
-              <DifficultyRow
-                label="Easy"
-                accuracy={difficulty.easy.accuracy}
-                attempted={difficulty.easy.attempted}
-                total={difficulty.easy.total}
-                color="bg-success"
-              />
-              <DifficultyRow
-                label="Medium"
-                accuracy={difficulty.medium.accuracy}
-                attempted={difficulty.medium.attempted}
-                total={difficulty.medium.total}
-                color="bg-brass"
-              />
-              <DifficultyRow
-                label="Hard"
-                accuracy={difficulty.hard.accuracy}
-                attempted={difficulty.hard.attempted}
-                total={difficulty.hard.total}
-                color="bg-ember"
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* 5. PROGRESS BY TOPIC — table layout */}
-      <section className="mt-8 border-t border-mist pt-6">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-            Progress by Topic
-          </h3>
         </div>
+      </section>
+
+      {/* Progress by topic */}
+      <section className="mt-12 border-t border-mist pt-10">
+        <SectionHead title="Progress by topic" note="Solved questions across each topic" />
 
         {topics.length > 0 ? (
           <>
-            {/* Table header */}
-            <div className="mt-5 grid grid-cols-[1fr_80px_70px_90px] gap-2 text-13 text-slate">
+            <div className="mt-6 grid grid-cols-[1fr_60px_70px] gap-3 border-b border-mist pb-2 text-[10px] uppercase tracking-[0.08em] text-faint sm:grid-cols-[1fr_140px_70px_80px]">
               <span>Topic</span>
-              <span className="text-right">Progress</span>
+              <span className="hidden sm:block">Progress</span>
               <span className="text-right">Accuracy</span>
-              <span className="text-right">Questions</span>
+              <span className="text-right">Solved</span>
             </div>
-
-            {/* Topic rows */}
-            <div className="mt-3 divide-y divide-mist">
-              {topics.map((topic) => {
-                const Icon = getTopicIcon(topic.id) ?? BrainIcon;
-                return (
-                  <Link
-                    key={topic.id}
-                    href={`/topics/${topic.id}`}
-                    className="group grid grid-cols-[1fr_80px_70px_90px] items-center gap-2 py-3 transition-colors hover:bg-fog/50"
-                  >
-                    {/* Topic name + icon */}
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-canvas text-graphite">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="truncate font-polysans text-15 tracking-[-0.02em] text-graphite">
-                        {topic.name}
-                      </span>
+            <div className="divide-y divide-mist">
+              {topics.map((topic) => (
+                <Link
+                  key={topic.id}
+                  href={`/topics/${topic.id}`}
+                  className="group grid grid-cols-[1fr_60px_70px] items-center gap-3 px-1 py-3.5 transition-colors hover:bg-surface-soft/50 sm:grid-cols-[1fr_140px_70px_80px]"
+                >
+                  <span className="truncate text-[13px] font-medium text-ink">
+                    {topic.name}
+                  </span>
+                  <div className="hidden items-center gap-2 sm:flex">
+                    <div className="h-[3px] w-full overflow-hidden rounded-full bg-surface-soft">
+                      <div
+                        className="h-full rounded-full bg-ink"
+                        style={{ width: `${topic.progress}%` }}
+                      />
                     </div>
-
-                    {/* Progress */}
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-full rounded-full bg-fog">
-                        <div
-                          className="h-full rounded-full bg-ember transition-all"
-                          style={{ width: `${topic.progress}%` }}
-                        />
-                      </div>
-                      <span className="shrink-0 font-polysans text-13 text-graphite">
-                        {topic.progress}%
-                      </span>
-                    </div>
-
-                    {/* Accuracy */}
-                    <span className="text-right font-polysans text-13 text-graphite">
-                      {topic.accuracy}%
+                    <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+                      {topic.progress}%
                     </span>
-
-                    {/* Questions */}
-                    <div className="flex items-center justify-end gap-1">
-                      <span className="font-polysans text-13 text-graphite">
-                        {topic.solved}/{topic.total}
-                      </span>
-                      <ArrowRightIcon className="h-3.5 w-3.5 text-slate opacity-0 transition-opacity group-hover:opacity-100" />
-                    </div>
-                  </Link>
-                );
-              })}
+                  </div>
+                  <span className="text-right text-[12px] tabular-nums text-muted-foreground">
+                    {topic.accuracy}%
+                  </span>
+                  <span className="flex items-center justify-end gap-1.5 text-right text-[12px] tabular-nums text-muted-foreground">
+                    {topic.solved}/{topic.total}
+                    <ArrowRightIcon className="h-3 w-3 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
+                  </span>
+                </Link>
+              ))}
             </div>
           </>
         ) : (
-          <p className="mt-5 text-13 text-slate">
-            No curriculum yet — add topics from the admin API (see docs/content-guide.md).
+          <p className="mt-6 text-13 text-muted-foreground">
+            No curriculum yet — practice topics will appear here once available.
           </p>
         )}
 
-        {/* View all */}
-        <div className="mt-4 flex justify-end">
+        <div className="mt-5 flex justify-center">
           <Link
             href="/topics"
-            className="inline-flex items-center gap-1 font-polysans text-13 tracking-[-0.02em] text-slate transition-colors hover:text-ember"
+            className="inline-flex items-center gap-1 text-[12px] text-muted-foreground transition-colors hover:text-ink"
           >
             View all topics
-            <ArrowRightIcon className="h-3.5 w-3.5" />
+            <ArrowRightIcon className="h-3 w-3" />
           </Link>
         </div>
       </section>
 
-      {/* 6. STRENGTHS & WEAKNESSES — Steam Wave */}
-      <div className="mt-8 border-t border-mist pt-6">
-        <SteamWaveSection
-          strengths={strengths}
-          weaknesses={weaknesses}
-          all={practiced}
+      {/* Strengths & weaknesses */}
+      <section className="mt-12 border-t border-mist pt-10">
+        <SectionHead
+          title="Strengths & weaknesses"
+          note="Performance across aptitude subtopics"
         />
-      </div>
+        <div className="mt-6">
+          {practiced.length > 0 ? (
+            <MonoRoundedStreamChart data={practiced} />
+          ) : (
+            <p className="rounded-2xl border border-dashed border-mist px-6 py-10 text-center text-13 text-muted-foreground">
+              Practice a few sessions and your performance stream will appear here.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-2">
+          <InsightList
+            title="Top strengths"
+            dotClass="bg-[#5f8b66]"
+            items={strengths}
+            barClass="bg-[#5f8b66]"
+            empty="Solve at least 3 questions in a subtopic to unlock strengths."
+          />
+          <InsightList
+            title="Needs practice"
+            dotClass="bg-[#b34048]"
+            items={weaknesses}
+            barClass="bg-[#b34048]"
+            empty="Solve at least 3 questions in a subtopic to unlock weaknesses."
+          />
+        </div>
+      </section>
     </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// SUB-COMPONENTS
-// ═══════════════════════════════════════════════════════════════════════
+function OverviewRing({ value, center, label, note }) {
+  return (
+    <div className="flex flex-col items-center text-center">
+      <RingProgress value={value} size={116} strokeWidth={6}>
+        <div className="flex flex-col items-center">{center}</div>
+      </RingProgress>
+      <p className="mt-4 text-[13px] font-medium text-ink">{label}</p>
+      <p className="mt-0.5 text-[11px] text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+
+function InlineStat({ value, label }) {
+  return (
+    <div className="flex flex-col items-center text-center">
+      <span className="font-sans text-[18px] font-semibold leading-none tracking-[-0.02em] text-ink">
+        {value}
+      </span>
+      <span className="mt-2 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        {label}
+      </span>
+    </div>
+  );
+}
+
+function SectionHead({ title, note }) {
+  return (
+    <div className="text-center">
+      <h2 className="font-sans text-[16px] font-semibold leading-tight tracking-[-0.02em] text-ink">
+        {title}
+      </h2>
+      <p className="mt-1 text-[12px] text-muted-foreground">{note}</p>
+    </div>
+  );
+}
 
 function DifficultyRow({ label, accuracy, attempted, total, color }) {
   return (
     <div>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className={`h-2 w-2 rounded-full ${color}`} />
-          <span className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-            {label}
-          </span>
+          <span className={`h-1.5 w-1.5 rounded-full ${color}`} />
+          <span className="text-[13px] text-ink">{label}</span>
         </div>
-        <span className="font-polysans text-15 font-medium text-graphite">
-          {accuracy}%
+        <span className="text-[13px] font-medium tabular-nums text-ink">
+          {attempted === 0 ? "—" : `${accuracy}%`}
         </span>
       </div>
-      <p className="mt-1 text-13 text-slate">
+      <p className="mt-1 text-[11px] text-muted-foreground">
         {attempted}/{total} attempted
       </p>
+    </div>
+  );
+}
+
+function InsightList({ title, dotClass, items, barClass, empty }) {
+  return (
+    <div>
+      <div className="flex items-center gap-2">
+        <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+        <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+          {title}
+        </p>
+      </div>
+      {items.length > 0 ? (
+        <div className="mt-4 space-y-4">
+          {items.map((item, idx) => (
+            <div key={item.name}>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-[13px] text-ink">{item.name}</span>
+                <span className="shrink-0 text-[12px] font-medium tabular-nums text-ink">
+                  {item.accuracy}%
+                </span>
+              </div>
+              <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-surface-soft">
+                <div
+                  className={`h-full rounded-full ${barClass} transition-all duration-500`}
+                  style={{ width: `${item.accuracy}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-[12px] leading-[1.6] text-muted-foreground">{empty}</p>
+      )}
     </div>
   );
 }
@@ -451,13 +404,15 @@ function PerformanceChart({ data, metric }) {
   const max = Math.max(...values);
   const min = Math.min(...values);
   const range = max - min || 1;
-
-  const chartHeight = 180;
+  const chartHeight = 170;
+  const step = 60;
+  const yFor = (d) =>
+    chartHeight - ((d[metric] - min) / range) * (chartHeight - 24) - 12;
 
   return (
-    <div className="relative">
-      <div className="flex items-end gap-2">
-        <div className="flex h-[180px] flex-col justify-between text-13 text-slate">
+    <div className="relative mx-auto w-full max-w-[640px]">
+      <div className="flex items-end gap-3">
+        <div className="flex h-[170px] flex-col justify-between pb-1 text-[10px] tabular-nums text-faint">
           <span>{max}</span>
           <span>{Math.round((max + min) / 2)}</span>
           <span>{min}</span>
@@ -465,8 +420,8 @@ function PerformanceChart({ data, metric }) {
 
         <div className="relative min-w-0 flex-1">
           <svg
-            viewBox={`0 0 ${data.length * 60} ${chartHeight}`}
-            className="h-[180px] w-full"
+            viewBox={`0 0 ${data.length * step} ${chartHeight}`}
+            className="h-[170px] w-full"
             preserveAspectRatio="none"
           >
             {[0, 0.25, 0.5, 0.75, 1].map((pct) => (
@@ -474,7 +429,7 @@ function PerformanceChart({ data, metric }) {
                 key={pct}
                 x1={0}
                 y1={chartHeight * pct}
-                x2={data.length * 60}
+                x2={data.length * step}
                 y2={chartHeight * pct}
                 stroke="var(--color-mist)"
                 strokeWidth={1}
@@ -482,54 +437,42 @@ function PerformanceChart({ data, metric }) {
             ))}
 
             <defs>
-              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-ember)" stopOpacity={0.15} />
-                <stop offset="100%" stopColor="var(--color-ember)" stopOpacity={0.02} />
+              <linearGradient id="progressArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-graphite)" stopOpacity={0.1} />
+                <stop offset="100%" stopColor="var(--color-graphite)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <path
               d={`M ${data
-                .map(
-                  (d, i) =>
-                    `${i * 60 + 30},${chartHeight - ((d[metric] - min) / range) * (chartHeight - 20) - 10}`
-                )
-                .join(" L ")} L ${(data.length - 1) * 60 + 30},${chartHeight} L 30,${chartHeight} Z`}
-              fill="url(#areaGrad)"
+                .map((d, i) => `${i * step + step / 2},${yFor(d)}`)
+                .join(" L ")} L ${(data.length - 1) * step + step / 2},${chartHeight} L ${step / 2},${chartHeight} Z`}
+              fill="url(#progressArea)"
             />
-
             <polyline
-              points={data
-                .map(
-                  (d, i) =>
-                    `${i * 60 + 30},${chartHeight - ((d[metric] - min) / range) * (chartHeight - 20) - 10}`
-                )
-                .join(" ")}
+              points={data.map((d, i) => `${i * step + step / 2},${yFor(d)}`).join(" ")}
               fill="none"
-              stroke="var(--color-ember)"
-              strokeWidth={2}
+              stroke="var(--color-graphite)"
+              strokeWidth={1.75}
               strokeLinecap="round"
               strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
             />
-
-            {data.map((d, i) => {
-              const cy =
-                chartHeight - ((d[metric] - min) / range) * (chartHeight - 20) - 10;
-              return (
-                <circle
-                  key={i}
-                  cx={i * 60 + 30}
-                  cy={cy}
-                  r={4}
-                  fill="var(--color-ember)"
-                  stroke="var(--color-ash)"
-                  strokeWidth={2}
-                  title={`${d.month}: ${metric === "accuracy" ? `${d.accuracy}%` : d.questionsSolved}`}
-                />
-              );
-            })}
+            {data.map((d, i) => (
+              <circle
+                key={i}
+                cx={i * step + step / 2}
+                cy={yFor(d)}
+                r={3.5}
+                fill="var(--color-surface)"
+                stroke="var(--color-graphite)"
+                strokeWidth={1.5}
+              >
+                <title>{`${d.month}: ${metric === "accuracy" ? `${d.accuracy}%` : d.questionsSolved}`}</title>
+              </circle>
+            ))}
           </svg>
 
-          <div className="mt-2 flex justify-between text-13 text-slate">
+          <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[0.06em] text-faint">
             {data.map((d) => (
               <span key={d.month}>{d.month}</span>
             ))}
@@ -537,144 +480,5 @@ function PerformanceChart({ data, metric }) {
         </div>
       </div>
     </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════════════
-// STEAM WAVE — Strengths & Weaknesses
-// ═══════════════════════════════════════════════════════════════════════
-
-function SteamWaveSection({ strengths, weaknesses, all }) {
-  return (
-    <section>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h3 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-            Strengths & Weaknesses
-          </h3>
-          <p className="mt-1 text-13 text-slate">
-            Performance across aptitude subtopics
-          </p>
-        </div>
-        <div className="flex items-center gap-4 text-13 text-slate">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-ember" />
-            Accuracy
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brass" />
-            Activity
-          </span>
-        </div>
-      </div>
-
-      {/* ── MonoRoundedStreamChart ──────────────────────────── */}
-      <div className="mt-6">
-        {all.length > 0 ? (
-          <MonoRoundedStreamChart data={all} />
-        ) : (
-          <p className="rounded-2xl bg-ash px-6 py-8 text-center text-13 text-slate">
-            Practice a few sessions and your performance stream will appear here.
-          </p>
-        )}
-      </div>
-
-      {/* ── Strengths & Weaknesses Lists ────────────────────── */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Top Strengths */}
-        <div>
-          <div className="mb-4 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-success/10">
-              <TrendingUpIcon className="h-3.5 w-3.5 text-success" />
-            </span>
-            <p className="font-polysans text-13 tracking-[0.06em] uppercase text-success">
-              Top Strengths
-            </p>
-          </div>
-          {strengths.length > 0 ? (
-            <div className="space-y-3">
-              {strengths.map((item, idx) => (
-                <div key={item.name}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-success/10 font-polysans text-13 font-medium text-success">
-                        {idx + 1}
-                      </span>
-                      <div>
-                        <span className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                          {item.name}
-                        </span>
-                        <span className="ml-2 font-polysans text-13 font-medium text-success">
-                          {item.accuracy}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-2 ml-10">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-fog">
-                      <div
-                        className="h-full rounded-full bg-success transition-all duration-500"
-                        style={{ width: `${item.accuracy}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-13 text-slate">
-              Solve at least 3 questions in a subtopic to unlock strengths.
-            </p>
-          )}
-        </div>
-
-        {/* Needs Practice */}
-        <div>
-          <div className="mb-4 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ember/10">
-              <TargetIcon className="h-3.5 w-3.5 text-ember" />
-            </span>
-            <p className="font-polysans text-13 tracking-[0.06em] uppercase text-ember">
-              Needs Practice
-            </p>
-          </div>
-          {weaknesses.length > 0 ? (
-            <div className="space-y-3">
-              {weaknesses.map((item, idx) => (
-                <div key={item.name}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ember/10 font-polysans text-13 font-medium text-ember">
-                        {idx + 1}
-                      </span>
-                      <div>
-                        <span className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                          {item.name}
-                        </span>
-                        <span className="ml-2 font-polysans text-13 font-medium text-ember">
-                          {item.accuracy}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-2 ml-10">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-fog">
-                      <div
-                        className="h-full rounded-full bg-ember transition-all duration-500"
-                        style={{ width: `${item.accuracy}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-13 text-slate">
-              Solve at least 3 questions in a subtopic to unlock weaknesses.
-            </p>
-          )}
-        </div>
-      </div>
-    </section>
   );
 }

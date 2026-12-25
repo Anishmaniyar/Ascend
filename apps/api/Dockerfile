@@ -31,4 +31,6 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/scripts ./scripts
 COPY package.json ./
 EXPOSE 5000
-CMD ["node", "src/server.js"]
+# In production apply committed migrations before booting so the database
+# schema never drifts behind the Prisma client baked into the image.
+CMD ["sh", "-c", "if [ \"$NODE_ENV\" = \"production\" ]; then npx prisma migrate deploy --config ./src/config/prisma.config.js; fi; exec node src/server.js"]

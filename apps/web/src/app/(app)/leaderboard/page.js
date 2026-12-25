@@ -4,14 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  ChevronDownIcon,
-  TrophyIcon,
-  TargetIcon,
   FlameIcon,
-  ZapIcon,
 } from "@/components/ui/icons";
 import { getLeaderboard } from "@/lib/api/leaderboard";
 import { getMe } from "@/lib/api/profile";
+import { Rule } from "@/components/layout/Editorial";
 
 const toInitials = (name = "") =>
   name
@@ -23,22 +20,19 @@ const toInitials = (name = "") =>
 
 const LEADERBOARD_PAGE_SIZE = 10;
 
-// ─── Ranking filter tabs (ids match the API sort values) ───────────────
 const RANKING_FILTERS = [
-  { id: "score", label: "Overall", icon: TrophyIcon },
-  { id: "questions", label: "Questions Solved", icon: ZapIcon },
-  { id: "accuracy", label: "Accuracy", icon: TargetIcon },
-  { id: "streak", label: "Streak", icon: FlameIcon },
+  { id: "score", label: "Overall" },
+  { id: "questions", label: "Questions" },
+  { id: "accuracy", label: "Accuracy" },
+  { id: "streak", label: "Streak" },
 ];
 
-// ─── Time periods ─────────────────────────────────────────────────────
 const TIME_PERIODS = [
   { id: "weekly", label: "Weekly" },
   { id: "monthly", label: "Monthly" },
-  { id: "alltime", label: "All Time" },
+  { id: "alltime", label: "All time" },
 ];
 
-// ─── Component ────────────────────────────────────────────────────────
 export default function LeaderboardPage() {
   const [timePeriod, setTimePeriod] = useState("weekly");
   const [activeFilter, setActiveFilter] = useState("score");
@@ -85,14 +79,12 @@ export default function LeaderboardPage() {
   }));
   const currentUserRank = entries.find((e) => e.isCurrentUser) || null;
 
-  // Pagination
   const totalPages = Math.ceil(entries.length / LEADERBOARD_PAGE_SIZE);
   const paginatedData = entries.slice(
     (page - 1) * LEADERBOARD_PAGE_SIZE,
     page * LEADERBOARD_PAGE_SIZE,
   );
 
-  // Generate visible page numbers
   const pageNumbers = (() => {
     const pages = [];
     const maxVisible = 5;
@@ -104,48 +96,28 @@ export default function LeaderboardPage() {
   })();
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-      {/* 1. PAGE HEADER */}
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
-            Leaderboard
-          </h1>
-          <p className="mt-2 max-w-[56ch] text-15 leading-[1.5] text-steel">
-            See how your practice performance compares with other users. Rankings
-            are based on questions solved, accuracy, sessions completed, and
-            streak consistency.
-          </p>
-        </div>
+    <div className="ui-enter">
+      {/* Header */}
+      <header className="pb-9 pt-2">
+        <p className="text-[11px] uppercase tracking-[0.14em] text-faint">
+          Community
+        </p>
+        <h1 className="mt-3 max-w-[24ch] font-sans text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+          Leaderboard
+          <span className="tone-line">Measure your pace.</span>
+        </h1>
+        <p className="mt-5 max-w-[56ch] text-[14px] leading-[1.7] text-muted-foreground">
+          See how your practice compares. Rankings weigh questions solved,
+          accuracy, sessions completed and streak consistency.
+        </p>
+      </header>
 
-        {/* Time period selector */}
-        <div className="shrink-0">
-          <div className="relative inline-block">
-            <select
-              value={timePeriod}
-              onChange={(e) => {
-                setTimePeriod(e.target.value);
-                setPage(1);
-              }}
-              className="h-10 cursor-pointer appearance-none rounded-lg border border-mist bg-canvas pr-10 pl-4 font-polysans text-15 tracking-[-0.02em] text-graphite focus:border-graphite focus:outline-none"
-            >
-              {TIME_PERIODS.map((period) => (
-                <option key={period.id} value={period.id}>
-                  {period.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" />
-          </div>
+      <Rule />
 
-        </div>
-      </div>
-
-      {/* 2. RANKING FILTERS */}
-      <div className="mt-8 flex flex-wrap items-center gap-2">
-        {RANKING_FILTERS.map((filter) => {
-          const Icon = filter.icon;
-          return (
+      {/* Controls */}
+      <div className="flex flex-col gap-5 py-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {RANKING_FILTERS.map((filter) => (
             <button
               key={filter.id}
               type="button"
@@ -153,30 +125,53 @@ export default function LeaderboardPage() {
                 setActiveFilter(filter.id);
                 setPage(1);
               }}
-              className={`inline-flex items-center gap-2 rounded-tags border px-3 py-1 font-polysans text-13 tracking-[-0.02em] transition-colors ${
+              className={`border-b pb-1 text-[13px] transition-colors ${
                 activeFilter === filter.id
-                  ? "border-graphite bg-graphite text-inverse"
-                  : "border-mist bg-canvas text-slate hover:border-graphite hover:text-graphite"
+                  ? "border-ink font-medium text-ink"
+                  : "border-transparent text-muted-foreground hover:text-ink"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
               {filter.label}
             </button>
-          );
-        })}
+          ))}
+        </div>
+
+        <div className="flex items-center rounded-full border border-mist bg-surface p-1">
+          {TIME_PERIODS.map((period) => (
+            <button
+              key={period.id}
+              type="button"
+              onClick={() => {
+                setTimePeriod(period.id);
+                setPage(1);
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-[12px] transition-colors ${
+                timePeriod === period.id
+                  ? "bg-ink font-medium text-white"
+                  : "text-muted-foreground hover:text-ink"
+              }`}
+            >
+              {period.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* 3. MAIN LEADERBOARD TABLE */}
-      <div className="mt-6">
+      <Rule />
+
+      {/* Table */}
+      <div className="mt-4">
         {loading ? (
-          <p className="text-13 text-slate">Loading leaderboard…</p>
+          <p className="py-16 text-center text-13 text-muted-foreground">Loading leaderboard…</p>
         ) : error ? (
-          <div className="rounded-2xl bg-ash p-6 text-13 text-steel">
-            <p>Couldn&apos;t load the leaderboard: {error}</p>
+          <div className="py-16 text-center">
+            <p className="text-13 text-muted-foreground">
+              Couldn&apos;t load the leaderboard: {error}
+            </p>
             <button
               type="button"
               onClick={load}
-              className="mt-3 font-polysans text-graphite underline underline-offset-2 hover:text-ember"
+              className="mt-3 text-13 text-ink underline underline-offset-2"
             >
               Try again
             </button>
@@ -184,173 +179,114 @@ export default function LeaderboardPage() {
         ) : entries.length > 0 ? (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-hidden rounded-2xl border border-mist bg-canvas lg:block">
-              {/* Table header */}
-              <div className="grid grid-cols-[60px_1fr_120px_100px_100px_80px_100px] items-center gap-4 border-b border-mist bg-fog/50 px-5 py-3">
-                <span className="text-13 font-polysans text-slate">Rank</span>
-                <span className="text-13 font-polysans text-slate">User</span>
-                <span className="text-13 font-polysans text-slate">Questions</span>
-                <span className="text-13 font-polysans text-slate">Accuracy</span>
-                <span className="text-13 font-polysans text-slate">Sessions</span>
-                <span className="text-13 font-polysans text-slate">Streak</span>
-                <span className="text-13 font-polysans text-slate">Score</span>
+            <div className="hidden lg:block">
+              <div className="grid grid-cols-[48px_1fr_84px_76px_76px_64px_84px] items-center gap-3 border-b border-mist px-2 pb-2.5 text-[10px] uppercase tracking-[0.08em] text-faint">
+                <span>#</span>
+                <span>User</span>
+                <span className="text-right">Questions</span>
+                <span className="text-right">Accuracy</span>
+                <span className="text-right">Sessions</span>
+                <span className="text-right">Streak</span>
+                <span className="text-right">Score</span>
               </div>
 
-              {/* Table rows */}
+              <div className="divide-y divide-mist">
+                {paginatedData.map((entry) => (
+                  <div
+                    key={entry.userId}
+                    className={`grid grid-cols-[48px_1fr_84px_76px_76px_64px_84px] items-center gap-3 px-2 py-3.5 text-[12px] transition-colors ${
+                      entry.isCurrentUser ? "bg-surface-soft/70" : "hover:bg-surface-soft/40"
+                    }`}
+                  >
+                    <span
+                      className={`font-sans tabular-nums ${
+                        entry.rank <= 3 ? "font-semibold text-ink" : "text-muted-foreground"
+                      }`}
+                    >
+                      {entry.rank}
+                    </span>
+
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-soft font-sans text-[10px] font-medium text-ink">
+                        {entry.initials}
+                      </span>
+                      <p className="truncate text-[13px] text-ink">
+                        {entry.name}
+                      </p>
+                      {entry.isCurrentUser && (
+                        <span className="ml-1 shrink-0 rounded-full border border-mist px-2 py-0.5 text-[10px] text-muted-foreground">
+                          You
+                        </span>
+                      )}
+                    </div>
+
+                    <span className="text-right tabular-nums text-ink">
+                      {entry.questionsSolved}
+                    </span>
+                    <span className="text-right tabular-nums text-muted-foreground">
+                      {entry.accuracy}%
+                    </span>
+                    <span className="text-right tabular-nums text-muted-foreground">
+                      {entry.sessions}
+                    </span>
+                    <span className="flex items-center justify-end gap-1 tabular-nums text-muted-foreground">
+                      <FlameIcon className="h-3 w-3 text-faint" />
+                      {entry.streak}
+                    </span>
+                    <span className="text-right font-medium tabular-nums text-ink">
+                      {entry.score.toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="divide-y divide-mist lg:hidden">
               {paginatedData.map((entry) => (
                 <div
                   key={entry.userId}
-                  className={`group grid grid-cols-[60px_1fr_120px_100px_100px_80px_100px] items-center gap-4 border-b border-mist px-5 py-4 transition-colors last:border-b-0 hover:bg-fog/30 ${
-                    entry.isCurrentUser ? "bg-ember/5" : ""
+                  className={`flex items-center gap-3 px-1 py-3.5 ${
+                    entry.isCurrentUser ? "bg-surface-soft/70" : ""
                   }`}
                 >
-                  {/* Rank */}
-                  <div className="flex items-center">
-                    {entry.rank <= 3 ? (
-                      <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full font-polysans text-13 ${
-                          entry.rank === 1
-                            ? "bg-amber-100 text-amber-700"
-                            : entry.rank === 2
-                              ? "bg-gray-100 text-gray-600"
-                              : "bg-orange-100 text-orange-700"
-                        }`}
-                      >
-                        {entry.rank}
-                      </span>
-                    ) : (
-                      <span className="font-polysans text-15 text-graphite">
-                        {entry.rank}
-                      </span>
-                    )}
+                  <span
+                    className={`w-5 shrink-0 font-sans text-[12px] tabular-nums ${
+                      entry.rank <= 3 ? "font-semibold text-ink" : "text-muted-foreground"
+                    }`}
+                  >
+                    {entry.rank}
+                  </span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-soft font-sans text-[10px] font-medium text-ink">
+                    {entry.initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] text-ink">
+                      {entry.name}
+                      {entry.isCurrentUser && (
+                        <span className="ml-1.5 text-[10px] text-muted-foreground">(You)</span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {entry.questionsSolved} solved · {entry.accuracy}% · {entry.streak}d streak
+                    </p>
                   </div>
-
-                  {/* User */}
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ash font-polysans text-13 text-graphite">
-                      {entry.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-polysans text-15 tracking-[-0.02em] text-graphite">
-                        {entry.name}
-                        {entry.isCurrentUser && (
-                          <span className="ml-2 inline-flex items-center rounded-tags bg-ember/10 px-2 py-0.5 font-polysans text-11 text-ember">
-                            You
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Questions Solved */}
-                  <span className="font-polysans text-15 text-graphite">
-                    {entry.questionsSolved}
-                  </span>
-
-                  {/* Accuracy */}
-                  <span className="font-polysans text-15 text-graphite">
-                    {entry.accuracy}%
-                  </span>
-
-                  {/* Sessions */}
-                  <span className="font-polysans text-15 text-graphite">
-                    {entry.sessions}
-                  </span>
-
-                  {/* Streak */}
-                  <span className="inline-flex items-center gap-1 font-polysans text-15 text-graphite">
-                    <FlameIcon className="h-3.5 w-3.5 text-ember" />
-                    {entry.streak}
-                  </span>
-
-                  {/* Score */}
-                  <span className="font-polysans text-15 font-medium text-graphite">
+                  <span className="shrink-0 font-sans text-[13px] font-medium tabular-nums text-ink">
                     {entry.score.toLocaleString()}
                   </span>
                 </div>
               ))}
             </div>
 
-            {/* Mobile cards */}
-            <div className="space-y-3 lg:hidden">
-              {paginatedData.map((entry) => (
-                <div
-                  key={entry.userId}
-                  className={`rounded-2xl border border-mist bg-canvas p-4 ${
-                    entry.isCurrentUser ? "border-ember/30 bg-ember/5" : ""
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      {/* Rank */}
-                      {entry.rank <= 3 ? (
-                        <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-full font-polysans text-15 ${
-                            entry.rank === 1
-                              ? "bg-amber-100 text-amber-700"
-                              : entry.rank === 2
-                                ? "bg-gray-100 text-gray-600"
-                                : "bg-orange-100 text-orange-700"
-                          }`}
-                        >
-                          {entry.rank}
-                        </span>
-                      ) : (
-                        <span className="flex h-8 w-8 items-center justify-center font-polysans text-15 text-slate">
-                          {entry.rank}
-                        </span>
-                      )}
-
-                      {/* Avatar + Name */}
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ash font-polysans text-13 text-graphite">
-                          {entry.initials}
-                        </span>
-                        <div>
-                          <p className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                            {entry.name}
-                            {entry.isCurrentUser && (
-                              <span className="ml-2 inline-flex items-center rounded-tags bg-ember/10 px-2 py-0.5 font-polysans text-11 text-ember">
-                                You
-                              </span>
-                            )}
-                          </p>
-                          <div className="mt-1 flex items-center gap-3 text-13 text-slate">
-                            <span>{entry.questionsSolved} Qs</span>
-                            <span>{entry.accuracy}%</span>
-                            <span>{entry.sessions} sessions</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Score */}
-                    <div className="text-right">
-                      <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                        {entry.score.toLocaleString()}
-                      </p>
-                      <p className="text-13 text-slate">Score</p>
-                    </div>
-                  </div>
-
-                  {/* Streak bar */}
-                  <div className="mt-3 ml-11 flex items-center gap-2 text-13">
-                    <FlameIcon className="h-3.5 w-3.5 text-ember" />
-                    <span className="text-steel">{entry.streak} day streak</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* 5. PAGINATION */}
+            {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-6 flex items-center justify-center gap-2">
+              <div className="mt-6 flex items-center justify-center gap-1.5">
                 <button
                   type="button"
                   aria-label="Previous page"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-soft hover:text-ink disabled:opacity-30"
                 >
                   <ChevronLeftIcon className="h-4 w-4" />
                 </button>
@@ -359,10 +295,10 @@ export default function LeaderboardPage() {
                     key={p}
                     type="button"
                     onClick={() => setPage(p)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg font-polysans text-13 transition-colors ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-[12px] tabular-nums transition-colors ${
                       page === p
-                        ? "border-graphite bg-graphite text-inverse"
-                        : "border border-mist bg-canvas text-slate hover:border-graphite hover:text-graphite"
+                        ? "bg-ink font-medium text-white"
+                        : "text-muted-foreground hover:bg-surface-soft hover:text-ink"
                     }`}
                   >
                     {p}
@@ -373,99 +309,86 @@ export default function LeaderboardPage() {
                   aria-label="Next page"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-mist bg-canvas text-slate transition-colors hover:border-graphite hover:text-graphite disabled:opacity-40 disabled:hover:border-mist disabled:hover:text-slate"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-soft hover:text-ink disabled:opacity-30"
                 >
                   <ChevronRightIcon className="h-4 w-4" />
                 </button>
               </div>
             )}
 
-            {/* Count */}
-            <p className="mt-4 text-center text-13 text-slate">
+            <p className="mt-4 text-center text-[11px] text-faint">
               Showing {(page - 1) * LEADERBOARD_PAGE_SIZE + 1}–
               {Math.min(page * LEADERBOARD_PAGE_SIZE, entries.length)} of{" "}
-              {entries.length} users
+              {entries.length} learners
             </p>
           </>
         ) : (
-          <div className="mt-16 text-center">
-            <p className="text-15 text-steel">
-              No rankings in this period yet — solve questions to join the board.
+          <div className="py-20 text-center">
+            <p className="text-[14px] font-medium text-ink">No rankings yet</p>
+            <p className="mt-1.5 text-[12px] text-muted-foreground">
+              Solve questions in this period to join the board.
             </p>
           </div>
         )}
       </div>
 
-      {/* 4. YOUR RANK SECTION */}
-      <div className="mt-8 overflow-hidden rounded-2xl border border-ember/30 bg-ember/5">
-        <div className="px-6 py-4">
-          <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-            Your Rank
+      {/* Your rank */}
+      <section className="mt-12 border-t border-mist pt-10">
+        <div className="text-center">
+          <h2 className="font-sans text-[16px] font-semibold leading-tight tracking-[-0.02em] text-ink">
+            Your rank
           </h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Where you stand in this period
+          </p>
         </div>
-        <div className="border-t border-ember/20 px-6 py-5">
+
+        <div className="mx-auto mt-6 max-w-[560px] rounded-2xl border border-mist bg-surface px-6 py-5">
           {currentUserRank ? (
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              {/* Left: Rank + User */}
-              <div className="flex items-center gap-4">
-                <span className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
+            <div className="flex flex-col items-center gap-5 text-center">
+              <div className="flex items-center gap-3">
+                <span className="font-sans text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink">
                   #{currentUserRank.rank}
                 </span>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ash font-polysans text-15 text-graphite">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-soft font-sans text-[11px] font-medium text-ink">
                   {currentUserRank.initials}
                 </span>
-                <div>
-                  <p className="font-polysans text-15 tracking-[-0.02em] text-graphite">
-                    {currentUserRank.name}
-                  </p>
-                  <p className="mt-0.5 text-13 text-slate">Your current position</p>
+                <div className="text-left">
+                  <p className="text-[13px] font-medium text-ink">{currentUserRank.name}</p>
+                  <p className="text-[11px] text-muted-foreground">Your current position</p>
                 </div>
               </div>
 
-              {/* Right: Stats */}
-              <div className="flex flex-wrap items-center gap-6">
-                <div className="text-center">
-                  <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    {currentUserRank.questionsSolved}
-                  </p>
-                  <p className="text-13 text-slate">Questions</p>
-                </div>
-                <div className="text-center">
-                  <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    {currentUserRank.accuracy}%
-                  </p>
-                  <p className="text-13 text-slate">Accuracy</p>
-                </div>
-                <div className="text-center">
-                  <p className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    {currentUserRank.sessions}
-                  </p>
-                  <p className="text-13 text-slate">Sessions</p>
-                </div>
-                <div className="text-center">
-                  <p className="inline-flex items-center gap-1 font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    <FlameIcon className="h-4 w-4 text-ember" />
-                    {currentUserRank.streak}
-                  </p>
-                  <p className="text-13 text-slate">Streak</p>
-                </div>
-                <div className="ml-4 border-l border-mist pl-6">
-                  <p className="font-polysans text-heading tracking-[-0.02em] text-ember">
-                    {currentUserRank.score.toLocaleString()}
-                  </p>
-                  <p className="text-13 text-slate">Score</p>
-                </div>
+              <div className="grid w-full grid-cols-2 gap-x-4 gap-y-4 border-t border-mist pt-5 sm:grid-cols-5">
+                <MiniStat value={currentUserRank.questionsSolved} label="Questions" />
+                <MiniStat value={`${currentUserRank.accuracy}%`} label="Accuracy" />
+                <MiniStat value={currentUserRank.sessions} label="Sessions" />
+                <MiniStat value={currentUserRank.streak} label="Streak" />
+                <MiniStat value={currentUserRank.score.toLocaleString()} label="Score" />
               </div>
             </div>
           ) : (
-            <p className="text-13 text-steel">
+            <p className="text-center text-[12px] text-muted-foreground">
               {loading
                 ? "…"
                 : "Not ranked in this period yet — solve questions to join the board."}
             </p>
           )}
         </div>
-      </div>
+      </section>
+    </div>
+  );
+}
+
+function MiniStat({ value, label }) {
+  return (
+    <div className="text-center">
+      <p className="font-sans text-[16px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink">
+        {value}
+      </p>
+      <p className="mt-1.5 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        {label}
+      </p>
     </div>
   );
 }

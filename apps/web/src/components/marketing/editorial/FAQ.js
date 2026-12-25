@@ -47,38 +47,42 @@ export default function FAQ() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="bg-surface px-4 sm:px-6 md:px-8 pb-20 sm:pb-24">
-      <div className="mx-auto max-w-[780px]">
+    <section
+      id="faq"
+      className="bg-canvas px-5 pb-28 pt-8 sm:px-8 sm:pb-36 sm:pt-10"
+    >
+      <div className="mx-auto max-w-[760px]">
         <Reveal>
-          <h2
-            className="editorial-heading text-center text-ink"
-            style={{ fontSize: "clamp(30px, 4vw, 38px)", lineHeight: "42px" }}
-          >
-            Frequently asked questions
-            <span className="tone-line"></span>
-          </h2>
-        </Reveal>
-        <Reveal delay={100}>
-          <p className="mx-auto mt-4 max-w-[520px] text-center font-sans text-[15px] leading-[24px] text-muted-foreground">
-            Everything you need to know before getting started with Ascend.
-          </p>
+          <div className="text-center">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-faint">
+              FAQ
+            </p>
+            <h2 className="landing-title mt-4">
+              Frequently asked questions
+              <span className="tone-line">Everything you need to know.</span>
+            </h2>
+            <p className="landing-sub mx-auto mt-5 max-w-[500px] text-center">
+              A few things worth knowing before you start practising with
+              Ascend.
+            </p>
+          </div>
         </Reveal>
 
-        <Reveal delay={160}>
-          <div className="mt-10 rounded-xl border border-mist overflow-hidden">
+        <Reveal delay={120}>
+          <div className="mt-14 border-t border-mist sm:mt-16">
             {FAQS.map((item, index) => {
               const isOpen = open === index;
               return (
-                <div key={item.q} className="border-b border-mist last:border-b-0">
+                <div key={item.q} className="border-b border-mist">
                   <button
                     type="button"
                     id={`faq-button-${index}`}
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${index}`}
                     onClick={() => setOpen(isOpen ? -1 : index)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-6 text-left text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="flex w-full items-center justify-between gap-6 py-5 text-left text-ink transition-colors hover:text-slate focus-visible:outline-2 focus-visible:outline-offset-2 sm:py-6"
                   >
-                    <span className="font-sans text-[14px] font-semibold leading-[1.4]">
+                    <span className="font-sans text-[15px] font-medium leading-[1.45] tracking-[-0.01em] sm:text-[16px]">
                       {item.q}
                     </span>
                     <ChevronDownIcon
@@ -96,8 +100,8 @@ export default function FAQ() {
                       isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     }`}
                   >
-                    <div className="overflow-hidden px-5 pb-5">
-                      <p className="font-sans text-[13px] leading-[1.7] text-muted-foreground">
+                    <div className="overflow-hidden">
+                      <p className="max-w-[62ch] pb-6 pr-8 font-sans text-[14px] leading-[1.75] text-muted-foreground sm:pb-7">
                         {item.a}
                       </p>
                     </div>

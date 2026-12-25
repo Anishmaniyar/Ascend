@@ -2,10 +2,7 @@ import Link from "next/link";
 import RingProgress from "@/components/charts/RingProgress";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
-import Button from "@/components/ui/Button";
-
 // Props: `topics` — live API rows { topic, accuracy, solved, reason }.
-// Falls back to mocks when omitted (dashboard).
 export default function RecommendedTopics({ topics } = {}) {
   const list = (topics || []).map((t) => ({
     id: t.id || t.topic,
@@ -14,37 +11,39 @@ export default function RecommendedTopics({ topics } = {}) {
 
   if (!topics || topics.length === 0) {
     return (
-      <p className="text-13 leading-[1.5] text-slate">
-        Not enough practice data yet — solve a few sessions and we&apos;ll
-        point out where to focus.
+      <p className="text-13 leading-[1.6] text-muted-foreground">
+        Not enough practice data yet — solve a few sessions and we&apos;ll point
+        out where to focus.
       </p>
     );
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      {list.map((topic) => (
-        <div
+    <div className="divide-y divide-mist">
+      {list.map((topic, i) => (
+        <Link
           key={topic.id}
-          className="flex items-center gap-5 rounded-asymmetric bg-ash p-6"
+          href="/topics"
+          className="group flex items-center gap-4 py-4 first:pt-0 last:pb-0"
         >
-          <RingProgress value={topic.accuracy} size={64} strokeWidth={5}>
-            <span className="font-polysans text-13 text-graphite">
+          <span className="w-5 shrink-0 font-sans text-[11px] tabular-nums text-faint">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <RingProgress value={topic.accuracy} size={34} strokeWidth={2.5}>
+            <span className="font-sans text-[9px] tabular-nums text-ink">
               {topic.accuracy}%
             </span>
           </RingProgress>
           <div className="min-w-0 flex-1">
-            <p className="text-13 text-slate">{topic.reason}</p>
-            <p className="mt-1 font-polysans text-base tracking-[-0.02em] text-graphite">
+            <p className="truncate text-[13px] font-medium text-ink">
               {topic.topic}
             </p>
-            <p className="mt-1 text-13 text-slate">{topic.solved} solved so far</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {topic.reason} · {topic.solved} solved
+            </p>
           </div>
-          <Button render={<Link href="/topics" />} variant="secondary" size="sm" className="shrink-0">
-            Practice
-            <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+          <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+        </Link>
       ))}
     </div>
   );
