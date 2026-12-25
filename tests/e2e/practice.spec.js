@@ -55,7 +55,7 @@ test("practice a seeded question from topics to results", async () => {
   await page.getByRole("button", { name: new RegExp(`Correct option ${tag}`) }).click();
   await expect(page.getByText("Answer recorded")).toBeVisible();
 
-  await page.getByRole("button", { name: "Submit Session" }).first().click();
+  await page.getByRole("button", { name: "Submit Session" }).last().click();
   await expect(
     page.getByRole("heading", { name: "Submit Practice Session?" }),
   ).toBeVisible();

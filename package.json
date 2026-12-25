@@ -13,6 +13,8 @@
     "build:web": "npm --prefix apps/web run build",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --test \"tests/integration/**/*.test.js\"",
+    "test:e2e": "PLAYWRIGHT_CHANNEL=chrome E2E_DATABASE_URL='postgresql://ascend:ascend@127.0.0.1:5433/ascend?schema=public' npx playwright test --config tests/e2e/playwright.config.js",
+    "test:load": "node tests/load/load-runner.js",
     "test": "npm run test:unit && npm run test:integration",
     "db:push": "npm --prefix apps/api run db:push",
     "db:gen": "npm --prefix apps/api run db:gen",

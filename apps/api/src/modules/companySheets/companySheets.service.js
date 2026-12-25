@@ -1,4 +1,5 @@
 import AppError from "../../utils/AppError.js";
+import { logger } from "../../shared/logger/logger.js";
 import * as SheetRepository from "./companySheets.repository.js";
 import { invalidateCachePattern, CACHE_PATTERNS } from "../../cache/redis.client.js";
 
@@ -38,6 +39,7 @@ export const createSheetService = async (data) => {
     },
     uniqueQuestionIds,
   );
+  logger.info({ title, companyName }, "Admin created company sheet");
   await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
   return created;
 };
@@ -67,6 +69,7 @@ export const updateSheetService = async (sheetId, data) => {
   }
 
   const updated = await SheetRepository.updateSheet(sheetId, data);
+  logger.info({ sheetId }, "Admin updated company sheet");
   await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
   return updated;
 };
@@ -79,6 +82,7 @@ export const deleteSheetService = async (sheetId) => {
   }
 
   const deletedSheet = await SheetRepository.deleteSheet(sheetId);
+  logger.info({ sheetId }, "Admin deleted company sheet");
   await invalidateCachePattern(CACHE_PATTERNS.SHEETS);
   return deletedSheet;
 };

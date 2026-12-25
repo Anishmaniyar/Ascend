@@ -1,4 +1,5 @@
 import AppError from "../../utils/AppError.js";
+import { logger } from "../../shared/logger/logger.js";
 import * as AdminRepository from "./admin.repository.js";
 import { invalidateCachePattern, CACHE_PATTERNS } from "../../cache/redis.client.js";
 
@@ -18,6 +19,7 @@ export const createTopicService = async (title, description) => {
   }
 
   const createTopic = await AdminRepository.createTopic(title, description);
+  logger.info({ title }, "Admin created topic");
   await invalidateContentCaches();
   return createTopic;
 };
@@ -40,6 +42,7 @@ export const updateTopicService = async (id, updatedData) => {
   }
 
   const updatedTopic = await AdminRepository.updateTopic(id, updatedData);
+  logger.info({ topicId: id }, "Admin updated topic");
   await invalidateContentCaches();
   return updatedTopic;
 };
@@ -52,6 +55,7 @@ export const deleteTopicService = async (id) => {
   }
 
   const deleteTopic = await AdminRepository.deleteTopicById(id);
+  logger.info({ topicId: id }, "Admin deleted topic");
   await invalidateContentCaches();
   return deleteTopic;
 };
@@ -77,6 +81,7 @@ export const createSubTopicService = async (title, description, topicId) => {
     description,
     topicId,
   );
+  logger.info({ topicId, title }, "Admin created subtopic");
   await invalidateContentCaches();
   return createSubtopic;
 };
@@ -122,6 +127,7 @@ export const updateSubTopicService = async (id, updatedData) => {
   }
 
   const updatedResult = await AdminRepository.updateSubTopic(id, updatedData);
+  logger.info({ subtopicId: id }, "Admin updated subtopic");
   await invalidateContentCaches();
   return updatedResult;
 };
@@ -134,6 +140,7 @@ export const deleteSubTopicService = async (id) => {
   }
 
   const deleteSubTopic = await AdminRepository.deleteSubTopicById(id);
+  logger.info({ subtopicId: id }, "Admin deleted subtopic");
   await invalidateContentCaches();
   return deleteSubTopic;
 };
@@ -178,6 +185,7 @@ export const createQuestionService = async (
     subtopicId,
     options,
   );
+  logger.info({ subtopicId, title }, "Admin created question");
   await invalidateContentCaches();
   return createQuestion;
 };
@@ -280,6 +288,7 @@ export const updateQuestionService = async (questionId, updateData) => {
     questionFields,
     optionPlan,
   );
+  logger.info({ questionId }, "Admin updated question");
   await invalidateContentCaches();
   return updatedQuestion;
 };
@@ -295,6 +304,7 @@ export const deleteQuestionService = async (id) => {
 
   // 2. Perform the database deletion
   const deletedQuestion = await AdminRepository.deleteQuestionById(id);
+  logger.info({ questionId: id }, "Admin deleted question");
   await invalidateContentCaches();
   return deletedQuestion;
 };
