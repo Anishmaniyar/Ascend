@@ -11,8 +11,7 @@
     "build": "npx prisma generate --config ./src/config/prisma.config.js && node --check src/server.js && node --check src/worker.js",
     "db:push": "npx prisma db push --config ./src/config/prisma.config.js",
     "db:gen": "npx prisma generate --config ./src/config/prisma.config.js",
-    "db:seed": "node scripts/seed-authorization.js",
-    "db:seed:demo": "node scripts/seed-demo.js"
+    "db:seed": "node scripts/seed-authorization.js"
   },
   "keywords": [],
   "author": "",

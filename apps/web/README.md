@@ -33,7 +33,7 @@ npm run dev                     # frontend on http://localhost:3001
 
 - Frontend dev server: **http://localhost:3001** (port 3001 avoids clashing
   with the Express backend on 3000).
-- Backend API base: `NEXT_PUBLIC_API_URL` (default `http://localhost:3000/api/v1`).
+- Backend API base: `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api/v1`).
 - Auth: the backend accepts a JWT via `Authorization: Bearer <token>` (or a
   `token` cookie). Store the token returned by `/auth/login` and attach it
   to every request — the `src/lib/api/` client is where this lives.

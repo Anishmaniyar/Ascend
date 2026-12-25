@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { continueSession as mockSession } from "@/lib/mock/dashboard";
+
 import Button from "@/components/ui/Button";
 
 // Props: `session` tri-state —
-//   undefined → mock (dashboard), object → live active session,
-//   null → no active session (renders nothing).
+//   undefined/null → no active session (renders nothing),
+//   object → live active session.
 export default function ContinueCard({ session } = {}) {
-  if (session === null) return null;
+  if (!session) return null;
 
-  const data = session || mockSession;
+  const data = session;
   const pct =
     data.total > 0 ? Math.round((data.done / data.total) * 100) : 0;
 

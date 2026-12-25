@@ -13,7 +13,7 @@ import {
   Target,
   BarChart3,
 } from "lucide-react";
-import { user as mockUser, profileSkills as mockSkills } from "@/lib/mock/dashboard";
+
 import Button from "@/components/ui/Button";
 
 const VISIBLE_COUNT = 3;
@@ -84,10 +84,10 @@ function SkillGroup({ level, skills }) {
 }
 
 export default function DashboardSidebar({ user: liveUser, skills: liveSkills } = {}) {
-  // Live props win when provided; dashboard (no props) keeps mock data.
-  const user = liveUser || mockUser;
-  // API skills are { topic, solved, accuracy, level }; mocks are { name, ... }.
-  const rawSkills = liveSkills || mockSkills;
+  if (!liveUser) return null;
+  const user = liveUser;
+  // API skills are { topic, solved, accuracy, level }.
+  const rawSkills = liveSkills || [];
   const profileSkills = rawSkills.map((s) => ({
     name: s.name || s.topic,
     solved: s.solved,

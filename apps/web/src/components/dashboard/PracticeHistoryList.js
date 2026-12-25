@@ -1,4 +1,4 @@
-import { practiceHistory as mockHistory } from "@/lib/mock/dashboard";
+
 
 function formatDate(value) {
   if (!value) return "";
@@ -14,9 +14,9 @@ function formatDate(value) {
 // Props: `sessions` — live API rows { id, subtopic, topic, mode, score,
 // total, accuracy, date }. Falls back to mocks when omitted (dashboard).
 export default function PracticeHistoryList({ sessions } = {}) {
-  const list = sessions || mockHistory;
+  const list = sessions || [];
 
-  if (sessions && sessions.length === 0) {
+  if (!sessions || sessions.length === 0) {
     return (
       <p className="text-13 leading-[1.5] text-slate">
         No practice sessions yet — pick a topic and start your first one.

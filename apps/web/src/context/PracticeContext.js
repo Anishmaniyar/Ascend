@@ -5,7 +5,7 @@ import {
   saveSessionState,
   loadSessionState,
   clearSessionState,
-} from "@/lib/mock/practiceSession";
+} from "@/lib/practiceSession";
 
 const PracticeContext = createContext(null);
 

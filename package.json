@@ -17,11 +17,13 @@
     "db:push": "npm --prefix apps/api run db:push",
     "db:gen": "npm --prefix apps/api run db:gen",
     "db:seed": "npm --prefix apps/api run db:seed",
-    "db:seed:demo": "npm --prefix apps/api run db:seed:demo",
     "docker:up": "docker compose --env-file docker/.env up -d --build",
     "docker:down": "docker compose --env-file docker/.env down",
     "docker:logs": "docker compose --env-file docker/.env logs -f",
     "docker:config": "docker compose --env-file docker/.env config"
   },
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
 }

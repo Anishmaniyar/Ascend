@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import BadgeCard from "@/components/dashboard/BadgeCard";
-import { badges as mockBadges } from "@/lib/mock/dashboard";
+
 
 const MAX_DISPLAY = 3;
 
@@ -10,7 +10,7 @@ const MAX_DISPLAY = 3;
 export default function DashboardBadges({ badges: liveBadges } = {}) {
   const catalog = liveBadges
     ? liveBadges.map((b) => ({ ...b, id: b.id || b.code }))
-    : mockBadges;
+    : [];
 
   const earned = catalog.filter((b) => b.earned);
   const locked = catalog.filter((b) => !b.earned);

@@ -1,18 +1,18 @@
 import Link from "next/link";
 import RingProgress from "@/components/charts/RingProgress";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { recommendedTopics as mockTopics } from "@/lib/mock/dashboard";
+
 import Button from "@/components/ui/Button";
 
 // Props: `topics` — live API rows { topic, accuracy, solved, reason }.
 // Falls back to mocks when omitted (dashboard).
 export default function RecommendedTopics({ topics } = {}) {
-  const list = (topics || mockTopics).map((t) => ({
+  const list = (topics || []).map((t) => ({
     id: t.id || t.topic,
     ...t,
   }));
 
-  if (topics && topics.length === 0) {
+  if (!topics || topics.length === 0) {
     return (
       <p className="text-13 leading-[1.5] text-slate">
         Not enough practice data yet — solve a few sessions and we&apos;ll

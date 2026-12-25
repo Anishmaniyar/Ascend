@@ -15,7 +15,7 @@ import {
   PracticeProvider,
   usePracticeSession,
 } from "@/context/PracticeContext";
-import { formatTime } from "@/lib/mock/practiceSession";
+import { formatTime } from "@/lib/practiceSession";
 import {
   getSession,
   submitAttempt,
