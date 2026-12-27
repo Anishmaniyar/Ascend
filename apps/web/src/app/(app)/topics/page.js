@@ -132,18 +132,19 @@ export default function TopicsPage() {
       (sum, topic) => sum + (topic.subtopics?.length || 0),
       0,
     );
-    const questionCount = enriched.reduce(
-      (sum, topic) => sum + topic.totalQuestions,
-      0,
-    );
-    const attempted = enriched.reduce((sum, topic) => sum + topic.attempted, 0);
-    const total = enriched.reduce(
+    const topicQuestions = enriched.reduce(
       (sum, topic) => sum + (topic.progressTotal || 0),
       0,
     );
-    const overall = total > 0 ? Math.round((attempted / total) * 100) : 0;
+    const attempted = enriched.reduce((sum, topic) => sum + topic.attempted, 0);
+    const questionCount = Math.max(
+      topicQuestions,
+      progress?.radial?.questionsSolved?.total || 0,
+    );
+    const overall =
+      questionCount > 0 ? Math.round((attempted / questionCount) * 100) : 0;
     return { subtopicCount, questionCount, attempted, overall };
-  }, [enriched]);
+  }, [enriched, progress]);
 
   if (loading) {
     return (
@@ -186,7 +187,8 @@ export default function TopicsPage() {
             type="button"
             className="abtn abtn--primary"
             onClick={() => {
-              const first = rows[0];
+              const first =
+                rows.find((topic) => topic.progressTotal > 0) || rows[0];
               if (first) window.location.href = `/topics/${first.id}`;
             }}
           >
@@ -320,8 +322,8 @@ export default function TopicsPage() {
                     <span className="app-row__sub">
                       {topic.track} · {topic.subtopics?.length || 0} subtopic
                       {(topic.subtopics?.length || 0) === 1 ? "" : "s"} ·{" "}
-                      {topic.totalQuestions} question
-                      {topic.totalQuestions === 1 ? "" : "s"}
+                      {topic.progressTotal || topic.totalQuestions} question
+                      {(topic.progressTotal || topic.totalQuestions) === 1 ? "" : "s"}
                     </span>
                   </span>
                   <span className="app-tag app-tag--outline">
@@ -330,7 +332,7 @@ export default function TopicsPage() {
                   <span className="app-bar" aria-label={`${topic.percent}% complete`}>
                     <span className="app-bar__meta">
                       <span>
-                        {topic.attempted}/{topic.totalQuestions || 0}
+                        {topic.attempted}/{topic.progressTotal || topic.totalQuestions || 0}
                       </span>
                       <strong>{topic.percent}%</strong>
                     </span>
