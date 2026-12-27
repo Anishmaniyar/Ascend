@@ -2,12 +2,7 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 export function Rule() {
-  return (
-    <div className="editorial-rule" aria-hidden="true">
-      <span className="editorial-plus editorial-plus--left" />
-      <span className="editorial-plus editorial-plus--right" />
-    </div>
-  );
+  return <div className="editorial-rule" aria-hidden="true" />;
 }
 
 export function Section({ title, note, action, children }) {

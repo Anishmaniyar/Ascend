@@ -38,21 +38,21 @@ export default function SettingsRow({ icon, label, value, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-fog"
+      className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-surface"
     >
       {/* Icon */}
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-fog transition-colors group-hover:bg-mist">
-        <Icon className="h-4 w-4 text-steel transition-colors group-hover:text-ember" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-surface transition-colors group-hover:bg-accent-soft">
+        <Icon className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-accent-deep" />
       </span>
 
       {/* Label + value */}
       <div className="min-w-0 flex-1">
-        <p className="font-polysans text-15 tracking-[-0.02em] text-graphite">
+        <p className="font-sans text-[13px] font-medium text-ink">
           {label}
         </p>
         <p
-          className={`mt-0.5 text-13 ${
-            hasValue ? "text-steel" : "text-slate/60 italic"
+          className={`mt-0.5 truncate text-[11px] ${
+            hasValue ? "text-muted" : "italic text-faint"
           }`}
         >
           {displayValue}
@@ -60,7 +60,7 @@ export default function SettingsRow({ icon, label, value, onClick }) {
       </div>
 
       {/* Arrow */}
-      <ChevronRight className="h-4 w-4 shrink-0 text-slate/40 transition-colors group-hover:text-ember" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
     </button>
   );
 }

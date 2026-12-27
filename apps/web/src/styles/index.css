@@ -1,4 +1,4 @@
-/* SNAP - design system entry (import order matters) */
+/* ASCEND - design system entry (import order matters) */
 
 @import "./tokens.css";
 @import "./base.css";
@@ -7,4 +7,8 @@
 @import "./shell.css";
 @import "./views.css";
 @import "./landing.css";
+@import "./shots.css";
+@import "./app.css";
+@import "./pages.css";
+@import "./auth.css";
 @import "./responsive.css";

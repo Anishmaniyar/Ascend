@@ -2,15 +2,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  ArrowLeftIcon,
+  GraduationCap,
+  ShieldCheck,
+} from "lucide-react";
+import {
   ArrowRightIcon,
   EyeIcon,
   EyeOffIcon,
 } from "@/components/ui/icons";
 import { loginRequest, registerRequest } from "@/lib/auth/session";
+import AuthShell from "./AuthShell";
+import { COPY, ROUTES } from "./auth-copy";
 
-export default function AuthView({ initialMode = "signin" }) {
+export default function AuthView({ initialMode = "signin", variant = "learner" }) {
+  const router = useRouter();
+  const isAdmin = variant === "admin";
+  const copy = COPY[variant] || COPY.learner;
+  const routes = ROUTES[variant] || ROUTES.learner;
+
   const [mode, setMode] = useState(initialMode);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,11 +33,18 @@ export default function AuthView({ initialMode = "signin" }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const isSignin = mode === "signin";
+  const isSignin = isAdmin ? true : mode === "signin";
+  const PortalIcon = isAdmin ? ShieldCheck : GraduationCap;
+  const AlternateIcon = isAdmin ? GraduationCap : ShieldCheck;
 
   function switchMode(nextMode) {
+    if (isAdmin && nextMode === "signup") {
+      router.push("/register");
+      return;
+    }
     setMode(nextMode);
     setError("");
+    setSuccess("");
   }
 
   async function handleSubmit(event) {
@@ -38,13 +56,13 @@ export default function AuthView({ initialMode = "signin" }) {
     try {
       if (isSignin) {
         await loginRequest(email, password);
-        window.location.href = "/dashboard";
+        window.location.href = routes.home;
       } else {
         if (password !== confirmPassword) {
           throw new Error("Passwords do not match");
         }
         await registerRequest(name, email, password);
-        setSuccess("Account created. Please sign in.");
+        setSuccess(copy.signup.success);
         setMode("signin");
         setPassword("");
         setConfirmPassword("");
@@ -57,197 +75,170 @@ export default function AuthView({ initialMode = "signin" }) {
   }
 
   return (
-    <div className="auth-shell">
-      <aside className="auth-visual">
-        <div className="auth-visual__pattern" aria-hidden="true" />
-        <Link href="/" className="auth-visual__brand" aria-label="Ascend home">
-          <span className="brand__mark">A</span>
-          <span>Ascend</span>
-        </Link>
-        <p className="auth-visual__tagline" aria-hidden="true">
-          Solve once.
-          <span>Remember forever.</span>
-        </p>
-      </aside>
+    <AuthShell variant={variant} copy={copy}>
+      <div className="auth-intro">
+        <span className="auth-portal-pill">
+          <PortalIcon className="h-3.5 w-3.5" strokeWidth={1.8} />
+          {copy.portal}
+        </span>
 
-      <main className="auth-panel">
-        <div className="auth-panel__top">
-          <Link href="/" className="auth-brand" aria-label="Ascend home">
-            <span className="brand__mark">A</span>
-            <span>Ascend</span>
-          </Link>
-          <Link href="/" className="auth-back">
-            <ArrowLeftIcon className="h-3.5 w-3.5" />
-            Back to home
-          </Link>
+        <div
+          className="auth-mode-tabs"
+          role="tablist"
+          aria-label="Authentication"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isSignin}
+            onClick={() => switchMode("signin")}
+            className={`auth-mode-tab${isSignin ? " is-active" : ""}`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isSignin}
+            onClick={() => switchMode("signup")}
+            className={`auth-mode-tab${!isSignin ? " is-active" : ""}`}
+          >
+            Sign up
+          </button>
         </div>
+      </div>
 
-        <div className="auth-panel__body page-enter">
-          <div className="auth-tabs" role="tablist" aria-label="Authentication">
+      {error && (
+        <p className="auth-alert auth-alert--error" role="alert">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="auth-alert auth-alert--success" role="status">
+          {success}
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit} className="auth-form">
+        {!isSignin && (
+          <label className="auth-field">
+            <span className="auth-field__label">Full name</span>
+            <input
+              type="text"
+              name="name"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your full name"
+              className="auth-input"
+              required
+            />
+          </label>
+        )}
+
+        <label className="auth-field">
+          <span className="auth-field__label">Email address</span>
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="auth-input"
+            required
+          />
+        </label>
+
+        <div className="auth-field">
+          <div className="auth-field__row">
+            <label htmlFor="auth-password" className="auth-field__label">
+              Password
+            </label>
+            {!isSignin && (
+              <span className="auth-field__note">At least 8 characters</span>
+            )}
+          </div>
+          <div className="auth-password">
+            <input
+              id="auth-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete={isSignin ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="auth-input auth-input--password"
+              required
+            />
             <button
               type="button"
-              role="tab"
-              aria-selected={isSignin}
-              onClick={() => switchMode("signin")}
-              className={`auth-tab${isSignin ? " is-active" : ""}`}
+              onClick={() => setShowPassword((v) => !v)}
+              className="auth-eye"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
-              Sign in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isSignin}
-              onClick={() => switchMode("signup")}
-              className={`auth-tab${!isSignin ? " is-active" : ""}`}
-            >
-              Sign up
+              {showPassword ? (
+                <EyeOffIcon className="h-4 w-4" />
+              ) : (
+                <EyeIcon className="h-4 w-4" />
+              )}
             </button>
           </div>
+        </div>
 
-          <p className="auth-eyebrow">
-            {isSignin ? "Account access" : "New account"}
-          </p>
-          <h1 className="auth-title">
-            {isSignin ? "Welcome back." : "Create your account."}
-          </h1>
-          <p className="auth-sub">
-            {isSignin
-              ? "Sign in to pick up where you left off."
-              : "Start practising in under a minute."}
-          </p>
-
-          {error && (
-            <p className="auth-alert auth-alert--error" role="alert">
-              {error}
-            </p>
-          )}
-          {success && (
-            <p className="auth-alert auth-alert--success" role="status">
-              {success}
-            </p>
-          )}
-
-          <form onSubmit={handleSubmit} className="auth-form">
-            {!isSignin && (
-              <label className="auth-field">
-                <span className="auth-label">Full name</span>
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
-                  className="auth-input"
-                  required
-                />
-              </label>
-            )}
-
+        {!isSignin && (
+          <>
             <label className="auth-field">
-              <span className="auth-label">Email address</span>
+              <span className="auth-field__label">Confirm password</span>
               <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                type={showPassword ? "text" : "password"}
+                name="confirmPassword"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repeat your password"
                 className="auth-input"
                 required
               />
             </label>
+            <p className="auth-hint">
+              Use at least 8 characters with an uppercase letter, a lowercase
+              letter, and a number.
+            </p>
+          </>
+        )}
 
-            <div className="auth-field">
-              <div className="auth-label-row">
-                <label htmlFor="auth-password" className="auth-label">
-                  Password
-                </label>
-                {isSignin && (
-                  <span className="auth-label-note">At least 8 characters</span>
-                )}
-              </div>
-              <div className="auth-password">
-                <input
-                  id="auth-password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  autoComplete={isSignin ? "current-password" : "new-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="auth-input auth-input--password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="auth-eye"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? (
-                    <EyeOffIcon className="h-4 w-4" />
-                  ) : (
-                    <EyeIcon className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
+        <button type="submit" disabled={loading} className="auth-submit">
+          <span>
+            {loading
+              ? "Please wait..."
+              : isSignin
+                ? copy.signin.submit
+                : copy.signup.submit}
+          </span>
+          {!loading && <ArrowRightIcon className="h-4 w-4" />}
+        </button>
+      </form>
 
-            {!isSignin && (
-              <>
-                <div className="auth-field">
-                  <label htmlFor="auth-confirm-password" className="auth-label">
-                    Confirm password
-                  </label>
-                  <input
-                    id="auth-confirm-password"
-                    type={showPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat your password"
-                    className="auth-input"
-                    required
-                  />
-                </div>
-                <p className="auth-hint">
-                  Use at least 8 characters with an uppercase letter, a lowercase
-                  letter, and a number.
-                </p>
-              </>
-            )}
+      <div className="auth-divider" aria-hidden="true">
+        <span>or</span>
+      </div>
 
-            <button type="submit" disabled={loading} className="auth-submit">
-              <span>
-                {loading
-                  ? "Please wait..."
-                  : isSignin
-                    ? "Sign in"
-                    : "Create account"}
-              </span>
-              {!loading && <ArrowRightIcon className="h-4 w-4" />}
-            </button>
-          </form>
+      <Link href={routes.alternate} className="auth-altportal">
+        <AlternateIcon className="h-4 w-4" strokeWidth={1.8} />
+        {copy.alternateLabel}
+      </Link>
 
-          <p className="auth-panel__foot">
-            {isSignin ? "New to Ascend?" : "Already have an account?"}
-            <button
-              type="button"
-              onClick={() => switchMode(isSignin ? "signup" : "signin")}
-            >
-              {isSignin ? "Create an account" : "Sign in instead"}
-            </button>
-          </p>
-        </div>
-
-        <div className="auth-panel__meta">
-          <span>© 2026 Ascend</span>
-          <span>Secure email and password</span>
-        </div>
-      </main>
-    </div>
+      <p className="auth-switch">
+        {isSignin ? copy.switch.signin.prompt : copy.switch.signup.prompt}
+        <button
+          type="button"
+          onClick={() => switchMode(isSignin ? "signup" : "signin")}
+        >
+          {isSignin ? copy.switch.signin.action : copy.switch.signup.action}
+        </button>
+      </p>
+    </AuthShell>
   );
 }

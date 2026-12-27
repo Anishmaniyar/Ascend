@@ -1,38 +1,73 @@
 @import "tailwindcss";
 @import "../styles/index.css";
 
-/* Light-only theme. Map the legacy Tailwind utility names used across the
-   app onto the ascend design tokens so existing classes keep working. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Bridge the semantic design tokens onto Tailwind v4 utilities so
+   bg-surface, text-muted, border-line, text-faint, etc. work everywhere. */
 @theme inline {
+  /* Semantic surface ladder */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-active: var(--active);
+  --color-paper: var(--paper);
+
+  /* Semantic ink ladder */
+  --color-ink: var(--ink);
+  --color-deep: var(--deep);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-faint: var(--faint);
+  --color-control: var(--control);
+
+  /* Semantic borders */
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-line-strong: var(--line-strong);
+
+  /* Accent + statuses */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-tint: var(--accent-tint);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  /* Existing app aliases */
   --color-background: var(--ascend-background);
   --color-foreground: var(--ascend-ink);
-  --color-ink: var(--ascend-ink);
   --color-muted-foreground: var(--ascend-muted-foreground);
   --color-border: var(--ascend-border);
   --color-input: var(--ascend-input);
-  --color-surface: var(--ascend-surface);
   --color-surface-soft: var(--ascend-surface-soft);
-  /* Legacy aliases */
   --color-canvas: var(--ascend-background);
   --color-canvas-white: var(--ascend-background);
   --color-graphite: var(--ascend-ink);
   --color-steel: var(--ascend-muted-foreground);
   --color-slate: var(--ascend-muted-foreground);
-  --color-faint: var(--ascend-faint);
   --color-ash: var(--ascend-surface-soft);
   --color-fog: var(--ascend-surface-soft);
   --color-ivory: var(--ascend-surface);
   --color-mist: var(--ascend-border);
   --color-mist-strong: var(--ascend-border-strong);
-  --color-ember: #8fa78f;
-  --color-ember-orange: #8fa78f;
-  --color-brass: #6f8a6f;
+  --color-ember: var(--accent);
+  --color-ember-orange: var(--accent);
+  --color-brass: var(--accent-strong);
   --color-inverse: var(--ascend-background);
-  --color-success: #5f8b66;
-  --color-danger: #b34048;
+  --color-success: var(--positive);
+  --color-danger: var(--negative);
+
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular,
+    "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 @theme {

@@ -1,10 +1,30 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import BadgeCard from "@/components/dashboard/BadgeCard";
-import GoBack from "@/components/ui/GoBack";
+import {
+  BrainIcon,
+  ClipboardCheckIcon,
+  CrownIcon,
+  FlameIcon,
+  FootprintIcon,
+  LockIcon,
+  TargetIcon,
+  TrophyIcon,
+  ZapIcon,
+} from "@/components/ui/icons";
 import { getBadges } from "@/lib/api/profile";
 import { formatDate } from "@/lib/profileView";
+
+const ICON_MAP = {
+  FootprintIcon,
+  TargetIcon,
+  ZapIcon,
+  BrainIcon,
+  FlameIcon,
+  TrophyIcon,
+  ClipboardCheckIcon,
+  CrownIcon,
+};
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState(null);
@@ -17,13 +37,13 @@ export default function BadgesPage() {
     try {
       const rows = await getBadges();
       setBadges(
-        rows.map((b) => ({
-          id: b.code,
-          name: b.name,
-          description: b.description,
-          icon: b.icon,
-          earned: b.earned,
-          earnedAt: b.earnedAt ? formatDate(b.earnedAt) : null,
+        rows.map((badge) => ({
+          id: badge.code,
+          name: badge.name,
+          description: badge.description,
+          icon: badge.icon,
+          earned: badge.earned,
+          earnedAt: badge.earnedAt ? formatDate(badge.earnedAt) : null,
         })),
       );
     } catch (err) {
@@ -37,78 +57,163 @@ export default function BadgesPage() {
     load();
   }, [load]);
 
-  const earned = (badges || []).filter((b) => b.earned);
-  const locked = (badges || []).filter((b) => !b.earned);
-
-  return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-      {/* Go back */}
-      <GoBack className="mb-6" />
-
-      {/* Page header */}
-      <div>
-        <h1 className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">
-          Badges
-        </h1>
-        <p className="mt-2 text-15 text-steel">
-          Track your Ascend achievements.
-        </p>
+  if (loading) {
+    return (
+      <div className="app-page">
+        <div className="app-empty">Loading badges…</div>
       </div>
+    );
+  }
 
-      {loading ? (
-        <p className="mt-10 text-13 text-slate">Loading badges…</p>
-      ) : error ? (
-        <div className="mt-10 rounded-2xl bg-ash p-6 text-13 text-steel">
-          <p>Couldn&apos;t load badges: {error}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="mt-3 font-polysans text-graphite underline underline-offset-2 hover:text-ember"
-          >
+  if (error || !badges) {
+    return (
+      <div className="app-page">
+        <div className="app-empty">
+          <strong>Couldn&apos;t load badges</strong>
+          <span>{error}</span>
+          <button type="button" onClick={load} className="abtn abtn--sm mt-2">
             Try again
           </button>
         </div>
+      </div>
+    );
+  }
+
+  const earned = badges.filter((badge) => badge.earned);
+  const locked = badges.filter((badge) => !badge.earned);
+  const completion = badges.length
+    ? Math.round((earned.length / badges.length) * 100)
+    : 0;
+
+  return (
+    <div className="app-page ui-enter">
+      <header className="app-head">
+        <div className="app-head__copy">
+          <span className="app-eyebrow">Achievements</span>
+          <h1 className="app-title">
+            Badges<span>Milestones earned as you show up and improve.</span>
+          </h1>
+          <p className="app-sub">
+            Every badge marks a real practice habit — consistency, accuracy,
+            volume, or mastery.
+          </p>
+        </div>
+      </header>
+
+      <section className="app-kpis" aria-label="Badge summary">
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <TrophyIcon /> Earned
+          </span>
+          <span className="app-kpi__value">{earned.length}</span>
+          <span className="app-kpi__hint">of {badges.length} badges</span>
+        </div>
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <TargetIcon /> Completion
+          </span>
+          <span className="app-kpi__value">{completion}%</span>
+          <span className="app-kpi__hint">Collection progress</span>
+        </div>
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <LockIcon /> Locked
+          </span>
+          <span className="app-kpi__value">{locked.length}</span>
+          <span className="app-kpi__hint">Still to unlock</span>
+        </div>
+      </section>
+
+      {badges.length === 0 ? (
+        <div className="app-panel">
+          <div className="app-empty">
+            <strong>No badges available yet</strong>
+            <span>Keep practicing — achievements will appear as you progress.</span>
+          </div>
+        </div>
       ) : (
         <>
-          {/* Earned section */}
           {earned.length > 0 && (
-            <div className="mt-10">
-              <div className="flex items-center gap-4">
-                <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                  Earned
-                </h2>
-                <span className="rounded-tags bg-ember/10 px-3 py-1 font-polysans text-13 tracking-[-0.02em] text-ember">
-                  {earned.length}
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="app-panel__title">Earned</h2>
+                <span className="app-tag app-tag--positive">
+                  {earned.length} unlocked
                 </span>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {earned.map((badge) => (
-                  <BadgeCard key={badge.id} badge={badge} size="lg" />
+                  <BadgeTile key={badge.id} badge={badge} />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
-          {/* Locked section */}
           {locked.length > 0 && (
-            <div className="mt-12">
-              <div className="flex items-center gap-4">
-                <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                  Locked
-                </h2>
-                <span className="rounded-tags bg-mist px-3 py-1 font-polysans text-13 tracking-[-0.02em] text-slate">
-                  {locked.length}
-                </span>
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="app-panel__title">Locked</h2>
+                <span className="app-tag">{locked.length} to go</span>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {locked.map((badge) => (
-                  <BadgeCard key={badge.id} badge={badge} size="lg" />
+                  <BadgeTile key={badge.id} badge={badge} />
                 ))}
               </div>
-            </div>
+            </section>
           )}
         </>
       )}
     </div>
+  );
+}
+
+function BadgeTile({ badge }) {
+  const Icon = ICON_MAP[badge.icon] || TargetIcon;
+  const { earned, earnedAt } = badge;
+
+  return (
+    <article
+      className={`flex items-start gap-3 rounded-[14px] border border-line p-4 transition-colors ${
+        earned ? "bg-paper" : "bg-ground"
+      }`}
+    >
+      <span
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          earned
+            ? "bg-accent-soft text-accent-deep"
+            : "bg-surface text-faint"
+        }`}
+      >
+        <Icon className="h-5 w-5" />
+        {!earned && (
+          <LockIcon className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-ground p-0.5 text-faint" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3
+            className={`font-sans text-[13px] font-medium ${
+              earned ? "text-ink" : "text-muted"
+            }`}
+          >
+            {badge.name}
+          </h3>
+          <span
+            className={`app-tag ${earned ? "app-tag--positive" : ""}`}
+          >
+            {earned ? "Earned" : "Locked"}
+          </span>
+        </div>
+        <p className="mt-1 text-[11.5px] leading-[1.55] text-muted">
+          {badge.description}
+        </p>
+        {earned && earnedAt && (
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-faint">
+            {earnedAt}
+          </p>
+        )}
+      </div>
+    </article>
   );
 }

@@ -1,9 +1,11 @@
-import Footer from "@/components/layout/Footer";
+import Navbar from "@/components/landing/Navbar";
+import Footer from "@/components/landing/Footer";
 
 export default function MarketingLayout({ children }) {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <main className="flex-1">{children}</main>
+    <div className="lb-page">
+      <Navbar />
+      <main>{children}</main>
       <Footer />
     </div>
   );

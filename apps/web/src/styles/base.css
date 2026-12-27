@@ -10,6 +10,10 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -60,13 +64,13 @@
   }
 
   ::selection {
-    background: var(--accent-soft);
-    color: var(--accent-deep);
+    background: var(--accent);
+    color: var(--accent-fg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent);
     border-radius: 4px;
   }
 }

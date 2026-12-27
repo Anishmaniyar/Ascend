@@ -1,0 +1,68 @@
+/* Page-specific additions for contests + progress. */
+
+.contest-shuffle:hover { background: var(--surface); color: var(--ink); }
+.contest-shuffle:disabled { opacity: 0.45; cursor: not-allowed; }
+.contest-shuffle svg { width: 14px; height: 14px; }
+
+/* ============ Progress trend chart ============ */
+
+.trend {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 190px;
+  padding-top: 8px;
+}
+.trend__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+.trend__value {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-height: 13px;
+}
+.trend__track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  border-bottom: 1px solid var(--line);
+}
+.trend__bar {
+  width: min(34px, 70%);
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  background: var(--raised);
+  transition: background-color 0.16s ease;
+}
+.trend__col.is-current .trend__bar { background: var(--ink); }
+.trend__col.is-current .trend__value { color: var(--ink); font-weight: 500; }
+.trend__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.app-meter { display: flex; flex-direction: column; gap: 6px; }
+.app-meter__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.app-meter__label { font-size: 12px; font-weight: 500; color: var(--ink); }
+.app-meter__value { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.app-meter .app-bar__track { height: 6px; }
+.app-bar__track i.is-warning { background: var(--warning); }
+
+@media (max-width: 860px) {
+  .contest-hero, .contest-split { grid-template-columns: minmax(0, 1fr); }
+  .contest-split > .app-panel:first-child { order: 2; }
+}

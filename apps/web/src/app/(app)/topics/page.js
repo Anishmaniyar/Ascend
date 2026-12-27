@@ -2,27 +2,33 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, SearchIcon } from "@/components/ui/icons";
-import { Rule } from "@/components/layout/Editorial";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRightIcon,
+  SearchIcon,
+  LayersIcon,
+  ClipboardCheckIcon,
+  ChartIcon,
+} from "@/components/ui/icons";
 import { getTopics } from "@/lib/api/topics";
 import { getProgress } from "@/lib/api/profile";
 
-const CATEGORIES = [
-  { id: "all", label: "All" },
-  { id: "quant", label: "Quantitative", match: "quantitative" },
-  { id: "logical", label: "Logical", match: "logical" },
-  { id: "verbal", label: "Verbal", match: "verbal" },
+const KNOWN_TRACKS = [
+  "Quantitative Aptitude",
+  "Logical Reasoning",
+  "Verbal Ability",
 ];
 
-function categoryOf(topic) {
-  const desc = (topic.description || "").toLowerCase();
-  const found = CATEGORIES.find((c) => c.match && desc.startsWith(c.match));
-  return found?.id ?? "other";
+function trackOf(topic) {
+  const desc = topic.description || "";
+  const prefix = desc.split(" - ")[0]?.trim();
+  return KNOWN_TRACKS.includes(prefix) ? prefix : "General Aptitude";
 }
 
 export default function TopicsPage() {
+  const router = useRouter();
   const [topics, setTopics] = useState(null);
-  const [progressByTopic, setProgressByTopic] = useState({});
+  const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -33,14 +39,12 @@ export default function TopicsPage() {
     setLoading(true);
     setError("");
     try {
-      const [list, progress] = await Promise.all([
+      const [list, progressData] = await Promise.all([
         getTopics(),
         getProgress().catch(() => null),
       ]);
       setTopics(list);
-      const map = {};
-      for (const t of progress?.topics || []) map[t.id] = t;
-      setProgressByTopic(map);
+      setProgress(progressData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -52,204 +56,310 @@ export default function TopicsPage() {
     load();
   }, [load]);
 
-  const rows = useMemo(() => {
-    const enriched = (topics || []).map((t) => {
-      const totalQuestions = t.subtopics.reduce(
-        (s, sub) => s + (sub._count?.questions ?? 0),
+  const progressByTopic = useMemo(() => {
+    const map = {};
+    for (const item of progress?.topics || []) map[item.id] = item;
+    return map;
+  }, [progress]);
+
+  const enriched = useMemo(() => {
+    return (topics || []).map((topic) => {
+      const totalQuestions = (topic.subtopics || []).reduce(
+        (sum, sub) => sum + (sub._count?.questions ?? 0),
         0,
       );
-      const p = progressByTopic[t.id];
-      const percent = p ? p.progress : 0;
-      return { ...t, totalQuestions, percent, category: categoryOf(t) };
+      const p = progressByTopic[topic.id];
+      const attempted = p?.attempted ?? p?.solved ?? 0;
+      const total = p?.total || totalQuestions;
+      const percent =
+        total > 0 ? Math.round((Math.min(attempted, total) / total) * 100) : 0;
+      return {
+        ...topic,
+        totalQuestions,
+        progressTotal: total,
+        attempted,
+        percent,
+        accuracy: Math.round(Number(p?.accuracy || 0)),
+        track: trackOf(topic),
+      };
     });
+  }, [topics, progressByTopic]);
 
+  const tracks = useMemo(() => {
+    const found = [...new Set(enriched.map((topic) => topic.track))];
+    const order = [...KNOWN_TRACKS, "General Aptitude"];
+    return found.sort((a, b) => {
+      const ai = order.indexOf(a);
+      const bi = order.indexOf(b);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+  }, [enriched]);
+
+  const rows = useMemo(() => {
     let list = enriched;
-    if (category !== "all") list = list.filter((t) => t.category === category);
+    if (category !== "all") list = list.filter((t) => t.track === category);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(
         (t) =>
           t.title.toLowerCase().includes(q) ||
           (t.description || "").toLowerCase().includes(q) ||
-          t.subtopics.some((s) => s.title.toLowerCase().includes(q)),
+          (t.subtopics || []).some((sub) => sub.title.toLowerCase().includes(q)),
       );
     }
-
+    const sorted = [...list];
     switch (sort) {
       case "za":
-        list = [...list].sort((a, b) => b.title.localeCompare(a.title));
+        sorted.sort((a, b) => b.title.localeCompare(a.title));
         break;
       case "most":
-        list = [...list].sort((a, b) => b.totalQuestions - a.totalQuestions);
+        sorted.sort((a, b) => b.totalQuestions - a.totalQuestions);
         break;
       case "least":
-        list = [...list].sort((a, b) => a.totalQuestions - b.totalQuestions);
+        sorted.sort((a, b) => a.totalQuestions - b.totalQuestions);
+        break;
+      case "progress":
+        sorted.sort((a, b) => b.percent - a.percent);
         break;
       default:
-        list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+        sorted.sort((a, b) => a.title.localeCompare(b.title));
     }
-    return list;
-  }, [topics, progressByTopic, search, sort, category]);
+    return sorted;
+  }, [enriched, category, search, sort]);
+
+  const summary = useMemo(() => {
+    const subtopicCount = enriched.reduce(
+      (sum, topic) => sum + (topic.subtopics?.length || 0),
+      0,
+    );
+    const questionCount = enriched.reduce(
+      (sum, topic) => sum + topic.totalQuestions,
+      0,
+    );
+    const attempted = enriched.reduce((sum, topic) => sum + topic.attempted, 0);
+    const total = enriched.reduce(
+      (sum, topic) => sum + (topic.progressTotal || 0),
+      0,
+    );
+    const overall = total > 0 ? Math.round((attempted / total) * 100) : 0;
+    return { subtopicCount, questionCount, attempted, overall };
+  }, [enriched]);
 
   if (loading) {
     return (
-      <p className="py-16 text-center text-13 text-muted-foreground">
-        Loading topics…
-      </p>
+      <div className="app-page">
+        <div className="app-empty">Loading topics…</div>
+      </div>
     );
   }
 
   if (error || !topics) {
     return (
-      <div className="py-16 text-center">
-        <p className="text-13 text-muted-foreground">
-          Couldn&apos;t load topics: {error}
-        </p>
-        <button
-          type="button"
-          onClick={load}
-          className="mt-3 text-13 text-ink underline underline-offset-2"
-        >
-          Try again
-        </button>
+      <div className="app-page">
+        <div className="app-empty">
+          <strong>Couldn&apos;t load topics</strong>
+          <span>{error}</span>
+          <button type="button" onClick={load} className="abtn abtn--sm mt-2">
+            Try again
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="ui-enter">
-      {/* Header */}
-      <header className="pb-9 pt-2">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-faint">
-          Library
-        </p>
-        <h1 className="mt-3 max-w-[24ch] font-sans text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-          Topics
-          <span className="tone-line">Pick a thread and pull.</span>
-        </h1>
-        <p className="mt-5 max-w-[52ch] text-[14px] leading-[1.7] text-muted-foreground">
-          Explore aptitude topics, see how much you&apos;ve covered, and jump
-          into the subtopic you want to work on next.
-        </p>
+    <div className="app-page ui-enter">
+      <header className="app-head">
+        <div className="app-head__copy">
+          <span className="app-eyebrow">Curriculum</span>
+          <h1 className="app-title">
+            Topics<span>A structured path to better preparation.</span>
+          </h1>
+          <p className="app-sub">
+            Explore quantitative aptitude, logical reasoning and verbal ability
+            topic by topic, then jump into the subtopic you want to work on
+            next.
+          </p>
+        </div>
+        <div className="app-actions">
+          <button
+            type="button"
+            className="abtn abtn--primary"
+            onClick={() => {
+              const first = rows[0];
+              if (first) window.location.href = `/topics/${first.id}`;
+            }}
+          >
+            Start learning <ArrowRightIcon />
+          </button>
+        </div>
       </header>
 
-      <Rule />
+      <section className="app-kpis" aria-label="Topic summary">
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <LayersIcon /> Tracks
+          </span>
+          <span className="app-kpi__value">{tracks.length}</span>
+          <span className="app-kpi__hint">{topics.length} topics</span>
+        </div>
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <ClipboardCheckIcon /> Subtopics
+          </span>
+          <span className="app-kpi__value">{summary.subtopicCount}</span>
+          <span className="app-kpi__hint">Focused practice units</span>
+        </div>
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <ChartIcon /> Questions
+          </span>
+          <span className="app-kpi__value">{summary.questionCount}</span>
+          <span className="app-kpi__hint">{summary.attempted} solved</span>
+        </div>
+        <div className="app-kpi">
+          <span className="app-kpi__label">
+            <ArrowRightIcon /> Overall
+          </span>
+          <span className="app-kpi__value">{summary.overall}%</span>
+          <span className="app-kpi__hint">Progress across topics</span>
+        </div>
+      </section>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-5 py-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {CATEGORIES.map((c) => (
+      <div className="app-toolbar">
+        <div className="app-tabs" role="tablist" aria-label="Topic track">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={category === "all"}
+            onClick={() => setCategory("all")}
+            className={`app-tab${category === "all" ? " is-active" : ""}`}
+          >
+            All
+          </button>
+          {tracks.map((track) => (
             <button
-              key={c.id}
+              key={track}
               type="button"
-              onClick={() => setCategory(c.id)}
-              className={`border-b pb-1 text-[13px] transition-colors ${
-                category === c.id
-                  ? "border-ink font-medium text-ink"
-                  : "border-transparent text-muted-foreground hover:text-ink"
-              }`}
+              role="tab"
+              aria-selected={category === track}
+              onClick={() => setCategory(track)}
+              className={`app-tab${category === track ? " is-active" : ""}`}
             >
-              {c.label}
+              {track}
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative w-full max-w-[300px]">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+        <div className="app-toolbar__group">
+          <div className="app-search">
+            <SearchIcon />
             <input
               type="text"
               placeholder="Search topics or subtopics"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="bevel-input min-h-[36px] rounded-full py-2 pl-9 text-[13px]"
+              onChange={(event) => setSearch(event.target.value)}
+              className="app-input"
+              aria-label="Search topics"
             />
           </div>
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="cursor-pointer bg-transparent pr-1 text-[12px] text-muted-foreground focus:outline-none"
+            onChange={(event) => setSort(event.target.value)}
+            className="app-select"
             aria-label="Sort topics"
           >
             <option value="az">Sort: A – Z</option>
             <option value="za">Sort: Z – A</option>
             <option value="most">Most questions</option>
             <option value="least">Least questions</option>
+            <option value="progress">Most progress</option>
+          </select>
+          <select
+            value=""
+            onChange={(event) => {
+              if (event.target.value) router.push(`/topics/${event.target.value}`);
+            }}
+            className="app-select"
+            aria-label="Jump to a topic"
+          >
+            <option value="">Jump to a topic…</option>
+            {rows.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.title}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      <Rule />
-
-      {/* Topic list */}
-      {rows.length > 0 ? (
-        <div className="divide-y divide-mist">
-          {rows.map((topic, idx) => (
-            <Link
-              key={topic.id}
-              href={`/topics/${topic.id}`}
-              className="group -mx-3 flex items-center gap-5 px-3 py-4 transition-colors hover:bg-surface-soft/60"
-            >
-              <span className="w-6 shrink-0 font-sans text-[11px] tabular-nums text-faint">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-medium tracking-[-0.01em] text-ink">
-                  {topic.title}
-                </p>
-                <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-                  {topic.description}
-                </p>
-              </div>
-
-              <div className="hidden shrink-0 text-right text-[12px] text-muted-foreground sm:block">
-                <p>
-                  {topic.subtopics.length} subtopic
-                  {topic.subtopics.length !== 1 ? "s" : ""}
-                </p>
-                <p>{topic.totalQuestions} questions</p>
-              </div>
-
-              <div className="hidden w-[110px] shrink-0 items-center gap-2 md:flex">
-                <div className="h-[3px] w-full overflow-hidden rounded-full bg-surface-soft">
-                  <div
-                    className="h-full rounded-full bg-ink transition-all"
-                    style={{ width: `${topic.percent}%` }}
-                  />
-                </div>
-                <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
-                  {topic.percent}%
-                </span>
-              </div>
-
-              <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:text-ink" />
-            </Link>
-          ))}
+      <section className="app-panel">
+        <div className="app-panel__head">
+          <h2 className="app-panel__title">Topics</h2>
+          <span className="app-panel__meta">
+            {rows.length} of {topics.length} topics
+          </span>
         </div>
-      ) : (
-        <div className="py-20 text-center">
-          <p className="text-13 text-muted-foreground">
-            {search
-              ? "No topics match your search."
-              : "No topics in this category yet."}
-          </p>
-          {(search || category !== "all") && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch("");
-                setCategory("all");
-              }}
-              className="mt-3 text-[12px] text-ink underline underline-offset-2"
-            >
-              Clear filters
-            </button>
+        <div className="app-panel__body app-panel__body--flush">
+          {rows.length > 0 ? (
+            <div className="app-list">
+              {rows.map((topic, index) => (
+                <Link
+                  key={topic.id}
+                  href={`/topics/${topic.id}`}
+                  className="app-row"
+                >
+                  <span className="app-num">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="app-row__icon">
+                    <LayersIcon />
+                  </span>
+                  <span className="app-row__main">
+                    <span className="app-row__title">{topic.title}</span>
+                    <span className="app-row__sub">
+                      {topic.track} · {topic.subtopics?.length || 0} subtopic
+                      {(topic.subtopics?.length || 0) === 1 ? "" : "s"} ·{" "}
+                      {topic.totalQuestions} question
+                      {topic.totalQuestions === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <span className="app-tag app-tag--outline">
+                    {topic.track}
+                  </span>
+                  <span className="app-bar" aria-label={`${topic.percent}% complete`}>
+                    <span className="app-bar__meta">
+                      <span>
+                        {topic.attempted}/{topic.totalQuestions || 0}
+                      </span>
+                      <strong>{topic.percent}%</strong>
+                    </span>
+                    <span className="app-bar__track">
+                      <i style={{ width: `${topic.percent}%` }} />
+                    </span>
+                  </span>
+                  <ArrowRightIcon className="app-row__chevron" />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="app-empty">
+              <strong>No topics match your filters</strong>
+              <span>Try another track or clear the search.</span>
+              <button
+                type="button"
+                className="abtn abtn--sm mt-2"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("all");
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
           )}
         </div>
-      )}
-
-      <Rule />
+      </section>
     </div>
   );
 }

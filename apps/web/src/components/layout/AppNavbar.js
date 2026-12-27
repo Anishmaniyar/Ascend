@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { logout } from "@/lib/auth/session";
+import Logo from "@/components/ui/Logo";
 
 const NAV_LINKS = [
   { href: "/topics", label: "Topics" },
@@ -71,7 +72,7 @@ export default function AppNavbar() {
       <div className="app-topbar__inner">
         <div className="app-topbar__left">
           <div className="brand" aria-label="Ascend">
-            <span className="brand__mark">A</span>
+            <Logo className="brand__logo" />
             <span className="brand__name">Ascend</span>
           </div>
 

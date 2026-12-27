@@ -3,8 +3,6 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import SettingsRow from "@/components/settings/SettingsRow";
 import EditModal from "@/components/settings/EditModal";
-import GoBack from "@/components/ui/GoBack";
-import Button from "@/components/ui/Button";
 import { getProfile, updateProfile, getProfileStats } from "@/lib/api/profile";
 import { Settings } from "lucide-react";
 
@@ -189,132 +187,136 @@ export default function SettingsPage() {
 
   // ── Render ────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max-width)] px-6 py-10">
-      {/* Go back */}
-      <GoBack className="mb-6" />
-
-      {/* ── Page header ──────────────────────────────────────────── */}
-      <header className="flex items-center gap-3">
-        <Settings className="h-6 w-6 text-slate" />
-        <h1 className="font-polysans text-heading-lg tracking-[-0.02em] text-graphite">Settings</h1>
+    <div className="app-page ui-enter">
+      <header className="app-head">
+        <div className="app-head__copy">
+          <span className="app-eyebrow">Account</span>
+          <h1 className="app-title">
+            Settings<span>Keep your profile details current.</span>
+          </h1>
+          <p className="app-sub">
+            Edit your personal details, links and daily goal. Changes stay as
+            a draft until you save them.
+          </p>
+        </div>
+        <span className="app-row__icon">
+          <Settings className="h-4 w-4" />
+        </span>
       </header>
 
       {loading ? (
-        <p className="mt-10 text-13 text-slate">Loading your settings…</p>
+        <div className="app-empty">Loading your settings…</div>
       ) : loadError ? (
-        <div className="mt-10 rounded-2xl bg-ash p-6 text-13 text-steel">
-          Couldn&apos;t load settings: {loadError}
+        <div className="app-empty">
+          <strong>Couldn&apos;t load settings</strong>
+          <span>{loadError}</span>
         </div>
       ) : (
         <>
           {saveError && (
-            <div className="mt-6 rounded-xl border border-ember/40 bg-ash px-5 py-3 text-13 text-ember">
+            <div
+              className="rounded-[12px] border px-4 py-3 text-[12px]"
+              style={{
+                borderColor: "var(--negative)",
+                background: "var(--negative-soft)",
+                color: "var(--negative)",
+              }}
+              role="alert"
+            >
               {saveError}
             </div>
           )}
           {saveSuccess && (
-            <div className="mt-6 rounded-xl border border-mist bg-ash px-5 py-3 text-13 text-graphite">
+            <div className="app-tag app-tag--positive w-fit">
               {saveSuccess}
             </div>
           )}
           {isDirty && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mist bg-ash px-5 py-3">
-              <p className="text-13 text-steel">
+            <div className="app-callout flex-row flex-wrap items-center justify-between">
+              <p className="app-quiet">
                 You have {dirtyKeys.length} unsaved change
                 {dirtyKeys.length > 1 ? "s" : ""}. Nothing is permanent until
                 you click Save.
               </p>
               <div className="flex gap-2">
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
+                  className="abtn abtn--sm"
                   onClick={handleDiscard}
                   disabled={saving}
                 >
                   Discard
-                </Button>
-                <Button
+                </button>
+                <button
                   type="button"
-                  variant="primary"
+                  className="abtn abtn--primary abtn--sm"
                   onClick={handleSaveAll}
                   disabled={saving}
                 >
                   {saving ? "Saving…" : `Save (${dirtyKeys.length})`}
-                </Button>
+                </button>
               </div>
             </div>
           )}
 
-          {/* ── Profile card + settings grid ─────────────────────────── */}
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            {/* ── Left: Profile card ─────────────────────────────────── */}
-            <div className="lg:col-span-4">
-              <div className="rounded-2xl bg-ash p-6">
-                {/* Avatar */}
-                <div className="flex flex-col items-center text-center">
-                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-graphite font-polysans text-heading tracking-[-0.02em] text-inverse">
+          <div className="app-grid app-grid--wide">
+            <section className="app-panel">
+              <div className="app-panel__head">
+                <h2 className="app-panel__title">General</h2>
+                <span className="app-panel__meta">Profile details</span>
+              </div>
+              <div className="app-panel__body app-panel__body--flush">
+                {defs.map((field) => (
+                  <div key={field.key} className="border-b border-line last:border-b-0">
+                    <SettingsRow
+                      icon={field.icon}
+                      label={field.label}
+                      value={values[field.key]}
+                      onClick={() => handleOpen(field)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <aside className="app-panel">
+              <div className="app-panel__head">
+                <h2 className="app-panel__title">Account</h2>
+                <span className="app-panel__meta">At a glance</span>
+              </div>
+              <div className="app-panel__body">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft font-sans text-[16px] font-semibold text-accent-deep">
                     {profile?.initials || "?"}
                   </span>
-                  <p className="mt-4 font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    {profile?.displayName}
-                  </p>
-                  <p className="mt-1 text-13 text-slate">{profile?.email}</p>
-                  <p className="mt-3 text-15 leading-[1.5] text-steel">
-                    {profile?.bio}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="truncate font-sans text-[15px] font-medium text-ink">
+                      {profile?.displayName}
+                    </p>
+                    <p className="truncate text-[11px] text-faint">
+                      {profile?.email}
+                    </p>
+                  </div>
                 </div>
-
-                {/* Divider */}
-                <div className="my-5 border-t border-mist" />
-
-                {/* Quick info */}
-                <div className="space-y-3 text-13">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate">Member since</span>
-                    <span className="font-polysans text-graphite">
+                {profile?.bio && (
+                  <p className="app-quiet">{profile.bio}</p>
+                )}
+                <div className="border-t border-line pt-3">
+                  <div className="flex items-center justify-between py-1.5 text-[12px]">
+                    <span className="text-muted">Member since</span>
+                    <span className="font-medium text-ink">
                       {formatMemberSince(profile?.memberSince)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate">Streak</span>
-                    <span className="font-polysans text-graphite">
+                  <div className="flex items-center justify-between py-1.5 text-[12px]">
+                    <span className="text-muted">Streak</span>
+                    <span className="font-medium text-ink">
                       {`${streak} days`}
                     </span>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* ── Right: Settings sections ───────────────────────────── */}
-            <div className="space-y-6 lg:col-span-8">
-              {/* ── General Section ──────────────────────────────────── */}
-              <section className="rounded-2xl bg-ash p-6">
-                <div>
-                  <h2 className="font-polysans text-subheading tracking-[-0.02em] text-graphite">
-                    General
-                  </h2>
-                  <p className="mt-1 text-13 text-slate">
-                    Manage your general account settings.
-                  </p>
-                </div>
-
-                <div className="mt-5">
-                  {defs.map((field) => (
-                    <div key={field.key}>
-                      <SettingsRow
-                        icon={field.icon}
-                        label={field.label}
-                        value={values[field.key]}
-                        onClick={() => handleOpen(field)}
-                      />
-                      {field !== defs[defs.length - 1] && (
-                        <div className="mx-5 border-t border-mist" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+            </aside>
           </div>
         </>
       )}

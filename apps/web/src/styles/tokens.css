@@ -1,18 +1,19 @@
-/* ═══════════════════════════════════════════════════════════════════
-   SNAP — DESIGN TOKENS
-   Calm, near-monochrome editorial console. White ground, hairline
-   lines, one muted sage accent, soft layered shadows, graduated radii.
-   ═══════════════════════════════════════════════════════════════════ */
+/* ===================================================================
+   ASCEND — DESIGN TOKENS
+   Quiet editorial-console system: near-monochrome surfaces separated by
+   hairlines, one muted sage accent, soft layered shadows, graduated radii.
+   Every component consumes these semantic tokens — never raw values.
+   =================================================================== */
 
 :root {
-  /* Surfaces */
+  /* 1. Surface ladder */
   --ground: #ffffff;
   --surface: #f7f7f5;
   --raised: #f0f0ee;
   --active: #e8e8e6;
   --paper: #fbfbfa;
 
-  /* Ink hierarchy */
+  /* 2. Ink ladder */
   --ink: #111111;
   --deep: #252724;
   --muted: #6c6e69;
@@ -20,19 +21,20 @@
   --faint: #9a9fa6;
   --control: #a0a09d;
 
-  /* Lines */
+  /* 3. Border ladder (rgba of ink so it inverts cleanly) */
   --line: rgba(17, 17, 17, 0.08);
   --rule: rgba(17, 17, 17, 0.05);
   --line-strong: rgba(17, 17, 17, 0.14);
 
-  /* Accent — muted sage */
+  /* 4. Accent — muted sage */
   --accent: #8fa78f;
   --accent-strong: #6f8a6f;
   --accent-deep: #3f5a42;
+  --accent-fg: #ffffff;
   --accent-soft: #eef3ee;
   --accent-tint: #f5f8f5;
 
-  /* Semantic */
+  /* Semantic statuses */
   --positive: #5f8b66;
   --positive-soft: #eaf2ea;
   --negative: #b34048;
@@ -40,14 +42,7 @@
   --warning: #a97d3c;
   --warning-soft: #f7f0e4;
 
-  /* Shadows — very soft, multi-layered, low opacity */
-  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05), 0 1px 1px rgba(17, 17, 17, 0.03);
-  --shadow-md: 0 2px 6px rgba(17, 17, 17, 0.06),
-    0 10px 26px -12px rgba(17, 17, 17, 0.12);
-  --shadow-lg: 0 4px 12px rgba(17, 17, 17, 0.07),
-    0 28px 60px -22px rgba(17, 17, 17, 0.18);
-
-  /* Radii — graduated scale */
+  /* 5. Radii, shadows, layout */
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
@@ -55,22 +50,27 @@
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Layout */
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05),
+    0 1px 1px rgba(17, 17, 17, 0.03);
+  --shadow-md: 0 2px 6px rgba(17, 17, 17, 0.06),
+    0 10px 26px -12px rgba(17, 17, 17, 0.12);
+  --shadow-lg: 0 4px 12px rgba(17, 17, 17, 0.07),
+    0 28px 60px -22px rgba(17, 17, 17, 0.18);
+
   --container: 1160px;
   --page-max-width: 1160px;
   --topbar-h: 65px;
 
-  /* Fonts */
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-body: var(--font-sans);
   --font-display: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono",
-    Menlo, Consolas, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular,
+    "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
 
   color-scheme: light;
 
-  /* ── Legacy aliases — bridge to the existing Tailwind utility names ── */
+  /* Legacy aliases -> Tailwind utility bridge */
   --color-canvas: var(--ground);
   --color-canvas-white: var(--ground);
   --color-graphite: var(--ink);
@@ -88,4 +88,71 @@
   --color-inverse: var(--ground);
   --color-success: var(--positive);
   --color-danger: var(--negative);
+}
+
+/* ================= Dark theme overrides ================= */
+html.dark {
+  --ground: #0e0f0e;
+  --surface: #141614;
+  --raised: #1a1c1a;
+  --active: #222422;
+  --paper: #111311;
+
+  --ink: #f2f3f1;
+  --deep: #d9dbd7;
+  --muted: #a3a6a0;
+  --muted-2: #858983;
+  --faint: #6f736e;
+  --control: #5b5f5a;
+
+  --line: rgba(245, 245, 243, 0.11);
+  --rule: rgba(245, 245, 243, 0.07);
+  --line-strong: rgba(245, 245, 243, 0.19);
+
+  --accent: #9fb8a0;
+  --accent-strong: #b7cdb8;
+  --accent-deep: #dbe8dc;
+  --accent-fg: #0b0d0c;
+  --accent-soft: rgba(159, 184, 160, 0.12);
+  --accent-tint: rgba(159, 184, 160, 0.06);
+
+  --positive: #82b68c;
+  --positive-soft: rgba(130, 182, 140, 0.13);
+  --negative: #dc8489;
+  --negative-soft: rgba(220, 132, 137, 0.13);
+  --warning: #cfa663;
+  --warning-soft: rgba(207, 166, 99, 0.13);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 12px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.35),
+    0 32px 68px -24px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+
+  /* Legacy app token bridge so internal views inherit dark surfaces too */
+  --ascend-background: var(--ground);
+  --ascend-surface: var(--paper);
+  --ascend-surface-soft: var(--surface);
+  --ascend-ink: var(--ink);
+  --ascend-foreground: var(--ink);
+  --ascend-muted-foreground: var(--muted);
+  --ascend-faint: var(--faint);
+  --ascend-border: var(--line);
+  --ascend-border-strong: var(--line-strong);
+  --ascend-input: var(--surface);
+  --ascend-rule: var(--line);
+  --ascend-dotted: var(--line-strong);
+  --ascend-sage-soft: var(--accent-soft);
+  --ascend-sage: var(--accent);
+  --ascend-cta-primary-bg: var(--ink);
+  --ascend-cta-primary-fg: var(--ground);
+  --ascend-cta-primary-hover: var(--deep);
+  --ascend-cta-secondary-bg: var(--surface);
+  --ascend-cta-secondary-fg: var(--ink);
+  --ascend-cta-secondary-border: var(--line-strong);
+  --ascend-cta-outline-hover: var(--surface);
+  --ascend-focus-ring: var(--accent);
 }

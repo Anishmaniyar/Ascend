@@ -320,6 +320,16 @@ export const MedalIcon = make(
   </>,
 );
 
+export const ShuffleIcon = make(
+  <>
+    <path d="M16 3h5v5" />
+    <path d="M4 20 21 3" />
+    <path d="M21 16v5h-5" />
+    <path d="m15 15 6 6" />
+    <path d="m4 4 5 5" />
+  </>,
+);
+
 export const ArrowUpIcon = make(
   <>
     <path d="m5 12 7-7 7 7" />

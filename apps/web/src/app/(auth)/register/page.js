@@ -1,5 +1,5 @@
 import AuthView from "@/components/auth/AuthView";
 
 export default function RegisterPage() {
-  return <AuthView initialMode="signup" />;
+  return <AuthView initialMode="signup" variant="learner" />;
 }

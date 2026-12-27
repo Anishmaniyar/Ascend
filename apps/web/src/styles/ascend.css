@@ -333,36 +333,23 @@
     margin: 0;
   }
 
-  /* Page frame: dotted vertical lines */
-  .page-frame {
-    border-style: dotted;
-    border-color: var(--ascend-dotted);
-    border-width: 0 1px;
-  }
-  .page-frame-y {
-    border-style: dotted;
-    border-color: var(--ascend-dotted);
-    border-width: 1px 0;
-  }
+  /* Removed legacy dotted page framing. */
 
-  /* Corner marks: small "+" where a divider meets the dotted frame */
-  .frame-marks {
+  /* Fading hairline between sections */
+
+  .editorial-rule {
     position: relative;
+    height: 25px;
   }
-  .frame-marks::before, .frame-marks::after {
+  .editorial-rule::before {
     content: "";
     position: absolute;
-    bottom: -5.5px;
-    z-index: 2;
-    width: 11px;
-    height: 11px;
-    pointer-events: none;
-    background:
-      linear-gradient(#9fa39b, #9fa39b) center / 11px 1px no-repeat,
-      linear-gradient(#9fa39b, #9fa39b) center / 1px 11px no-repeat;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--line);
   }
-  .frame-marks::before { left: -6px; }
-  .frame-marks::after { right: -6px; }
 
   /* Two-tone heading helper: first line ink, second line muted */
   .tone-line {
@@ -438,79 +425,12 @@
     margin-top: 4px;
   }
 
-  /* Thin pale-yellow notice strip that sits above the app column */
-  .notice-bar {
-    flex-shrink: 0;
-    border-bottom: 1px solid rgba(169, 125, 60, 0.18);
-    background: #fbf6e3;
-    color: #7a6425;
-    padding: 7px 16px;
-    text-align: center;
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    letter-spacing: 0.005em;
-  }
+  /* Removed legacy notice strip. */
 
-  /* Editorial app column: faint dotted vertical edges */
+  /* App content column */
   .editorial-column {
     position: relative;
   }
-  .editorial-column::before,
-  .editorial-column::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    pointer-events: none;
-    background-image: linear-gradient(
-      to bottom,
-      var(--ascend-dotted) 50%,
-      transparent 50%
-    );
-    background-size: 1px 6px;
-    background-repeat: repeat-y;
-    opacity: 0.7;
-  }
-  .editorial-column::before { left: 0; }
-  .editorial-column::after { right: 0; }
-
-  /* Fading hairline between sections with a small + at the column edge */
-  .editorial-rule {
-    position: relative;
-    height: 25px;
-  }
-  .editorial-rule::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--ascend-rule) 12%,
-      var(--ascend-rule) 88%,
-      transparent
-    );
-  }
-  .editorial-plus {
-    position: absolute;
-    top: 50%;
-    width: 13px;
-    height: 13px;
-    transform: translateY(-50%);
-    background:
-      linear-gradient(var(--ascend-dotted), var(--ascend-dotted)) center / 11px 1px no-repeat,
-      linear-gradient(var(--ascend-dotted), var(--ascend-dotted)) center / 1px 11px no-repeat,
-      var(--ascend-background);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .editorial-plus--left { left: -6px; }
-  .editorial-plus--right { right: -6px; }
 
   /* Soft sage halo behind the hero product preview */
   .hero-halo {

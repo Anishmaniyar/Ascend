@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/icons";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import { logout } from "@/lib/auth/session";
+import Logo from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
 
 const NAV = [
@@ -31,11 +32,7 @@ const NAV = [
 function Wordmark() {
   return (
     <Link href="/" className="flex items-center gap-2 font-inter text-[13px] font-medium tracking-[-0.01em] text-graphite">
-      <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-graphite">
-        <span className="font-inter text-[11px] font-semibold leading-none text-canvas">
-          A
-        </span>
-      </span>
+      <Logo className="h-4 w-4" />
       Ascend
     </Link>
   );

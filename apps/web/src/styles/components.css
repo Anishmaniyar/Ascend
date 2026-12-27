@@ -1,5 +1,14 @@
 /* SNAP - reusable component primitives */
 
+/* Brand mark — recolors with currentColor via the generated alpha mask */
+.logo-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: url("/brand/ascend-mark.png") center / contain no-repeat;
+  mask: url("/brand/ascend-mark.png") center / contain no-repeat;
+}
+
 /* ============ Buttons ============ */
 
 .btn {
@@ -136,6 +145,31 @@
 .icon-btn svg {
   width: 18px;
   height: 18px;
+}
+
+/* Theme toggle — small quiet icon button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease;
+}
+.theme-toggle:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
 }
 
 /* ============ Tags / pills ============ */

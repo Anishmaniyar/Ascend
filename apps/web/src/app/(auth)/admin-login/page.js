@@ -1,18 +1,5 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import AuthView from "@/components/auth/AuthView";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/login");
-  }, [router]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas">
-      <p className="text-13 text-steel">Redirecting to sign in…</p>
-    </div>
-  );
+  return <AuthView initialMode="signin" variant="admin" />;
 }
