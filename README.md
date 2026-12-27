@@ -5,9 +5,7 @@
 
 Ascend is an aptitude and placement preparation platform for students preparing for campus placements and competitive exams.
 
- Deployed web app: <https://ascend-web.vercel.app>
-- Deployed API: <https://ascend-api-tpfy.onrender.com>
-- API liveness check: <https://ascend-api-tpfy.onrender.com/health/live>
+<https://ascend-web.vercel.app>, <https://ascend-api-tpfy.onrender.com>, <https://ascend-api-tpfy.onrender.com/health/live>
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
