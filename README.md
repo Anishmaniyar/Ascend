@@ -1,19 +1,27 @@
+<div align="center">
+
 # Ascend
 
-Ascend is an aptitude and placement preparation platform for students preparing for campus placements and competitive exams. Learners study topics and subtopics, practise questions untimed or take timed tests, track progress, and compete on leaderboards. Administrators maintain the question bank, topics, company sheets, badges, and contests.
 
-- Deployed web app: <https://ascend-web.vercel.app>
-- Deployed API: <https://ascend-api-tpfy.onrender.com>
-- API liveness check: <https://ascend-api-tpfy.onrender.com/health/live>
+Ascend is an aptitude and placement preparation platform for students preparing for campus placements and competitive exams.
 
-![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)
-![Express 5](https://img.shields.io/badge/Express-5.2.1-000000?logo=express&logoColor=white)
-![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Prisma 7](https://img.shields.io/badge/Prisma-7.8.0-2D3748?logo=prisma&logoColor=white)
-![Next.js 15](https://img.shields.io/badge/Next.js-15.5.0-000000?logo=next.js&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react&logoColor=white)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.1.0-06B6D4?logo=tailwindcss&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-1.66.1-221E3A?logo=playwright&logoColor=white)
+<https://ascend-web.vercel.app>, <https://ascend-api-tpfy.onrender.com>, <https://ascend-api-tpfy.onrender.com/health/live>
+
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-316192?logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
+![Loki](https://img.shields.io/badge/Loki-F46800?logo=grafana-loki&logoColor=white)
+![Alloy](https://img.shields.io/badge/Alloy-F46800?logo=grafana&logoColor=white)
+
+</div>
+
 
 ## Overview
 
